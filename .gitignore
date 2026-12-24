@@ -4,3 +4,6 @@ __pycache__/
 /sig-m250/source/mod/.gradle/
 /sig-m250/source/mod/run/
 /sig-m250/source/mod/libs/
+/revolvers/source/out/
+/revolvers/source/pack/
+/revolvers/source/sixgun-revolvers-*.zip
