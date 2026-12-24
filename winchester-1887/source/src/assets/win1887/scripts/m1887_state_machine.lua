@@ -1,4 +1,5 @@
--- Winchester 1887: spin-cock after a hip shot, plain lever stroke while aiming, shells fed one at a time.
+-- Winchester 1887: spin-cock after a hip shot, plain lever stroke while aiming. To reload, the lever opens once,
+-- shells are fed one at a time, and a single spin shuts the action.
 local default = require("tacz_manual_action_state_machine")
 local STATIC_TRACK_LINE = default.STATIC_TRACK_LINE
 local MAIN_TRACK = default.MAIN_TRACK
@@ -9,10 +10,21 @@ local function mainTrack(context)
 end
 
 local idle_state = setmetatable({}, {__index = main_track_states.idle})
-local reload_state = { need = 0, loaded = 0, stopping = false }
+local gun_kick_state = setmetatable({}, {__index = default.gun_kick_state})
+local reload_state = { need = 0, loaded = 0, stopping = false, spent = false, eject_at = -1 }
+local OPEN_MS = 380 -- the lever is down
+
+-- a fired shell stays in the chamber until the lever is worked: by the bolt, or by the reload if that was the last one
+function gun_kick_state.transition(this, context, input)
+    if (input == INPUT_SHOOT) then
+        reload_state.spent = true
+    end
+    return default.gun_kick_state.transition(this, context, input)
+end
 
 function idle_state.transition(this, context, input)
     if (input == INPUT_BOLT) then
+        reload_state.spent = false
         local name = (context:getAimingProgress() > 0.5) and "bolt_aim" or "bolt"
         context:runAnimation(name, mainTrack(context), false, PLAY_ONCE_STOP, 0.04)
         return this.main_track_states.bolt
@@ -31,16 +43,27 @@ end
 
 function reload_state.entry(this, context)
     reload_state.need = context:getMaxAmmoCount() - context:getAmmoCount()
+    reload_state.eject_at = -1
+    local intro = "reload_intro_loaded" -- the live shell is caught and fed back first
     if (not context:hasBulletInBarrel()) then
         reload_state.need = reload_state.need + 1
+        intro = "reload_intro_empty"
+        if (reload_state.spent) then
+            reload_state.eject_at = context:getCurrentTimestamp() + OPEN_MS
+        end
     end
+    reload_state.spent = false
     reload_state.loaded = 0
     reload_state.stopping = false
-    context:runAnimation("reload_intro", mainTrack(context), false, PLAY_ONCE_HOLD, 0.05)
+    context:runAnimation(intro, mainTrack(context), false, PLAY_ONCE_HOLD, 0.05)
 end
 
--- One loop per shell. A cancelled reload finishes the spin it is in, the gun script does the same.
+-- One loop per shell. A cancelled reload finishes the shell in hand, the gun script does the same.
 function reload_state.update(this, context)
+    if (reload_state.eject_at >= 0 and context:getCurrentTimestamp() >= reload_state.eject_at) then
+        context:popShellFrom(0)
+        reload_state.eject_at = -1
+    end
     local track = mainTrack(context)
     if (not context:isHolding(track)) then
         return
@@ -73,6 +96,7 @@ local M = setmetatable({
         idle = idle_state,
         reload = reload_state
     }, {__index = main_track_states}),
+    gun_kick_state = gun_kick_state,
     INPUT_RELOAD_RETREAT = "m1887_reload_retreat"
 }, {__index = default})
 
@@ -81,6 +105,8 @@ function M:initialize(context)
     reload_state.need = 0
     reload_state.loaded = 0
     reload_state.stopping = false
+    reload_state.spent = false
+    reload_state.eject_at = -1
 end
 
 return M

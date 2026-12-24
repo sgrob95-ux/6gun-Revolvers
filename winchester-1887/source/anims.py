@@ -47,6 +47,48 @@ RL = hand('r', (-2.2, 6.75, 4.3), (-1, -.42, .55), 0, (.8, 1.4, .8))      # fing
 AWAY = hand('l', (6.5, 1.5, -1), (.5, -.8, 1), 0, (.8, 1.4, .8)); S8 = (.8, 1.4, .8)
 R0 = (0, 0, 0)
 
+# ---- loading through the open breech. The muzzle is tipped up a little and the port rolled towards the free hand.
+G_ = 9.81/.026                    # gravity in model units per second squared (one unit is 26 mm)
+RR, RP = (-10, -6, 24), (-1.2, .9, -2.6); TOP = 3.0       # the hand never goes lower than TOP over the open breech
+port = onroot(SH, 0, OPEN); up = lambda *o: port + np.array(o, float)
+shell_in = lambda c, d=(1, -.16, .4): hand('l', np.array(c)+np.array(d)/np.linalg.norm(d)*1.88+(0,-.5,-1.1), d, 0, (.62, 1.4, .62))     # fingertips beside the shell, so the shell stays in sight
+hold = lambda c, d=(.5, -1, .1), r=0: hand('l', np.array(c) + np.array(d)/np.linalg.norm(d)*1.8, d, r, (.62, 1.4, .62))                  # shell lying in the open palm
+POUCH = shell_in(up(4.5, -11, 6))
+def flight(a, vel, T, n=12):      # free fall from a with speed vel: {time: point}
+    return {T*i/n: np.array(a) + np.array(vel, float)*(T*i/n) - np.array([0, G_/2*(T*i/n)**2, 0]) for i in range(n+1)}
+def toss(a, b, T): return (np.array(b)-np.array(a))/T + np.array([0, G_*T/2, 0])      # speed that lands on b after T seconds
+
+def reload():
+    """The lever opens once and stays open. If a live shell was chambered the ejector flips it out, the free hand catches it and
+    feeds it back first. Then one shell after another, and a single spin shuts the action and chambers a round.
+    Nothing can be thrown out on the way, because the lever only ever goes from open to shut."""
+    A = {}; I0, I1 = .5, 1.08
+    def intro(L, live):
+        s = spin(L, {0:0, L:0}, {0:0, .25:0, .37:OPEN, L:OPEN})
+        b = {**s, 'root': {'rotation': keys({0:R0, .1:(-4,1,6), .26:(-9,-6,24), .38:(-12,-6,26), .48:RR, L:RR}), 'position': keys({0:R0, .1:(0,-.1,-.4), .26:(-1.2,.8,-2.6), .38:(-1.2,1.1,-2.6), .48:RP, L:RP})},
+             'righthand': hands('r', {0:RH, .1:RH, .24:RL, L:RL}), 'lefthand': hands('l', {0:LH, .1:LH, .28:AWAY, L:POUCH}), 'chamber_shell': {'scale': step({0:1, .38:0, L:0})}, 'loose_shell': ZERO}
+        snd = {0:'m1866/m1866_reload_start', .24:'m1866/m1866_leverout'}
+        if live:
+            T = .2; C = up(1.0, 4.7, .6); f = {.38+t: p for t, p in flight(port, toss(port, C, T), T).items()}
+            b['loose_shell'] = {'position': keys({0:port-SH, **{t: p-SH for t, p in f.items()}, .70:up(.1,TOP,.9)-SH, .74:up(.05,1.5,.75)-SH, .79:up(0,.1,-.1)-SH, .85:up(0,0,-2.6)-SH, L:up(0,0,-2.6)-SH}, False),
+                'rotation': keys({0:R0, .38:R0, .58:(-55,14,0), .70:(14,0,0), .79:(4,0,0), L:R0}, False), 'scale': step({0:0, .38:1, .86:0, L:0})}
+            b['lefthand'] = hands('l', {0:LH, .08:LH, .24:shell_in(C+(6,-3,1)), .42:shell_in(C+(2.6,-.6,.4)), .58:shell_in(C), .70:shell_in(up(.1,TOP+.5,.9)), .74:shell_in(up(.1,TOP+.2,.5)), .80:shell_in(up(.1,TOP+.3,-.4)), .88:shell_in(up(5,3,1)), .97:shell_in(up(6,-8,5)), L:POUCH})
+            snd.update({.37:'m870/m870_inspect_shelleject', .56:'m870/m870_inspect_shellcatch', .72:'m870/m870_reload_loop_shellin_01'})
+        return {'animation_length': L, 'bones': b, 'sound_effects': SND(snd)}
+    A['reload_intro_empty'] = intro(I0, False); A['reload_intro_loaded'] = intro(I1, True)
+    L = .56; held = spin(L, {0:0, L:0}, {0:OPEN, L:OPEN})
+    A['reload_loop'] = {'animation_length': L, 'bones': {**held,
+        'root': {'rotation': keys({0:RR, .16:(-9,-6.5,25), .28:(-7,-6,25.5), .4:(-10.5,-6,24), L:RR}), 'position': keys({0:RP, .16:(-1.2,.8,-2.6), .28:(-1.25,.6,-2.6), .4:(-1.2,.95,-2.6), L:RP})}, 'righthand': RL, 'chamber_shell': ZERO,
+        'lefthand': hands('l', {0:POUCH, .13:shell_in(up(1.2,3.0,2.0)), .19:shell_in(up(.1,TOP,.9)), .23:shell_in(up(.1,TOP-.1,.5)), .29:shell_in(up(.1,TOP,-.4)), .36:shell_in(up(5,3,1)), .45:shell_in(up(6,-8,5)), L:POUCH}),
+        'loose_shell': {'position': keys({0:up(4.5,-11,6)-SH, .13:up(1.2,3,2)-SH, .19:up(.1,TOP,.9)-SH, .23:up(.05,1.5,.75)-SH, .27:up(0,.1,-.1)-SH, .32:up(0,0,-2.6)-SH, L:up(0,0,-2.6)-SH}), 'rotation': keys({0:(-30,30,0), .13:(14,16,0), .19:(20,0,0), .27:(4,0,0), L:R0}), 'scale': step({0:1, .33:0, L:0})}},
+        'sound_effects': SND({.08:'m870/m870_reload_loop_shellin_01'})}
+    E = .84
+    A['reload_end'] = {'animation_length': E, 'bones': {**spin(E, {0:0, .06:-6, .15:28, .38:342, .44:366, .5:360, E:360}, {0:OPEN, .35:OPEN, .43:0, E:0}),
+        'root': {'rotation': keys({0:RR, .1:(-8,-8,14), .22:(-6,-10,6), .36:(-8,-8,8), .44:(-5,-5,16), .52:(-9,-5,14), .7:(1.5,.4,-1), E:R0}), 'position': keys({0:RP, .1:(-2.2,1.1,-3.6), .22:(-3.4,1.5,-4.8), .36:(-2.6,1.2,-3.6), .44:(-1.4,.5,-2.2), .54:(-.9,.7,-1.6), .7:(0,-.15,.15), E:R0})},
+        'righthand': hands('r', {0:RL, .5:RL, .68:RH, E:RH}), 'lefthand': hands('l', {0:POUCH, .15:AWAY, .5:AWAY, .72:LH, E:LH}), 'loose_shell': ZERO, 'chamber_shell': {'scale': step({0:1, .44:0, E:0})}},
+        'sound_effects': SND({.04:'rhino357/rhino_inspect_rotate_1', .33:'m1897/m1897_bolt_in', .5:'m1866/m1866_reload_end'})}
+    return A
+
 def m1887():
     A = {}; hide = {'loose_shell': ZERO, 'chamber_shell': ZERO}
     A['static_idle'] = {'loop': True, 'animation_length': .5, 'bones': dict(root={'rotation': [0]*3, 'position': [0]*3}, gun={'rotation': [0]*3, 'position': [0]*3}, lever={'rotation': [0]*3}, righthand=RH, lefthand=LH, constraint=CON, **hide)}
@@ -73,24 +115,7 @@ def m1887():
     A['put_away'] = {'animation_length': .42, 'bones': {'root': {'rotation': keys({0:R0, .1:(-4,-2,3), .25:(18,-8,14), .42:(48,-12,24)}), 'position': keys({0:R0, .1:(0,.3,0), .26:(-.4,-3,1), .42:(-1.5,-10.5,3)})},
         'lefthand': hands('l', {0:LH, .12:LH, .3:AWAY, .42:AWAY})}}
 
-    # ---- reload: for every shell the lever drops, the off hand feeds it, and a spin around the lever slams it home
-    RR, RP = (-10, -6, 24), (-1.2, .9, -2.6)
-    shell_in = lambda c, d=(1, -.16, .4): hand('l', np.array(c)+np.array(d)/np.linalg.norm(d)*1.88+(0,-.5,-1.1), d, 0, (.62, 1.4, .62))     # fingertips beside the shell, so the shell stays in sight
-    TOP = 3.0                                                     # the hand never goes lower than this over the open breech
-    port = onroot(SH, 0, OPEN); up = lambda *o: port + np.array(o, float)
-    POUCH = shell_in(up(4.5, -11, 6)); 
-    A['reload_intro'] = {'animation_length': .36, 'bones': {'root': {'rotation': keys({0:R0, .1:(-4,1,6), .28:(-11,-6,25), .36:RR}), 'position': keys({0:R0, .1:(0,-.1,-.4), .28:(-1.2,1,-2.7), .36:RP})}, 'gun': {'position': [0]*3, 'rotation': [0]*3}, 'lever': {'rotation': [0]*3},
-        'righthand': hands('r', {0:RH, .14:RH, .32:RL, .36:RL}), 'lefthand': hands('l', {0:LH, .2:AWAY, .36:POUCH}), **hide}, 'sound_effects': SND({0:'m1866/m1866_reload_start'})}
-    L = .8; s = spin(L, {0:0, .42:0, .46:-5, .52:24, .72:338, .765:366, .8:360}, {0:0, .1:OPEN, .69:OPEN, .75:0, .8:0})
-    A['reload_loop'] = {'animation_length': L, 'bones': {**s,
-        'root': {'rotation': keys({0:RR, .1:(-7,-7,26), .3:(-10,-6,27), .4:(-7,-6,25), .55:(-6,-10,6), .68:(-8,-9,8), .76:(-6,-6,24), .8:RR}), 'position': keys({0:RP, .1:(-1.2,.6,-2.5), .3:RP, .4:(-1.3,.6,-2.6), .55:(-3.4,1.2,-4.6), .68:(-2.8,1.1,-3.8), .76:(-1.2,.5,-2.3), .8:RP})},
-        'righthand': RL, 'chamber_shell': ZERO,
-        'lefthand': hands('l', {0:POUCH, .18: shell_in(up(1.2, 3.0, 2.0)), .26: shell_in(up(.1, TOP, .9)), .31: shell_in(up(.1, TOP-.1, .5)), .38: shell_in(up(.1, TOP, -.4)), .47: shell_in(up(5, 3, 1)), .58: shell_in(up(6, -8, 5)), .8:POUCH}),
-        'loose_shell': {'position': keys({0:up(4.5,-11,6)-SH, .18:up(1.2,3,2)-SH, .26:up(.1,TOP,.9)-SH, .3:up(.05,1.5,.75)-SH, .35:up(0,.1,-.1)-SH, .41:up(0,0,-2.6)-SH, .8:up(0,0,-2.6)-SH}), 'rotation': keys({0:(-30,30,0), .18:(14,16,0), .26:(20,0,0), .35:(4,0,0), .8:(0,0,0)}), 'scale': step({0:1, .42:0, .8:0})}},
-        'sound_effects': SND({0:'m1866/m1866_leverout', .1:'m870/m870_reload_loop_shellin_01', .46:'rhino357/rhino_inspect_rotate_1', .66:'m1897/m1897_bolt_in'})}
-    A['reload_end'] = {'animation_length': .4, 'bones': {'root': {'rotation': keys({0:RR, .1:(-11,-4,20), .26:(2,.5,-2), .4:R0}), 'position': keys({0:RP, .1:(-1,.9,-2), .26:(0,-.2,.2), .4:R0})}, 'gun': {'position': [0]*3, 'rotation': [0]*3}, 'lever': {'rotation': [0]*3},
-        'righthand': hands('r', {0:RL, .2:RH, .4:RH}), 'lefthand': hands('l', {0:POUCH, .12:AWAY, .32:LH, .4:LH}), **hide}, 'sound_effects': SND({0:'m1866/m1866_reload_end'})}
-
+    A.update(reload())
     # ---- inspect: flick a shell out, catch it, look it over, thumb it back in, shut the action and twirl
     def inspect(full):
         L = 5.0; I1, J1 = (-8, 4, 26), (-1.6, .6, -3.2); I2, J2 = (-6, -8, 4), (-3.0, 1.0, -4.6)
@@ -103,7 +128,6 @@ def m1887():
             C = up(4.6, .6, 1.6); t0, t1 = .6, 1.2; v = {}           # flight: straight ballistic arc, two and a half turns, into the palm
             for i in range(13):
                 u = i/12; v[t0+(t1-t0)*u] = port + (C-port)*u + np.array([0, 4*4.6*u*(1-u), 0])
-            d = (.5, -1, .1); hold = lambda c, d=d, r=0: hand('l', np.array(c) + np.array(d)/np.linalg.norm(d)*1.8, d, r, (.62, 1.4, .62))
             v.update({1.27: C-(0,.7,0), 1.4: C-(0,.2,0), 1.65: C+(-.8,1.3,2.0), 1.95: C+(-.8,1.3,2.0), 2.12: up(1.2,3,2), 2.22: up(.1,TOP,.9), 2.32: up(.05,1.2,.5), 2.42: up(0,.02,0), L: up(0,.02,0)})
             b['loose_shell'] = {'position': keys({t: p-SH for t, p in v.items()}, False), 'scale': step({0:0, .6:1, 2.45:0, L:0}),
                 'rotation': keys({0:R0, .6:R0, 1.2:(-720,62,0), 1.27:(-724,75,0), 1.4:(-720,80,0), 1.65:(-720,40,0), 1.95:(-720,110,0), 2.12:(-706,20,0), 2.22:(-700,0,0), 2.42:(-720,0,0), L:(-720,0,0)}, False)}

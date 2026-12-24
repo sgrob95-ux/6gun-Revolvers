@@ -2,7 +2,7 @@ import json, os, shutil, zipfile
 import guns, anims, akimbo
 from geo import *
 from view import Scene
-NS, VER, G = 'win1887', '1.1.0', 'm1887'
+NS, VER, G = 'win1887', '1.2.0', 'm1887'
 OUT = 'pack'; A = f'{OUT}/assets/{NS}'; D = f'{OUT}/data/{NS}'
 def w(path, obj): os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(obj, open(path, 'w', encoding='utf8'), indent=2, ensure_ascii=False)
 def crop(im, size, pad=1):
@@ -21,7 +21,7 @@ w(f'{D}/data/guns/{G}_data.json', {'ammo': 'tacz:12g', 'ammo_amount': 5, 'extend
   'rpm': 240, 'fire_mode': ['semi'],
   'bullet': {'life': .6, 'bullet_amount': 10, 'damage': 42, 'tracer_count_interval': 0, 'speed': 150, 'gravity': .15, 'knockback': .3, 'friction': .05, 'ignite': False, 'pierce': 1,
      'extra_damage': {'armor_ignore': .25, 'head_shot_multiplier': 1.3, 'damage_adjust': [{'distance': 12, 'damage': 42}, {'distance': 20, 'damage': 32}, {'distance': 30, 'damage': 22}, {'distance': 'infinite', 'damage': 14}]}},
-  'script': f'{NS}:{G}_gun_logic', 'script_param': {'bolt': T('bolt'), 'bolt_feed': .45, 'intro': T('reload_intro'), 'loop': T('reload_loop'), 'loop_feed': .4, 'ending': T('reload_end')},
+  'script': f'{NS}:{G}_gun_logic', 'script_param': {'bolt': T('bolt'), 'bolt_feed': .45, 'intro_loaded': T('reload_intro_loaded'), 'intro_empty': T('reload_intro_empty'), 'loop': T('reload_loop'), 'loop_feed': .3, 'ending': T('reload_end')},
   'reload': {'type': 'magazine', 'feed': {'empty': 1, 'tactical': 1}, 'cooldown': {'empty': 1, 'tactical': 1}},
   'draw_time': .45, 'put_away_time': .4, 'aim_time': .17, 'sprint_time': .12, 'weight': 2.9, 'movement_speed': {'base': 0.0, 'aim': -.12, 'reload': 0},
   'recoil': {'pitch': K((0,(3,3.2)),(.15,(3,3.2)),(.4,(.1,.1)),(.65,(0,0))), 'yaw': K((0,(-1.3,.4)),(.12,(-1,.3)),(.45,(0,0)))},
@@ -41,7 +41,7 @@ AA = akimbo.finish(akimbo.animations(), ageo, tex); akimbo.dump(AA, f'{A}/animat
 os.makedirs(f'{A}/player_animator', exist_ok=True); akimbo.player_pose(f'{A}/player_animator/akimbo.player_animation.json'); TA = lambda n: AA[n]['animation_length']
 data = json.load(open(f'{D}/data/guns/{G}_data.json')); data.update(ammo_amount=12, extended_mag_ammo_amount=[12]*3, bolt='open_bolt', rpm=round(60/akimbo.SHOT), weight=5.6, movement_speed={'base': -.03, 'aim': -.18, 'reload': -.05},
   inaccuracy={'stand': 5.2, 'move': 5.8, 'sneak': 4.8, 'lie': 4.5, 'aim': 4.2}, draw_time=.6, aim_time=.2,
-  script_param={'twin': 1, 'intro': TA('reload_intro'), 'loop': TA('reload_loop_r'), 'loop_feed': .4, 'ending': TA('reload_end')})
+  script_param={'twin': 1, 'intro_loaded': TA('reload_intro_loaded_r'), 'intro_empty': TA('reload_intro_empty_r'), 'swap_loaded': TA('reload_swap_loaded_r'), 'swap_empty': TA('reload_swap_empty_r'), 'loop': TA('reload_loop_r'), 'loop_feed': .3, 'ending': TA('reload_end_r')})
 w(f'{D}/index/guns/{AK}.json', {'name': f'{NS}.gun.{AK}.name', 'display': f'{NS}:{AK}_display', 'data': f'{NS}:{AK}_data', 'tooltip': f'{NS}.gun.{AK}.desc', 'type': 'shotgun', 'item_type': 'modern_kinetic', 'sort': 21}); w(f'{D}/data/guns/{AK}_data.json', data)
 disp = json.load(open(f'{A}/display/guns/{G}_display.json')); back = {'pos': [1.2, 13, 3.8], 'rotate': [-90, -35, 90], 'scale': [.5]*3}; disp.pop('state_machine_param')
 disp.update(model=f'{NS}:gun/{AK}_geo', hud=f'{NS}:gun/hud/{AK}', slot=f'{NS}:gun/slot/{AK}', animation=f'{NS}:{AK}', state_machine=f'{NS}:{AK}_state_machine', player_animator_3rd=f'{NS}:akimbo.player_animation', show_crosshair=True, offhand_show=back, hotbar_show={'0': back})
@@ -54,7 +54,7 @@ pair((64, 64), -28, .2, -.3).save(f'{A}/textures/gun/slot/{AK}.png'); al = pair(
 mat = lambda tag, n: {'item': {'tag': tag}, 'count': n}
 w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 32), mat('minecraft:logs', 10), mat('forge:ingots/gold', 4), mat('forge:gems/lapis', 4)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
 w(f'{D}/recipes/gun/{AK}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [{'item': {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': f'{NS}:{G}'}}, 'count': 2}, mat('forge:leather', 4)], 'result': {'type': 'gun', 'id': f'{NS}:{AK}'}})
-w(f'{A}/lang/en_us.json', {f'{NS}.gun.{AK}.name': 'Akimbo Winchester 1887s', f'{NS}.gun.{AK}.desc': 'One in each hand, twelve shells, and nobody left to hold the reins.', f'pack.{NS}.name': 'Winchester 1887', f'pack.{NS}.desc': 'A cut-down lever-action shotgun that cocks with a spin.', f'{NS}.gun.{G}.name': 'Winchester Model 1887', f'{NS}.gun.{G}.desc': 'Five in the tube, one in the chamber, and a spin for every shell.'})
+w(f'{A}/lang/en_us.json', {f'{NS}.gun.{AK}.name': 'Akimbo Winchester 1887s', f'{NS}.gun.{AK}.desc': 'One in each hand, twelve shells, and nobody left to hold the reins.', f'pack.{NS}.name': 'Winchester 1887', f'pack.{NS}.desc': 'A cut-down lever-action shotgun that cocks with a spin.', f'{NS}.gun.{G}.name': 'Winchester Model 1887', f'{NS}.gun.{G}.desc': 'Five in the tube, one in the chamber, and a spin to send them home.'})
 w(f'{A}/gunpack_info.json', {'version': VER, 'name': f'pack.{NS}.name', 'desc': f'pack.{NS}.desc', 'license': 'All rights reserved', 'authors': ['stone'], 'date': '2026-12-24', 'logo': f'{NS}:textures/pack.png'})
 w(f'{OUT}/gunpack.meta.json', {'namespace': NS, 'dependencies': {'tacz': '[1.2.0,1.3)'}})
 L = Image.new('RGBA', (128, 128), (44, 52, 46, 255)); c = crop(side.rotate(-22, expand=True, resample=Image.BICUBIC), (120, 120)); L.paste(c, (4, 4), c); L.save(f'{A}/textures/pack.png')

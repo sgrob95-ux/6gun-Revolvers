@@ -2,10 +2,10 @@
 import copy, json, sys
 import numpy as np
 import guns, anims
-from anims import keys, step, hands, spin, onroot, ZERO, CON, SND, OPEN, S8
+from anims import keys, step, hands, spin, onroot, flight, toss, port, up, shell_in, hold, ZERO, CON, SND, OPEN, S8, RR, RP, TOP, POUCH
 from guns import SH
 from poses import hand
-from view import F, Scene
+from view import F, R, Scene, sample
 
 X = 3.7                                 # half the distance between the guns
 LEFT_3P = 12.5                          # where the left gun rests in third person (first person overrides it)
@@ -56,7 +56,7 @@ def idle():
         return {'rotation': keys({float(t): np.add(rot, (.35*np.sin(n*w*t+ph), .25*np.sin(w*t+ph*2), .4*np.sin(n*w*t+1.3*ph))) for t in ts}),
                 'position': keys({float(t): (pos[0]+off, pos[1]+.05*np.sin(n*w*t+ph+.8), pos[2]) for t in ts})}
     z = {'rotation': [0]*3, 'position': [0]*3}; b = {'root': z, 'right': sway(*HOLD['r'], 2, 0.), 'left': sway(*HOLD['l'], 1, 2.1, 2*X-LEFT_3P), 'constraint': CON}
-    for s in 'rl': b.update({ARM[s]: z, HAND[s]: GRIP[s], 'gun_'+s: z, 'lever_'+s: {'rotation': [0]*3}, 'loose_shell_'+s: ZERO, 'chamber_shell_'+s: ZERO})
+    for s in 'rl': b.update({ARM[s]: z, HAND[s]: GRIP[s], 'gun_'+s: {**z, 'scale': [1]*3}, 'lever_'+s: {'rotation': [0]*3}, 'loose_shell_'+s: ZERO, 'chamber_shell_'+s: ZERO})
     return {'loop': True, 'animation_length': T, 'bones': b}
 
 def animations():
@@ -75,54 +75,132 @@ def animations():
     A['draw'] = {'animation_length': .6, 'bones': sides(lambda s, k: move(s, k, *(late(q, 0 if s == 'r' else .1) for q in ({0:(46,-8,12), .16:(18,-6,8), .3:(-6,-1,2), .4:(1.2,.4,-.6), .5:Z3}, {0:(-1,-11,3), .16:(-.4,-3.2,1.2), .3:(0,.4,.1), .5:Z3}))))}
     A['put_away'] = {'animation_length': .42, 'bones': sides(lambda s, k: move(s, k, {0:Z3, .1:(-4,-2,2), .25:(18,-6,8), .42:(48,-9,14)}, {0:Z3, .1:(0,.3,0), .26:(-.3,-3,1), .42:(-1,-11.5,3)}))}
 
-    # ---- reload: one gun dips to the belt for a shell and spins back up while the other goes down for its own
-    UP, UPP = (-5, -2, -2), (-.2, .5, -1.4); DN, DNP = (34, -6, 8), (-.8, -12.5, 2.5)
-    z = {'loose_shell_r': ZERO, 'loose_shell_l': ZERO}
-    def down(s, k, L, t0, grip=False):                              # ready -> belt, lever falls open on the way
-        t = lambda u: t0 + (L-t0)*u; a, b = (Z3, Z3) if grip else (UP, UPP)
-        return {**move(s, k, {0:a, **({t0:a} if t0 else {}), t(.25):(-9,-2,-1), t(.8):DN, L:DN}, {0:b, **({t0:b} if t0 else {}), t(.25):(b[0],b[1]+.4,b[2]), t(.8):(DNP[0],DNP[1]+1,DNP[2]), L:DNP}), **track(s, L, {0:0, L:0}, {0:0, t(.3):0, t(.75):OPEN, L:OPEN}),
-                **(grab(s, {0:GRIP[s], t0:GRIP[s], t(.45):LOOP[s], L:LOOP[s]}) if grip else {HAND[s]: LOOP[s]}), 'chamber_shell_'+s: ZERO}
-    L = .5
-    def rise(s, k):                                                 # belt -> ready with the shell already in the breech; the spin slams it shut
-        return {**move(s, k, {0:DN, .06:DN, .2:(-2,-6,-6), .34:(0,-7,-8), .43:(1,-2,-2), L:UP}, {0:DNP, .06:(DNP[0],DNP[1]+1,DNP[2]), .17:(-1.2,-1.5,-1.5), .32:(-1.8,1.5,-3.6), .43:(-.6,.1,-1.2), L:UPP}),
-                **track(s, L, {0:0, .13:0, .2:20, .405:342, .45:366, L:360}, {0:OPEN, .38:OPEN, .44:0, L:0}), HAND[s]: LOOP[s], 'chamber_shell_'+s: {'scale': step({0:1, .46:0, L:0})}}
-    I = .5
-    A['reload_intro'] = {'animation_length': I, 'bones': {**down('r', 1, I, .2, True), **move('l', -1, {0:Z3, .2:Z3, .4:UP, I:UP}, {0:Z3, .2:Z3, .4:UPP, I:UPP}), **track('l', I, {0:0, I:0}, {0:0, I:0}), **grab('l', {0:GRIP['l'], .2:GRIP['l'], .4:LOOP['l'], I:LOOP['l']}), 'chamber_shell_l': ZERO, **z}, 'sound_effects': SND({.1:'m1866/m1866_reload_start'})}
-    E = .42
-    for s, k, o in (('r', 1, 'l'), ('l', -1, 'r')):
-        A['reload_loop_'+s] = {'animation_length': L, 'bones': {**rise(s, k), **down(o, -k, L, 0), **z}, 'sound_effects': SND({0:'m870/m870_reload_loop_shellin_01', .14:'rhino357/rhino_inspect_rotate_1', .36:'m1897/m1897_bolt_in'})}
-        A['reload_last_'+s] = {'animation_length': L, 'bones': {**rise(s, k), **move(o, -k, {0:UP, L:UP}, {0:UPP, L:UPP}), **track(o, L, {0:0, L:0}, {0:0, L:0}), HAND[o]: LOOP[o], 'chamber_shell_'+o: ZERO, **z}, 'sound_effects': A['reload_loop_'+s]['sound_effects']}
-        # the gun that just spun settles, the other one comes back from the belt
-        A['reload_end_'+s] = {'animation_length': E, 'bones': {**move(s, k, {0:UP, .2:(1,.4,.4), E:Z3}, {0:UPP, .2:(0,-.1,.1), E:Z3}), **track(s, E, {0:0, E:0}, {0:0, E:0}), **grab(s, {0:LOOP[s], .18:GRIP[s], E:GRIP[s]}),
-            **move(o, -k, {0:DN, .22:(-4,-3,2), .34:(1,0,0), E:Z3}, {0:DNP, .2:(-.2,-.8,0), .3:(0,.3,.1), E:Z3}), **track(o, E, {0:0, E:0}, {0:OPEN, .12:OPEN, .24:0, E:0}), **grab(o, {0:LOOP[o], .24:LOOP[o], .38:GRIP[o], E:GRIP[o]}), 'chamber_shell_r': ZERO, 'chamber_shell_l': ZERO, **z},
-            'sound_effects': SND({0:'m1866/m1866_reload_end', .15:'m1866/m1866_leverin'})}
-
-    A['reload_end'] = {'animation_length': E, 'bones': {**sides(lambda s, k: {**move(s, k, {0:UP, .2:(1,.4,.4), E:Z3}, {0:UPP, .2:(0,-.1,.1), E:Z3}), **track(s, E, {0:0, E:0}, {0:0, E:0}), **grab(s, {0:LOOP[s], .18:GRIP[s], E:GRIP[s]}), 'chamber_shell_'+s: ZERO}), **z}, 'sound_effects': SND({0:'m1866/m1866_reload_end'})}
-
-    # ---- inspect: no hand is free, so each gun tosses its own shell and catches it in the open breech, then twirls
-    T = 5.8; LOW, LOWP = (12, -4, 6), (-1.2, -3.6, .4); port = onroot(SH, 0, OPEN)
-    def look(full):
-        def one(s, k):
-            d = 0 if s == 'r' else 2.35; t = lambda x: x + d; n = 2 if s == 'r' else 3; W = .42*n; e = 1.5 + W
-            pre = {0:Z3} if s == 'r' else {0:Z3, .3:LOW, 2.2:LOW}; prp = {0:Z3} if s == 'r' else {0:Z3, .3:LOWP, 2.2:LOWP}
-            post = {t(e+.35):LOW, 5.2:LOW, 5.6:(-1.5,0,-.5), T:Z3} if s == 'r' else {5.6:(1,.3,0), T:Z3}; psp = {t(e+.35):LOWP, 5.2:LOWP, 5.6:(0,.15,0), T:Z3} if s == 'r' else {5.6:(0,-.1,.1), T:Z3}
-            HI, HIP = (-6, 6, 12), (.6, .6, -2.6); SP, SPP = (-4, -5, -4), (-1.0, 1.2, -4.0)
-            b = {**move(s, k, {**pre, t(.35):HI, t(.5):(-3,6,12), t(.6):(-11,6,13), t(.85):HI, t(1.12):(-7,6,12), t(1.22):(-3,6,11), t(1.42):SP, t(1.42+W):SP, t(e+.06):(-7,-3,-2), **post},
-                                 {**prp, t(.35):HIP, t(.5):(.6,.3,-2.6), t(.6):(.6,1.0,-2.7), t(.85):HIP, t(1.12):(.6,.8,-2.6), t(1.22):(.6,.1,-2.5), t(1.42):SPP, t(1.42+W):SPP, t(e+.06):(-.7,.7,-3.2), **psp}),
-                 **track(s, T, {0:0, t(1.42):0, t(1.5):-10, t(1.6):25, t(1.4+W):360*n-16, t(1.47+W):360*n+8, t(1.55+W):360*n, T:360*n}, {0:0, t(.5):0, t(.58):OPEN, t(1.2):OPEN, t(1.29):0, t(1.52):0, t(1.6):-26, t(1.36+W):-26, t(1.44+W):0, T:0}),
-                 **grab(s, {0:GRIP[s], t(.25):GRIP[s], t(.45):LOOP[s], t(e+.1):LOOP[s], t(e+.35):GRIP[s], T:GRIP[s]}), 'chamber_shell_'+s: ZERO, 'loose_shell_'+s: ZERO}
-            if full:
-                a, c = t(.58), t(1.16); H_ = 5.2 if s == 'r' else 4.4; v = {a+(c-a)*i/12: port-SH+(0, 4*H_*(i/12)*(1-i/12), 0) for i in range(13)}
-                b['chamber_shell_'+s] = {'scale': step({0:0, t(.45):1, a:0, c:1, t(1.34):0, T:0})}
-                b['loose_shell_'+s] = {'position': keys({0:port-SH, **v, T:port-SH}, False), 'rotation': keys({0:Z3, a:Z3, c:(-720 if s == 'r' else -360,0,0), T:(-720 if s == 'r' else -360,0,0)}, False), 'scale': step({0:0, a:1, c:0, T:0})}
-            return b
-        snd = {0:'m1866/m1866_inspect_start', 5.45:'m1866/m1866_inspect_end'}
-        for d, w in ((0, .84), (2.35, 1.26)):
-            snd.update({d+.48:'m1866/m1866_leverout', d+1.17:'m1866/m1866_leverin', d+1.5:'rhino357/rhino_inspect_rotate_1', d+1.92:'rhino357/rhino_inspect_rotate_2', d+1.36+w:'m1897/m1897_bolt_in'})
-            if full: snd.update({d+.57:'m870/m870_inspect_shelleject', d+1.02:'m870/m870_inspect_shellcatch'})
-        return {'animation_length': T, 'bones': sides(one), 'sound_effects': SND(snd)}
-    A['inspect'] = look(True); A['inspect_empty'] = look(False)
+    A.update(reload()); A['inspect'] = inspect(True); A['inspect_empty'] = inspect(False)
     return A
+
+# ---- one gun put away for a moment, its hand free to work on the other gun
+DN, DNP = (34, -6, 8), (-.8, -12.5, 2.5)                        # an arm lowered out of sight, gun in hand
+SGN = {'r': 1, 'l': -1}; OTHER = {'r': 'l', 'l': 'r'}
+def euler(M): return np.degrees([np.arctan2(M[2,1], M[2,2]), -np.arcsin(np.clip(M[2,0], -1, 1)), np.arctan2(M[1,0], M[0,0])])
+def follow(o, rot, pos):
+    """Arm pose for the hand o that puts it in the other gun's space, so that hand can be posed as if both held one gun."""
+    s = OTHER[o]; base = {n: (R(*HOLD[n][0]), np.array(HOLD[n][1], float) + (-X*SGN[n], 0, 0)) for n in 'rl'}
+    Mo, To = base[o][0], base[o][1]*F; Ms, Ts = base[s][0], base[s][1]*F; T = Ts + Ms @ (np.array(pos)*F)
+    return euler(Mo.T @ Ms @ R(*rot)), (Mo.T @ (T - To))*F
+class Mix:
+    """Puts an animation together from pieces of others and bakes it. A piece runs from t0 to t1; where two pieces meet the pose may
+    jump, which is only done while that part is out of sight."""
+    def __init__(m, L): m.L = L; m.p = {}
+    def add(m, bones, t0=0, t1=None, off=0.):
+        for b, chs in bones.items():
+            for c, v in chs.items(): m.fn(b, c, (lambda t, v=v: sample(v, t-off)), t0, t1)
+    def fn(m, b, c, f, t0=0, t1=None): m.p.setdefault(b, {}).setdefault(c, []).append((t0, m.L if t1 is None else t1, f))
+    def at(m, b, c, t): return next(f for a, z, f in m.p[b][c] if a <= t <= z)(t)
+    def bake(m, fps=60):
+        out = {}
+        for b, chs in m.p.items():
+            for c, ps in chs.items():
+                ps = sorted(ps, key=lambda q: q[0]); d = {}
+                for a, z, f in ps:
+                    T = [a] + [i/fps for i in range(int(a*fps)+1, int(np.ceil(z*fps-1e-6))) if i/fps > a+1e-4] + [z]; last = None
+                    for t in T:
+                        v = np.array(f(min(t, z-1e-6) if c == 'scale' else t), float)
+                        if c == 'rotation' and last is not None and 'arm' in b: v = v - 360*np.round((v-last)/360)
+                        last = v; d.setdefault(round(t, 4), []).append([round(float(x), 3) for x in v])
+                vs = [v for q in d.values() for v in q]
+                if all(v == vs[0] for v in vs): out.setdefault(b, {})[c] = vs[0]; continue
+                k = {}; ts = sorted(d)
+                for n, t in enumerate(ts):                      # leave out keys that sit on the line between their neighbours
+                    q = d[t]
+                    if 0 < n < len(ts)-1 and len(q) == 1:
+                        a, z = d[ts[n-1]][-1], d[ts[n+1]][0]; u = (t-ts[n-1])/(ts[n+1]-ts[n-1])
+                        if a == q[0] == z: continue
+                    k[f'{t:.4f}'] = q[0] if len(q) == 1 else {'pre': q[0], 'post': q[-1]}
+                out.setdefault(b, {})[c] = k
+        return out
+def flip(ch, g): 
+    if isinstance(ch, list): return [a*b for a, b in zip(ch, g)]
+    return {t: ({**v, **{p: [a*b for a, b in zip(v[p], g)] for p in ('pre', 'post') if p in v}} if isinstance(v, dict) else [a*b for a, b in zip(v, g)]) for t, v in ch.items()}
+def side(s, bones, free=True):
+    """Bones of a single-gun animation as played by the gun in hand s, mirrored for the left one. The other hand plays the free hand."""
+    k = SGN[s]; o = OTHER[s]; G = {'rotation': (1, k, k), 'position': (k, 1, 1), 'scale': (1, 1, 1)}
+    N = {'root': ARM[s], 'gun': 'gun_'+s, 'lever': 'lever_'+s, 'righthand': HAND[s], 'chamber_shell': 'chamber_shell_'+s, 'loose_shell': 'loose_shell_'+s, **({'lefthand': HAND[o]} if free else {})}
+    return {N[b]: {c: flip(v, G[c]) for c, v in ch.items()} for b, ch in bones.items() if b in N}
+def lend(m, s, t0, t1=None):
+    """From t0 to t1 the other hand works on gun s: its arm follows that gun and its own gun is out of sight."""
+    o = OTHER[s]
+    for c, i in (('rotation', 0), ('position', 1)): m.fn(ARM[o], c, lambda t, i=i: follow(o, m.at(ARM[s], 'rotation', t), m.at(ARM[s], 'position', t))[i], t0, t1)
+    m.add({'gun_'+o: {'scale': [0, 0, 0]}}, t0, t1)
+def dip(o, a=0., d=.28): return move(o, SGN[o], {a:Z3, a+.08:(-3,-1,1), a+d:DN}, {a:Z3, a+.08:(0,.2,0), a+d:DNP})
+def still(s, th=0): return {'gun_'+s: {'position': [0]*3, 'rotation': [0]*3}, 'lever_'+s: {'rotation': [th, 0, 0]}, 'chamber_shell_'+s: ZERO, 'loose_shell_'+s: ZERO}
+
+SWAP = .36                                                      # the second gun starts its own intro this long after the first one starts to spin
+def reload():
+    """A gun can't be fed by the hand that holds it. So one gun goes down, that hand loads the other through the open breech, a spin
+    shuts it, and the hands trade places. Shells per gun are worked out by the state machine and the gun script in the same way."""
+    P = anims.reload(); A = {}; END = P['reload_end']; CUT = .28
+    def intro(m, s, live, off):                                 # gun s opens; the free hand turns up in time to catch a live shell
+        a = P['reload_intro_'+('loaded' if live else 'empty')]; b = dict(a['bones']); C = up(1.0, 4.7, .6); h = b.pop('lefthand'); cut = CUT+off if off == 0 else .76
+        m.add(side(s, b), off + (.26 if off else 0), None, off)
+        if live:
+            e = {0:POUCH, cut-off:POUCH, .49:shell_in(C+(2.8,-2.2,.6)), .58:shell_in(C)}; g = hands('l', e); j = side(s, {'lefthand': g}); m.add(j, cut, off+.58, off); m.add(side(s, {'lefthand': h}), off+.58, None, off)
+        else: m.add(side(s, {'lefthand': POUCH}), cut)
+        lend(m, s, cut); return cut
+    for s, o in (('r', 'l'), ('l', 'r')):
+        k, q = SGN[s], SGN[o]
+        for v, live in (('loaded', True), ('empty', False)):
+            a = P['reload_intro_'+v]; L = a['animation_length']; m = Mix(L); cut = intro(m, s, live, 0.)
+            m.add({**dip(o), 'gun_'+o: {'scale': [1]*3}}, 0, cut); m.add({HAND[o]: GRIP[o]}, 0, cut); m.add(still(o)); m.p['gun_'+o]['scale'].sort(key=lambda z: z[0])
+            A[f'reload_intro_{v}_{s}'] = {'animation_length': L, 'bones': m.bake(), 'sound_effects': a['sound_effects']}
+        a = P['reload_loop']; L = a['animation_length']; m = Mix(L); m.add(side(s, a['bones'])); lend(m, s, 0); m.add(still(o))
+        A['reload_loop_'+s] = {'animation_length': L, 'bones': m.bake(), 'sound_effects': a['sound_effects']}
+        # the last gun spins shut while the other one comes back up
+        E = END['animation_length']; m = Mix(E); m.add(side(s, END['bones'], False)); lend(m, s, 0, .16); m.add({HAND[o]: side(s, {'lefthand': POUCH})[HAND[o]]}, 0, .16)
+        m.add({**move(o, q, {.16:DN, .42:(-5,-3,2), .58:(1.4,0,0), .72:Z3, E:Z3}, {.16:DNP, .42:(-.2,-.6,0), .56:(0,.3,.1), .72:Z3, E:Z3}), HAND[o]: GRIP[o], 'gun_'+o: {'scale': [1]*3}}, .16); m.add(still(o))
+        A['reload_end_'+s] = {'animation_length': E, 'bones': m.bake(), 'sound_effects': END['sound_effects']}
+        # trading places: s spins shut and goes down, o comes up and opens
+        for v, live in (('loaded', True), ('empty', False)):
+            a = P['reload_intro_'+v]; L = round(SWAP + a['animation_length'] + (0 if live else .1), 4); m = Mix(L); e = side(s, END['bones'], False); arm = e.pop(ARM[s]); hs = e.pop(HAND[s]); cut = .76
+            m.add(e, 0, None); m.add({'gun_'+s: {'scale': [1]*3}}, 0, cut); m.add({HAND[s]: LOOP[s]}, 0, cut)
+            f, g = (lambda t: sample(arm['rotation'], t)), (lambda t: sample(arm['position'], t)); r0, p0 = f(.47), g(.47)
+            m.fn(ARM[s], 'rotation', f, 0, .47); m.fn(ARM[s], 'position', g, 0, .47)
+            m.add(move(s, 1, {.47:r0, .56:r0+(-2,0,0), .75:np.array(DN)*(1,k,k), cut:np.array(DN)*(1,k,k)}, {.47:p0, .56:p0+(0,-.6,.3), .75:np.array(DNP)*(k,1,1), cut:np.array(DNP)*(k,1,1)}), .47, cut)
+            intro(m, o, live, SWAP); t1 = SWAP+.26; b = side(o, a['bones']); r1, p1 = sample(b[ARM[o]]['rotation'], .26), sample(b[ARM[o]]['position'], .26); d0, d1 = np.array(DN)*(1,q,q), np.array(DNP)*(q,1,1)
+            lend(m, s, 0, .16); m.add({HAND[o]: side(s, {'lefthand': POUCH})[HAND[o]]}, 0, .16)
+            m.add({**move(o, 1, {.16:d0, .3:d0*.45+r1*.55, t1:r1, t1+.12:sample(b[ARM[o]]['rotation'], .38)}, {.16:d1, .3:d1*.4+p1*.6, t1:p1, t1+.12:sample(b[ARM[o]]['position'], .38)}), HAND[o]: LOOP[o], 'gun_'+o: {'scale': [1]*3, 'position': [0]*3, 'rotation': [0]*3}, 'lever_'+o: {'rotation': [0]*3}, 'loose_shell_'+o: ZERO, 'chamber_shell_'+o: {'scale': [float(live)]*3}}, .16, t1)
+            m.add({'gun_'+o: {'scale': [1]*3}}, t1)
+            snd = {float(t): x['effect'][5:] for t, x in END['sound_effects'].items() if float(t) < .45}; snd.update({float(t)+SWAP: x['effect'][5:] for t, x in a['sound_effects'].items() if float(t) > .1})
+            A[f'reload_swap_{v}_{s}'] = {'animation_length': L, 'bones': m.bake(), 'sound_effects': SND(snd)}
+    return A
+
+def inspect(full):
+    """The left gun goes down, the right one throws its shell, the free left hand catches it, looks at it and feeds it back, then both guns
+    twirl. The shell is in free fall between breech and palm: one parabola under real gravity, turning at a steady rate."""
+    L = 4.6; m = Mix(L); cut, back = .3, 2.62; t0 = .62; C = up(4.4, .6, 1.4); T = .4; c = t0+T
+    HI, HIP = (-7, 4, 22), (-1.4, .4, -3.0); LK, LKP = (-5, 6, 18), (-1.7, -.5, -2.9); SP, SPP = (-4, -5, -4), (-1.4, 1.2, -4.0); D = 2.86; W = .8
+    twirl = lambda d: ({D+d-.02:0, D+d+.08:-10, D+d+.2:24, D+d+W-.05:720-16, D+d+W+.04:728, D+d+W+.12:720, L:720})
+    s = spin(L, {0:0, .5:0, .63:5, .74:0, **twirl(0)}, {0:0, .5:0, t0:OPEN, 2.28:OPEN, 2.42:0, D+.1:0, D+.22:-9, D+W-.08:-9, D+W+.02:0, L:0})
+    r = {'rotation': keys({0:Z3, .34:HI, .5:HI, t0:(-10,4,23), .76:HI, 1.05:HI, 1.3:LK, 1.7:LK, 1.95:HI, 2.28:HI, 2.42:(-10,3,20), 2.6:(-6,0,4), D:(-4,-1,0), D+.2:SP, D+W-.1:SP, D+W+.05:(-7,-3,-2), 4.2:(1.2,.3,-.3), L:Z3}),
+         'position': keys({0:Z3, .34:HIP, .5:HIP, t0:(-1.4,.7,-3.0), .76:HIP, 1.05:HIP, 1.3:LKP, 1.7:LKP, 1.95:HIP, 2.28:HIP, 2.42:(-1.3,.8,-2.8), 2.6:(-.6,.5,-1.8), D:(-.5,.5,-1.8), D+.2:SPP, D+W-.1:SPP, D+W+.05:(-.7,.7,-2.8), 4.2:(0,-.12,.1), L:Z3})}
+    b = {**s, 'root': r, 'righthand': hands('r', {0:GRIP['r'], .25:GRIP['r'], .42:LOOP['r'], 3.85:LOOP['r'], 4.12:GRIP['r'], L:GRIP['r']}), 'chamber_shell': ZERO, 'loose_shell': ZERO}
+    snd = {0:'m1866/m1866_inspect_start', t0-.1:'m1866/m1866_leverout', 2.26:'m1866/m1866_leverin', D+.08:'rhino357/rhino_inspect_rotate_1', D+.42:'rhino357/rhino_inspect_rotate_2', D+W-.02:'m1897/m1897_bolt_in', 4.0:'m1866/m1866_inspect_end'}
+    if full:
+        f = {t0+t: p for t, p in flight(port, toss(port, C, T), T, 16).items()}; G = C-(0,1.5,0); K = C+(-.6,1.4,2.0)      # the hand gives as it catches
+        f.update({c+.06:G, c+.16:C-(0,.9,0), c+.34:K, c+.66:K, c+.82:up(1.2,3.2,2), c+.92:up(.1,TOP,.9), c+1.0:up(.05,1.2,.5), c+1.08:up(0,.02,0), L:up(0,.02,0)})
+        h = hands('l', {0:hold(C+(3,-13,3)), .42:hold(C+(3,-13,3)), .7:hold(C+(1.2,-5.5,1)), .9:hold(C+(.2,-1.2,.2)), c:hold(C), c+.06:hold(G), c+.16:hold(C-(0,.9,0)), c+.34:hold(K), c+.66:hold(K), c+.82:shell_in(up(1.3,3.5,2)), c+.92:shell_in(up(.5,TOP+.5,.9)), c+1.0:shell_in(up(.25,TOP+.5,.7)),
+            c+1.08:shell_in(up(.7,TOP+.6,.5)), c+1.18:shell_in(up(5,3,1.5)), c+1.32:shell_in(up(6,-8,5)), back:POUCH, L:POUCH})
+        b['loose_shell'] = {'position': keys({0:port-SH, **{t: p-SH for t, p in f.items()}}, False), 'scale': step({0:0, t0:1, c+1.1:0, L:0}),
+            'rotation': keys({0:Z3, t0:Z3, c:(-360,20,0), c+.06:(-364,34,0), c+.16:(-360,50,0), c+.34:(-360,35,0), c+.66:(-360,95,0), c+.82:(-346,18,0), c+.92:(-342,0,0), c+1.08:(-360,0,0), L:(-360,0,0)}, False)}
+        b['chamber_shell'] = {'scale': step({0:1, t0:0, c+1.1:1, 2.45:0, L:0})}; b['lefthand'] = h
+        snd.update({t0-.02:'m870/m870_inspect_shelleject', c-.03:'m870/m870_inspect_shellcatch', c+.86:'m1897/m1897_reload_shellinsert'})
+    else: b['lefthand'] = POUCH
+    e = side('r', b); g = {HAND['l']: e.pop(HAND['l'])}; m.add(e); m.add(g, cut, back); lend(m, 'r', cut, back)
+    # left gun: down, back up, and the same twirl a beat later
+    m.add({**dip('l', 0, .28), 'gun_l': {'scale': [1]*3}, HAND['l']: GRIP['l']}, 0, cut); d = .1; q = track('l', L, twirl(d), {0:0, D+d+.1:0, D+d+.22:-9, D+d+W-.08:-9, D+d+W+.02:0, L:0}); m.add(q)
+    m.add({**move('l', -1, {back:DN, D:(0,-3,2), D+.1:(-3,-3,0), D+d+.2:SP, D+d+W-.1:SP, D+d+W+.05:(-7,-3,-2), 4.3:(1.2,.3,-.3), L:Z3}, {back:DNP, D:(-.6,-.8,-1), D+.1:(-.7,.3,-1.8), D+d+.2:(-1.6,1.0,-3.7), D+d+W-.1:(-1.6,1.0,-3.7), D+d+W+.05:(-.8,.5,-2.6), 4.3:(0,-.12,.1), L:Z3}),
+           'gun_l': {'scale': [1]*3}, HAND['l']: hands('l', {back:LOOP['l'], 3.95:LOOP['l'], 4.22:GRIP['l'], L:GRIP['l']})}, back)
+    m.add({'chamber_shell_l': ZERO, 'loose_shell_l': ZERO})
+    return {'animation_length': L, 'bones': m.bake(), 'sound_effects': SND(snd)}
 
 def finish(A, geo, tex):
     """TaCZ starts the flash and the bullet trail at one muzzle marker. side_r / side_l keep it on the gun that fired for PARK
