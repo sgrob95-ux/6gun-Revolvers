@@ -1,4 +1,5 @@
--- Lever action, shells loaded one at a time. Times in script_param are seconds and match m1887.animation.json.
+-- Lever action, shells loaded one at a time. Times in script_param are seconds and match the animation file.
+-- param.twin: the akimbo pair, which counts all its shells in the magazine and has no separate chamber.
 local M = {}
 
 function M.shoot(api)
@@ -23,7 +24,7 @@ end
 
 function M.start_reload(api)
     local need = api:getNeededAmmoAmount()
-    if (not api:hasAmmoInBarrel()) then
+    if (not api:getScriptParams().twin and not api:hasAmmoInBarrel()) then
         need = need + 1
     end
     api:cacheScriptData({ need = need, loaded = 0, finish_at = -1 })
@@ -34,7 +35,7 @@ local function loadOne(api)
     if (api:isReloadingNeedConsumeAmmo() and api:consumeAmmoFromPlayer(1) < 1) then
         return false
     end
-    if (api:hasAmmoInBarrel()) then
+    if (api:getScriptParams().twin or api:hasAmmoInBarrel()) then
         api:putAmmoInMagazine(1)
     else
         api:setAmmoInBarrel(true) -- the first spin of an empty gun chambers its shell
