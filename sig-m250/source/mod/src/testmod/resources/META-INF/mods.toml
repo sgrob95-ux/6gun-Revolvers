@@ -1,0 +1,7 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "test"
+[[mods]]
+modId = "m250test"
+version = "1"
+displayName = "test driver"

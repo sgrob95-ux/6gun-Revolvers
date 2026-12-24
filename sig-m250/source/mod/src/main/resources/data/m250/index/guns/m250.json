@@ -1,0 +1,8 @@
+{
+  "name": "m250.gun.m250.name",
+  "display": "m250:m250_display",
+  "data": "m250:m250_data",
+  "tooltip": "m250.gun.m250.desc",
+  "type": "mg",
+  "sort": 40
+}

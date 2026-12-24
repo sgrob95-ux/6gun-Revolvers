@@ -1,0 +1,9 @@
+{
+  "slot": "m250:attachment/slot/mag_5000",
+  "model": "m250:attachment/mag_5000_geo",
+  "texture": "m250:attachment/uv/mag_5000",
+  "sounds": {
+    "install": "tacz:attachments/extended_mag_install",
+    "uninstall": "tacz:attachments/extended_mag_uninstall"
+  }
+}

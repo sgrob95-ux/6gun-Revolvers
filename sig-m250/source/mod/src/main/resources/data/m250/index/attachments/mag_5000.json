@@ -1,0 +1,8 @@
+{
+  "name": "m250.attachment.mag_5000.name",
+  "tooltip": "m250.attachment.mag_5000.desc",
+  "display": "m250:mag_5000_display",
+  "data": "m250:mag_5000_data",
+  "type": "extended_mag",
+  "sort": 90
+}

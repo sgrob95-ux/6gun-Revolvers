@@ -1,0 +1,9 @@
+{
+  "slot": "m250:attachment/slot/triple_barrel",
+  "model": "m250:attachment/triple_barrel_geo",
+  "texture": "m250:attachment/uv/triple_barrel",
+  "sounds": {
+    "install": "tacz:attachments/attachment_general_a",
+    "uninstall": "tacz:attachments/attachment_general_uninstall"
+  }
+}

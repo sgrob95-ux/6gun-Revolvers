@@ -1,0 +1,6 @@
+__pycache__/
+/sig-m250/source/model/out/
+/sig-m250/source/mod/build/
+/sig-m250/source/mod/.gradle/
+/sig-m250/source/mod/run/
+/sig-m250/source/mod/libs/

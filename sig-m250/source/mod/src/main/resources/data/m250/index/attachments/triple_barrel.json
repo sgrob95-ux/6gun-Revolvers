@@ -1,0 +1,8 @@
+{
+  "name": "m250.attachment.triple_barrel.name",
+  "tooltip": "m250.attachment.triple_barrel.desc",
+  "display": "m250:triple_barrel_display",
+  "data": "m250:triple_barrel_data",
+  "type": "muzzle",
+  "sort": 90
+}

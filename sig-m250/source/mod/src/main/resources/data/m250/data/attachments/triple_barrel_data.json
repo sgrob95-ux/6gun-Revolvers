@@ -1,0 +1,17 @@
+{
+  "weight": 3.2,
+  "ads": {
+    "addend": 0.06
+  },
+  "rpm": {
+    "multiplier": 3
+  },
+  "recoil": {
+    "pitch": {
+      "multiplier": 0.55
+    },
+    "yaw": {
+      "multiplier": 0.6
+    }
+  }
+}

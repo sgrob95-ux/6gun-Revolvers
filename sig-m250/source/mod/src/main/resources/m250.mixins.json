@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "m250.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["SlotAdapterHelperMixin", "AttachmentDataUtilsMixin", "GunScriptApiMixin"],
+  "client": ["BedrockGunModelMixin", "ExternalGunItemVboRendererMixin", "LocalPlayerShootMixin"],
+  "injectors": {"defaultRequire": 1}
+}

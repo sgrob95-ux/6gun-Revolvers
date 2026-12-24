@@ -1,0 +1,8 @@
+{
+  "name": "m250.gun.m250_akimbo.name",
+  "display": "m250:m250_akimbo_display",
+  "data": "m250:m250_akimbo_data",
+  "tooltip": "m250.gun.m250_akimbo.desc",
+  "type": "mg",
+  "sort": 41
+}

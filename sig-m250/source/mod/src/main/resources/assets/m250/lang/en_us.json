@@ -1,0 +1,20 @@
+{
+  "pack.m250.name": "SIG M250",
+  "pack.m250.desc": "The SIG Sauer M250 light machine gun, alone or one in each hand.",
+  "m250.gun.m250.name": "SIG M250 Enhanced LMG",
+  "m250.gun.m250.desc": "Rest it on a block or lie down to use the bipod. Fire it standing and it will throw you backwards.",
+  "m250.gun.m250_akimbo.name": "Akimbo SIG M250s",
+  "m250.gun.m250_akimbo.desc": "One in each hand. Mind what is behind you.",
+  "m250.gun.m250_creative.name": "§dSIG M250 (Creative)",
+  "m250.gun.m250_creative.desc": "Never overheats and never pushes back.",
+  "m250.gun.m250_creative_akimbo.name": "§dAkimbo SIG M250s (Creative)",
+  "m250.gun.m250_creative_akimbo.desc": "One in each hand. Never overheats and never pushes back.",
+  "m250.attachment.mag_5000.name": "§65000-Round Twin Drums",
+  "m250.attachment.mag_5000.desc": "SIG M250 only.",
+  "m250.attachment.mag_9999.name": "§c9999-Round Ammo Crate",
+  "m250.attachment.mag_9999.desc": "SIG M250 only.",
+  "m250.attachment.triple_barrel.name": "§6Triple Barrel",
+  "m250.attachment.triple_barrel.desc": "SIG M250 only. Fires three times faster on AUTO, and heats up faster too.",
+  "m250.bipod.down": "Bipod down",
+  "m250.bipod.up": "Bipod up"
+}
