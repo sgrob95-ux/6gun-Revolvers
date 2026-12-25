@@ -1,0 +1,39 @@
+{
+  "model": "m202:ammo/66mm_rocket",
+  "texture": "m202:ammo/uv/66mm_rocket",
+  "slot": "m202:ammo/slot/66mm_rocket",
+  "entity": {
+    "model": "m202:ammo_entity/66mm_rocket",
+    "texture": "m202:ammo_entity/66mm_rocket"
+  },
+  "particle": {
+    "name": "campfire_cosy_smoke",
+    "delta": [
+      0.03,
+      0.03,
+      0.03
+    ],
+    "speed": 0.005,
+    "life_time": 22,
+    "count": 4
+  },
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "ground": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  }
+}

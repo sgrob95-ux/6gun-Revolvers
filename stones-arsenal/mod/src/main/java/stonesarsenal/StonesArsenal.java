@@ -3,6 +3,7 @@ package stonesarsenal;
 import net.minecraftforge.fml.common.Mod;
 import stonesarsenal.jetpack.Jetpack;
 import stonesarsenal.m150.M150;
+import stonesarsenal.m202.M202;
 import stonesarsenal.m250.M250;
 import stonesarsenal.mossberg590.Mossberg590;
 
@@ -15,6 +16,7 @@ public final class StonesArsenal {
         ArsenalConfig.register();
         Jetpack.setup();
         M150.setup();
+        M202.setup();
         M250.setup();
         Mossberg590.setup();
     }

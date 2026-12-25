@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.2.1.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.3.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -24,6 +24,7 @@ If an old jar is still in `mods`, the game stops on an error screen that names i
 | SIG M250 Enhanced LMG (6.8x51mm) | yes | bipod on blocks or while crawling, overheats, pushes you back |
 | SIG M250 (Creative) | yes | never overheats or pushes back, no recipe |
 | M150 Sniper Rifle (150 caliber) | no | one round, then reload; bipod on blocks or while crawling; 200 damage, 500 to the head |
+| M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 
 Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Triple Barrel. The M250 also takes every other attachment.
 
@@ -32,6 +33,14 @@ Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Tripl
 - **1-48x Thermal Scope:** an attachment. 1x, 2x, 4x, 8x, 16x, 20x, 32x and 48x. While aiming, the mouse wheel zooms in and out, and TaCZ's zoom key (V) goes to the next step. N switches thermal on and off, which can be changed under Controls. The lens shows the distance in blocks, the zoom and the mode.
 - Mobs stay visible through the scope beyond the usual 65 blocks. Minecraft itself only sends monsters to the player up to about 128 blocks away.
 - The rifle is made at the gun smith table, the scope at the attachment workbench and the 150 caliber rounds at the ammo workbench.
+
+### M202 Quad Rocket Launcher
+- **Firing:** 8 rockets, two behind each other in each of the four tubes. Hold the trigger and all of them are gone in 2 seconds. The fire mode key switches to single shots.
+- **Damage:** 1000 for the rocket that hits, whatever armor the target wears, and 500 from the explosion on top. The explosion also hurts everything within 6 blocks, less the farther away it is. Armor helps against that part.
+- **Blocks:** the explosion breaks them, a bit more than TNT does. To keep blocks whole, set `ExplosiveAmmoDestroysBlock` to `false` in TaCZ's `tacz-common.toml`. That counts for TaCZ's own rockets as well.
+- **Keep your distance.** Your own explosion hurts you too, and up close it kills.
+- **Reload:** the whole pack of rockets is pulled out at the rear and a new one pushed in, 4.3 seconds. Rockets that were still in it are kept.
+- It takes TaCZ's scopes and sights, on the rail on its left. The launcher is made at the gun smith table, the 66mm Rockets at the ammo workbench.
 
 ### Gun-Jetpack
 A harness for the chest slot that carries a pair of Akimbo SIG M250s (normal or Creative) on your back, pointing at the ground. Everything is made at a normal crafting table:

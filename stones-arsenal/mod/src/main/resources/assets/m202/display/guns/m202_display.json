@@ -1,0 +1,93 @@
+{
+  "model": "m202:gun/m202_geo",
+  "texture": "m202:gun/uv/m202",
+  "hud": "m202:gun/hud/m202",
+  "slot": "m202:gun/slot/m202",
+  "animation": "m202:m202",
+  "use_default_animation": "rifle",
+  "third_person_animation": "default",
+  "state_machine": "m202:m202_state_machine",
+  "state_machine_param": {
+    "swap_time": 1.75
+  },
+  "player_animator_3rd": "tacz:rifle_default.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.75,
+        0.75,
+        0.75
+      ],
+      "ground": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "fixed": [
+        1.1,
+        1.1,
+        1.1
+      ]
+    }
+  },
+  "iron_zoom": 1.25,
+  "model_fov": 60,
+  "zoom_model_fov": 50,
+  "muzzle_flash": {
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 1.6
+  },
+  "sounds": {
+    "shoot": "tacz:rpg7/rpg7_shoot",
+    "shoot_3p": "tacz:rpg7/rpg7_shoot",
+    "melee_push": "tacz:melee_stock/melee_stock_02"
+  },
+  "offhand_show": {
+    "pos": [
+      6.5,
+      22,
+      6.5
+    ],
+    "rotate": [
+      -90,
+      -5,
+      -90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -5.5,
+        22,
+        6.5
+      ],
+      "rotate": [
+        -90,
+        -5,
+        -90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "controllable": {
+    "auto": {
+      "low_frequency": 0.9,
+      "high_frequency": 0.6,
+      "time": 180
+    },
+    "semi": {
+      "low_frequency": 0.9,
+      "high_frequency": 0.6,
+      "time": 180
+    }
+  }
+}

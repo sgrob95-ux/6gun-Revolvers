@@ -1,0 +1,11 @@
+{
+  "version": "1.3.0",
+  "name": "pack.m202.name",
+  "desc": "pack.m202.desc",
+  "license": "All rights reserved",
+  "authors": [
+    "stone"
+  ],
+  "date": "2026-12-25",
+  "logo": "m202:textures/pack.png"
+}

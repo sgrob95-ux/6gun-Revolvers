@@ -1,0 +1,8 @@
+{
+  "name": "m202.gun.m202.name",
+  "display": "m202:m202_display",
+  "data": "m202:m202_data",
+  "tooltip": "m202.gun.m202.desc",
+  "type": "rpg",
+  "sort": 50
+}
