@@ -47,6 +47,8 @@ public final class JetpackClient {
     private static final double CLIMB = 0.55;
     private static final double THRUST = 0.17;
     private static final double SIDEWAYS = 0.045;
+    /** What Minecraft itself adds per tick for the movement keys in the air. */
+    private static final double AIR_CONTROL = 0.02;
     /** Gliding: the speed it works up to, a little above a firework rocket, and how fast it gets there. */
     private static final double GLIDE_SPEED = 1.75;
     private static final double GLIDE_PULL = 0.18;
@@ -162,23 +164,24 @@ public final class JetpackClient {
             JetpackNetwork.sendBoost(boost);
         }
         if (boost) {
-            push(player);
+            push(player, JetpackHandler.power(player, JetpackItem.guns(pack)));
         }
     }
 
-    private static void push(LocalPlayer player) {
+    private static void push(LocalPlayer player, int power) {
         Vec3 speed = player.getDeltaMovement();
         if (player.isFallFlying()) {
-            player.setDeltaMovement(speed.add(player.getLookAngle().scale(GLIDE_SPEED).subtract(speed).scale(GLIDE_PULL)));
+            player.setDeltaMovement(speed.add(player.getLookAngle().scale(GLIDE_SPEED * power).subtract(speed).scale(GLIDE_PULL)));
             return;
         }
-        double climb = player.input.shiftKeyDown ? 0 : CLIMB;
-        double up = speed.y < climb ? Math.min(climb, speed.y + THRUST) : speed.y;
+        double climb = player.input.shiftKeyDown ? 0 : CLIMB * power;
+        double up = speed.y < climb ? Math.min(climb, speed.y + THRUST * power) : speed.y;
         Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());
         Vec3 left = Vec3.directionFromRotation(0, player.getYRot() - 90);
         Vec3 steer = forward.scale(player.input.forwardImpulse).add(left.scale(player.input.leftImpulse));
         steer = steer.lengthSqr() > 1 ? steer.normalize() : steer;
-        player.setDeltaMovement(speed.x + steer.x * SIDEWAYS, up, speed.z + steer.z * SIDEWAYS);
+        double sideways = SIDEWAYS * power + AIR_CONTROL * (power - 1);
+        player.setDeltaMovement(speed.x + steer.x * sideways, up, speed.z + steer.z * sideways);
     }
 
     @SubscribeEvent
@@ -207,7 +210,7 @@ public final class JetpackClient {
         Track track = TRACKS.computeIfAbsent(player, key -> new Track());
         int rounds = JetpackItem.rounds(pack);
         // a few rounds may go in one step when the connection stutters; a big step means other guns
-        if (rounds < track.rounds && track.rounds - rounds <= 10) {
+        if (rounds < track.rounds && track.rounds - rounds <= 30) {
             shot(minecraft, player, pack, track);
         }
         track.rounds = rounds;

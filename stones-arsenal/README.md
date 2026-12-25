@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.2.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.2.1.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -48,6 +48,7 @@ A harness for the chest slot that carries a pair of Akimbo SIG M250s (normal or 
 - **Glide (with wings):** tap Jump again in the air to open the wings, then hold Jump to boost to where you look.
 - **Reload:** TaCZ's reload key (R) with no gun in your hand, also in flight. It takes 4.25 seconds and uses 6.8x51mm Fury from your inventory. The rounds that are left keep firing meanwhile, so reload when "R to reload" shows up, not when you are empty.
 - 200 rounds last 10 seconds. The big magazines last longer, and the Creative pair needs ammo as well unless you are in creative mode. The guns do not overheat on your back.
+- **Triple Barrel:** on the guns, it makes the jetpack climb, steer and glide three times faster, and burn rounds three times faster. Hovering stays at the normal rate, so there is still time to reload.
 - The bullets are real and hurt whatever is below you, or behind you while gliding.
 - A boost before you land softens the fall. Without one, a fall hurts as always. The harness gives no armor.
 - The winged harness wears out like an elytra and is repaired with phantom membranes.

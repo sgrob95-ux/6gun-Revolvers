@@ -69,7 +69,7 @@ final class JetpackHud {
             float done = 1 - (left - partialTick) / JetpackHandler.RELOAD_TICKS;
             graphics.fill(width - 70, height - 29, width - 10, height - 26, 0x80000000);
             graphics.fill(width - 70, height - 29, width - 70 + (int) (60 * Math.min(1, done)), height - 26, 0xFFFFFFFF);
-        } else if (rounds == 0 || spare > 0 && !player.onGround() && rounds < JetpackHandler.RELOAD_TICKS + 20) {
+        } else if (rounds == 0 || spare > 0 && !player.onGround() && rounds < JetpackHandler.RELOAD_TICKS + 20 * JetpackHandler.power(player, guns)) {
             // in the air it already shows while there are just enough rounds left to stay up for the whole reload
             hint(graphics, font, Component.translatable("stonesarsenal.jetpack.hud.reload", ReloadKey.RELOAD_KEY.getTranslatedKeyMessage()), RED, width, height);
         } else if (!player.getMainHandItem().isEmpty()) {

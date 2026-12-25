@@ -20,6 +20,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import stonesarsenal.m250.M250;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,6 +30,7 @@ import java.util.UUID;
 public final class JetpackHandler {
     /** As long as the pair takes to reload in the hands. */
     public static final int RELOAD_TICKS = 85;
+    private static final int TRIPLE_BARREL_POWER = 3;
     private static final float SPREAD = 3;
     private static final double GRAVITY = 0.08;
     private static final Map<UUID, Flight> FLIGHTS = new HashMap<>();
@@ -50,6 +52,15 @@ public final class JetpackHandler {
     public static boolean canBoost(Player player, ItemStack pack) {
         return JetpackItem.hasGuns(pack) && player.getMainHandItem().isEmpty() && player.isAlive() && !player.isSpectator() && !player.isPassenger()
                 && !player.isSleeping() && !player.getAbilities().flying && JetpackItem.rounds(pack) > 0;
+    }
+
+    /**
+     * How many times the normal thrust the guns give, which is also how many rounds they fire per tick. The triple barrel makes it three,
+     * except while hovering: there is no speed to gain there, and at three rounds per tick a normal magazine would not last for a reload.
+     */
+    public static int power(Player player, ItemStack guns) {
+        boolean hovering = player.isShiftKeyDown() && !player.isFallFlying();
+        return M250.hasTripleBarrel(guns) && !hovering ? TRIPLE_BARREL_POWER : 1;
     }
 
     static void setBoosting(ServerPlayer player, boolean on) {
@@ -109,7 +120,7 @@ public final class JetpackHandler {
         JetpackItem.setGuns(pack, guns);
     }
 
-    /** One round per tick, left and right in turn: 1200 a minute, the same as the pair in the hands. */
+    /** One round per tick, left and right in turn: 1200 a minute, the same as the pair in the hands. The triple barrel fires three. */
     private static void fire(ServerPlayer player, ItemStack pack, Flight flight) {
         ItemStack guns = JetpackItem.guns(pack);
         IGun gun = IGun.getIGunOrNull(guns);
@@ -117,7 +128,8 @@ public final class JetpackHandler {
         if (data == null) {
             return;
         }
-        gun.reduceCurrentAmmoCount(guns);
+        int rounds = Math.min(power(player, guns), gun.getCurrentAmmoCount(guns));
+        gun.setCurrentAmmoCount(guns, gun.getCurrentAmmoCount(guns) - rounds);
         JetpackItem.setGuns(pack, guns);
         if (flight.stats == null) {
             flight.stats = new AttachmentCacheProperty();
@@ -131,12 +143,14 @@ public final class JetpackHandler {
         AttachmentCacheProperty held = operator.getCacheProperty();
         operator.updateCacheProperty(flight.stats);
         try {
-            EntityKineticBullet bullet = new EntityKineticBullet(player.level(), player, guns, data.getAmmoId(), gun.getGunId(guns), gun.getGunDisplayId(guns),
-                    round.hasTracerAmmo() && operator.nextBulletIsTracer(round.getTracerCountInterval()), data, round);
             Vec3 muzzle = muzzle(player, flight.left);
-            bullet.moveTo(muzzle.x, muzzle.y, muzzle.z);
-            bullet.shoot(exhaust.x, exhaust.y, exhaust.z, round.getSpeed() / 20, SPREAD);
-            player.level().addFreshEntity(bullet);
+            for (int i = 0; i < rounds; i++) {
+                EntityKineticBullet bullet = new EntityKineticBullet(player.level(), player, guns, data.getAmmoId(), gun.getGunId(guns), gun.getGunDisplayId(guns),
+                        round.hasTracerAmmo() && operator.nextBulletIsTracer(round.getTracerCountInterval()), data, round);
+                bullet.moveTo(muzzle.x, muzzle.y, muzzle.z);
+                bullet.shoot(exhaust.x, exhaust.y, exhaust.z, round.getSpeed() / 20, SPREAD);
+                player.level().addFreshEntity(bullet);
+            }
         } finally {
             operator.updateCacheProperty(held);
         }
