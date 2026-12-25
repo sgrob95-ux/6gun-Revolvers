@@ -1,29 +1,25 @@
 package stonesarsenal.m250.client;
 
-import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.item.IGun;
 import stonesarsenal.ArsenalConfig;
-import stonesarsenal.m250.BipodHandler;
+import stonesarsenal.bipod.BipodHandler;
 import stonesarsenal.m250.M250;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** Blowback, the bipod's animation and messages, and smoke from an overheated barrel. */
+/** Blowback and smoke from an overheated barrel. */
 public final class ClientHandler {
     private static final double GROUND_PUSH = 0.17;
     private static final double AIR_PUSH = 0.045;
     /** Per round; three times as many rounds still add up to a much harder shove. */
     private static final double TRIPLE_BARREL_PUSH = 0.55;
-    private static boolean wasMounted;
 
     private ClientHandler() {
     }
@@ -53,26 +49,8 @@ public final class ClientHandler {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        if (event.phase != TickEvent.Phase.END || player == null || minecraft.level == null || minecraft.isPaused()) {
+        if (event.phase != TickEvent.Phase.END || minecraft.level == null || minecraft.isPaused()) {
             return;
-        }
-        ItemStack stack = player.getMainHandItem();
-        boolean mounted = M250.isM250(stack) && BipodHandler.isMounted(player);
-        if (M250.isM250(stack)) {
-            TimelessAPI.getGunDisplay(stack).ifPresent(display -> {
-                var machine = display.getAnimationStateMachine();
-                if (machine != null && machine.isInitialized()) {
-                    machine.trigger(mounted ? "m250_bipod_down" : "m250_bipod_up");
-                }
-            });
-        }
-        if (mounted != wasMounted) {
-            wasMounted = mounted;
-            if (M250.isM250(stack)) {
-                player.displayClientMessage(Component.translatable(mounted ? "m250.bipod.down" : "m250.bipod.up"), true);
-                player.playSound(SoundEvents.ARMOR_EQUIP_CHAIN, 0.8F, mounted ? 0.8F : 1.1F);
-            }
         }
         for (Player other : minecraft.level.players()) {
             smoke(minecraft, other);

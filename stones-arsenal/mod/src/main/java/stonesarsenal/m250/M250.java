@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.DistExecutor;
+import stonesarsenal.bipod.BipodHandler;
 
 /** Companion code for the M250: everything a TaCZ gun pack cannot do on its own. */
 public final class M250 {
@@ -28,7 +29,7 @@ public final class M250 {
     }
 
     public static void setup() {
-        MinecraftForge.EVENT_BUS.register(BipodHandler.class);
+        BipodHandler.add(new BipodHandler.Bipod(ID, stack -> isM250(stack) && !isAkimbo(variant(stack)), 0.25F, 0.2F));
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MinecraftForge.EVENT_BUS.register(stonesarsenal.m250.client.ClientHandler.class));
     }
 

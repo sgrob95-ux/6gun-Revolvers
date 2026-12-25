@@ -6,7 +6,9 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.0.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.1.0.jar` in the `mods` folder, next to TaCZ, and restart.
+
+To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
 On a server, the server and every player need it. Guns, ammo and attachments you already have in a world keep working.
 
@@ -21,8 +23,15 @@ If an old jar is still in `mods`, the game stops on an error screen that names i
 | Mossberg 590 (12 gauge) | no | every shell is live or a blank, and a blank only clicks |
 | SIG M250 Enhanced LMG (6.8x51mm) | yes | bipod on blocks or while crawling, overheats, pushes you back |
 | SIG M250 (Creative) | yes | never overheats or pushes back, no recipe |
+| M150 Sniper Rifle (150 caliber) | no | one round, then reload; bipod on blocks or while crawling; 200 damage, 500 to the head |
 
 Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Triple Barrel. The M250 also takes every other attachment.
+
+### M150 Sniper Rifle
+- **Bipod:** built in. Lie down, or stand or crouch still behind a block that the legs can stand on. It then is three times as accurate (200% more), kicks less and does not push you back.
+- **1-48x Thermal Scope:** an attachment. 1x, 2x, 4x, 8x, 16x, 20x, 32x and 48x. While aiming, the mouse wheel zooms in and out, and TaCZ's zoom key (V) goes to the next step. N switches thermal on and off, which can be changed under Controls. The lens shows the distance in blocks, the zoom and the mode.
+- Mobs stay visible through the scope beyond the usual 65 blocks. Minecraft itself only sends monsters to the player up to about 128 blocks away.
+- The rifle is made at the gun smith table, the scope at the attachment workbench and the 150 caliber rounds at the ammo workbench.
 
 Third-person arms of the akimbo pairs need the optional Player Animator mod. The sounds are TaCZ's own.
 

@@ -1,0 +1,15 @@
+{
+  "pack.m150.name": "M150 Sniper (Stone's Arsenal)",
+  "pack.m150.desc": "A single-shot 150 caliber sniper rifle, its scope and its enormous round.",
+  "m150.gun.m150.name": "M150 Sniper Rifle",
+  "m150.gun.m150.desc": "One 150 caliber round at a time. Lie down or rest it on a block: the bipod makes it three times as accurate.",
+  "m150.ammo.150cal.name": "§6150 Caliber",
+  "m150.attachment.scope_1_48x.name": "§61-48x Thermal Scope",
+  "m150.attachment.scope_1_48x.desc": "1x, 2x, 4x, 8x, 16x, 20x, 32x and 48x with a range finder. While aiming, scroll to zoom and press N for thermal.",
+  "m150.bipod.down": "Bipod down",
+  "m150.bipod.up": "Bipod up",
+  "m150.vision.thermal": "THERMAL",
+  "m150.vision.day": "DAY",
+  "key.categories.stonesarsenal": "Stone's Arsenal",
+  "key.m150.thermal": "1-48x scope: thermal on/off"
+}

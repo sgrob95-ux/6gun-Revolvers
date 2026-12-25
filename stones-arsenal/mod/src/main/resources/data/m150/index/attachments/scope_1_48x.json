@@ -1,0 +1,8 @@
+{
+  "name": "m150.attachment.scope_1_48x.name",
+  "tooltip": "m150.attachment.scope_1_48x.desc",
+  "display": "m150:scope_1_48x_display",
+  "data": "m150:scope_1_48x_data",
+  "type": "scope",
+  "sort": 95
+}

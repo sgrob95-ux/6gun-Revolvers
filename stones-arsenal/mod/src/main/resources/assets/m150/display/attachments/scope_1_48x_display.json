@@ -1,0 +1,66 @@
+{
+  "slot": "m150:attachment/slot/scope_1_48x",
+  "model": "m150:attachment/scope_1_48x_geo",
+  "texture": "m150:attachment/uv/scope_1_48x",
+  "zoom": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    20,
+    32,
+    48
+  ],
+  "fov": 18,
+  "scope": true,
+  "idle_scope_height_adjust": 0.75,
+  "text_show": {
+    "rangefinder_text_show_pos": {
+      "scale": 0.9,
+      "align": "right",
+      "shadow": false,
+      "color": "#ff5a3c",
+      "light": 15,
+      "text": "%m150_range%",
+      "rangefinder": {
+        "max_distance": 999,
+        "refresh_tick": 2,
+        "show_impact_prediction": true,
+        "impact_prediction_color": "#ffd23c",
+        "impact_prediction_scale": 1.0
+      }
+    },
+    "zoom_text_show_pos": {
+      "scale": 0.9,
+      "align": "left",
+      "shadow": false,
+      "color": "#ff5a3c",
+      "light": 15,
+      "text": "%m150_zoom%"
+    },
+    "vision_text_show_pos": {
+      "scale": 0.9,
+      "align": "center",
+      "shadow": false,
+      "color": "#ff5a3c",
+      "light": 15,
+      "text": "%m150_vision%"
+    }
+  },
+  "scope_lens": {
+    "distortion": 0.02,
+    "aberration": 0.003,
+    "edge_width": 0.2,
+    "vignette_strength": 1.0,
+    "vignette_width": 0.15,
+    "tint": "#ffffff",
+    "tint_strength": 0,
+    "vision_mode": "THERMAL_WHITE_HOT",
+    "vision_noise": 0.015
+  },
+  "sounds": {
+    "install": "tacz:attachments/scope_general_c",
+    "uninstall": "tacz:attachments/scope_general_c"
+  }
+}

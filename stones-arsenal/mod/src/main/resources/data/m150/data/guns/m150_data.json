@@ -1,0 +1,173 @@
+{
+  "ammo": "m150:150cal",
+  "ammo_amount": 1,
+  "extended_mag_ammo_amount": [
+    1,
+    1,
+    1
+  ],
+  "bolt": "open_bolt",
+  "rpm": 60,
+  "fire_mode": [
+    "semi"
+  ],
+  "bullet": {
+    "life": 1.7,
+    "bullet_amount": 1,
+    "damage": 200,
+    "tracer_count_interval": 0,
+    "speed": 700,
+    "gravity": 0.08,
+    "knockback": 1.2,
+    "friction": 0.01,
+    "ignite": false,
+    "pierce": 8,
+    "extra_damage": {
+      "armor_ignore": 0.9,
+      "head_shot_multiplier": 2.5,
+      "damage_adjust": [
+        {
+          "distance": 200,
+          "damage": 200
+        },
+        {
+          "distance": 400,
+          "damage": 170
+        },
+        {
+          "distance": "infinite",
+          "damage": 140
+        }
+      ]
+    }
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 3.3,
+      "tactical": 3.3
+    },
+    "cooldown": {
+      "empty": 4.5,
+      "tactical": 4.5
+    }
+  },
+  "recoil_push": {
+    "ground_strength": 0.32,
+    "air_strength": 0.45,
+    "sneak_strength": 0.16,
+    "crawl_strength": 0.0
+  },
+  "draw_time": 1.2,
+  "put_away_time": 0.85,
+  "aim_time": 0.45,
+  "sprint_time": 0.3,
+  "weight": 15.5,
+  "movement_speed": {
+    "base": -0.08,
+    "aim": -0.45,
+    "reload": -0.3
+  },
+  "can_slide": false,
+  "allow_ammo_unload": true,
+  "force_aim_exit_on_reload": true,
+  "crawl_recoil_multiplier": 0.5,
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0,
+        "value": [
+          9,
+          9.5
+        ]
+      },
+      {
+        "time": 0.08,
+        "value": [
+          8,
+          8.5
+        ]
+      },
+      {
+        "time": 0.2,
+        "value": [
+          8.5,
+          9
+        ]
+      },
+      {
+        "time": 0.45,
+        "value": [
+          4.5,
+          5
+        ]
+      },
+      {
+        "time": 0.8,
+        "value": [
+          -0.6,
+          -0.6
+        ]
+      },
+      {
+        "time": 1.0,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -1.8,
+          1.8
+        ]
+      },
+      {
+        "time": 0.1,
+        "value": [
+          -1.2,
+          1.4
+        ]
+      },
+      {
+        "time": 0.4,
+        "value": [
+          -0.4,
+          0.4
+        ]
+      },
+      {
+        "time": 0.7,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 6.0,
+    "move": 6.8,
+    "sneak": 4.2,
+    "lie": 3.0,
+    "aim": 0.06
+  },
+  "melee": {
+    "distance": 1,
+    "cooldown": 1.2,
+    "default": {
+      "animation_type": "melee_stock",
+      "distance": 1.0,
+      "range_angle": 30,
+      "damage": 7,
+      "knockback": 1.0,
+      "prep": 0.15
+    }
+  },
+  "allow_attachment_types": [
+    "scope"
+  ]
+}

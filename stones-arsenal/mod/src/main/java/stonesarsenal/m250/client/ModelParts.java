@@ -1,28 +1,22 @@
 package stonesarsenal.m250.client;
 
-import com.mojang.math.Axis;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.client.model.BedrockGunModel;
-import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.model.functional.AttachmentRender;
-import com.tacz.guns.client.model.functional.MuzzleFlashRender;
-import com.tacz.guns.client.particle.ThirdPersonMuzzleParticleManager;
 import com.tacz.guns.resource.pojo.data.gun.GunHeatData;
-import stonesarsenal.m250.BipodHandler;
+import stonesarsenal.bipod.client.BipodClient;
 import stonesarsenal.m250.M250;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Locale;
 
-/** Render hooks for bones that TaCZ does not know: the glowing barrel, the bipod and the left gun of a pair. */
+/** Render hooks for bones that TaCZ does not know: the glowing barrel and the left gun of a pair. */
 public final class ModelParts {
     private static final int GLOW_STEPS = 5;
     private static final float GLOW_START = 0.22F;
-    private static final float LEGS_DOWN = 84F;
 
     private ModelParts() {
     }
@@ -36,10 +30,7 @@ public final class ModelParts {
             show(model, "extended_mag_default" + side, stack -> attachment(model, AttachmentType.EXTENDED_MAG).isEmpty()
                     || magazineLevel(model) == 0 && M250.bigMagazine(stack) == 0);
         }
-        model.setFunctionalRenderer("bipod", part -> {
-            placeLegs(part);
-            return null;
-        });
+        BipodClient.install(model);
         // the left gun of a pair repeats whatever is fitted to the right one, except for the optic
         for (AttachmentType type : AttachmentType.values()) {
             if (type == AttachmentType.NONE || type == AttachmentType.SCOPE) {
@@ -93,17 +84,5 @@ public final class ModelParts {
         }
         float level = (gun.getHeatAmount(stack) / heat.getHeatMax() - GLOW_START) / (1 - GLOW_START);
         return level <= 0 ? 0 : Math.min(GLOW_STEPS, 1 + (int) (level * GLOW_STEPS));
-    }
-
-    /** In first person the animation moves the legs; everywhere else they follow the state of whoever holds the gun. */
-    private static void placeLegs(BedrockPart bipod) {
-        LivingEntity holder = ThirdPersonMuzzleParticleManager.currentEntity;
-        if (holder == null && MuzzleFlashRender.isSelf) {
-            return;
-        }
-        float angle = holder != null && BipodHandler.isMounted(holder) ? LEGS_DOWN : 0;
-        for (BedrockPart leg : bipod.children) {
-            leg.additionalQuaternion.set(Axis.XP.rotationDegrees(angle));
-        }
     }
 }

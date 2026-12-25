@@ -1,4 +1,4 @@
-package stonesarsenal.m250;
+package stonesarsenal.bipod;
 
 import com.tacz.guns.api.GunProperties;
 import com.tacz.guns.api.entity.IGunOperator;
@@ -6,6 +6,7 @@ import com.tacz.guns.api.modifier.ParameterizedCachePair;
 import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.resource.pojo.data.attachment.Modifier;
+import com.tacz.guns.resource.pojo.data.gun.GunRecoilPushData;
 import com.tacz.guns.resource.pojo.data.gun.InaccuracyType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -19,13 +20,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.DistExecutor;
+import stonesarsenal.bipod.client.BipodClient;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 
 /**
  * Decides when the bipod carries the gun: while crawling, or while standing or crouching still behind a block whose top
@@ -34,8 +41,7 @@ import java.util.WeakHashMap;
 public final class BipodHandler {
     private static final int SETTLE_TICKS = 3;
     private static final double STILL = 0.045;
-    private static final float SPREAD = 0.25F;
-    private static final float KICK = 0.2F;
+    private static final List<Bipod> BIPODS = new ArrayList<>();
     private static final Map<LivingEntity, State> SERVER = new WeakHashMap<>();
     private static final Map<LivingEntity, State> CLIENT = new WeakHashMap<>();
 
@@ -48,7 +54,37 @@ public final class BipodHandler {
         private AttachmentCacheProperty cache;
     }
 
+    /**
+     * A gun with a bipod.
+     *
+     * @param namespace of the gun: names the animation inputs (namespace_bipod_down / _up) and the messages (namespace.bipod.down / .up)
+     * @param fits      whether this stack is that gun
+     * @param spread    what is left of the spread while the bipod carries the gun
+     * @param kick      what is left of the recoil
+     */
+    public record Bipod(String namespace, Predicate<ItemStack> fits, float spread, float kick) {
+    }
+
     private BipodHandler() {
+    }
+
+    /** Called once by every gun that has a bipod. */
+    public static void add(Bipod bipod) {
+        if (BIPODS.isEmpty()) {
+            MinecraftForge.EVENT_BUS.register(BipodHandler.class);
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MinecraftForge.EVENT_BUS.register(BipodClient.class));
+        }
+        BIPODS.add(bipod);
+    }
+
+    /** The bipod of the gun in this stack, or null. */
+    public static Bipod of(ItemStack stack) {
+        for (Bipod bipod : BIPODS) {
+            if (bipod.fits.test(stack)) {
+                return bipod;
+            }
+        }
+        return null;
     }
 
     public static boolean isMounted(LivingEntity entity) {
@@ -63,9 +99,9 @@ public final class BipodHandler {
         }
         Player player = event.player;
         ItemStack stack = player.getMainHandItem();
-        String variant = M250.variant(stack);
+        Bipod bipod = of(stack);
         Map<LivingEntity, State> states = player.level().isClientSide ? CLIENT : SERVER;
-        if (variant == null) {
+        if (bipod == null) {
             states.remove(player);
             return;
         }
@@ -73,11 +109,11 @@ public final class BipodHandler {
         boolean still = !Double.isNaN(state.x) && Mth.square(player.getX() - state.x) + Mth.square(player.getZ() - state.z) < STILL * STILL;
         state.x = player.getX();
         state.z = player.getZ();
-        boolean rest = !M250.isAkimbo(variant) && (isCrawling(player) || still && hasRest(player));
+        boolean rest = isCrawling(player) || still && hasRest(player);
         state.settled = rest ? Math.min(state.settled + 1, SETTLE_TICKS) : 0;
         state.mounted = state.settled == SETTLE_TICKS;
         if (!player.level().isClientSide || player.isLocalPlayer()) {
-            steady(player, stack, state);
+            steady(player, stack, bipod, state);
         }
     }
 
@@ -86,7 +122,7 @@ public final class BipodHandler {
     }
 
     /** Is there something just in front of the player to stand the legs on, with a clear view over it? */
-    static boolean hasRest(Player player) {
+    private static boolean hasRest(Player player) {
         if (!player.onGround() || player.isPassenger() || player.isSprinting() || Math.abs(player.getXRot()) > 40F) {
             return false;
         }
@@ -119,8 +155,8 @@ public final class BipodHandler {
         return top;
     }
 
-    /** Cuts recoil and spread while mounted by editing TaCZ's property cache, and rebuilds it when the gun is lifted. */
-    private static void steady(Player player, ItemStack stack, State state) {
+    /** Cuts recoil, push and spread while mounted by editing TaCZ's property cache, and rebuilds it when the gun is lifted. */
+    private static void steady(Player player, ItemStack stack, Bipod bipod, State state) {
         IGunOperator operator = IGunOperator.fromLivingEntity(player);
         if (operator.getCacheProperty() == null || state.mounted == state.patched && operator.getCacheProperty() == state.cache) {
             return;
@@ -131,12 +167,13 @@ public final class BipodHandler {
         AttachmentCacheProperty cache = operator.getCacheProperty();
         if (state.mounted) {
             Map<InaccuracyType, Float> spread = new EnumMap<>(InaccuracyType.class);
-            cache.getCache(GunProperties.INACCURACY).forEach((type, value) -> spread.put(type, value * SPREAD));
+            cache.getCache(GunProperties.INACCURACY).forEach((type, value) -> spread.put(type, value * bipod.spread));
             cache.setCache(GunProperties.INACCURACY, spread);
+            cache.setCache(GunProperties.RECOIL_PUSH, new GunRecoilPushData());
             ParameterizedCachePair<Float, Float> recoil = cache.getCache(GunProperties.RECOIL);
             float pitch = (float) recoil.left().eval(1);
             float yaw = (float) recoil.right().eval(1);
-            cache.setCache(GunProperties.RECOIL, ParameterizedCachePair.of(List.of(times(KICK * pitch)), List.of(times(KICK * yaw)),
+            cache.setCache(GunProperties.RECOIL, ParameterizedCachePair.of(List.of(times(bipod.kick * pitch)), List.of(times(bipod.kick * yaw)),
                     recoil.left().getDefaultValue(), recoil.right().getDefaultValue()));
         }
         state.cache = cache;

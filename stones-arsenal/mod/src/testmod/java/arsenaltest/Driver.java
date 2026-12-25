@@ -8,7 +8,7 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.builder.*;
 import com.tacz.guns.api.item.gun.FireMode;
-import stonesarsenal.m250.BipodHandler;
+import stonesarsenal.bipod.BipodHandler;
 import net.minecraft.client.*;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -30,6 +30,7 @@ import java.util.*;
 @Mod("arsenaltest")
 public class Driver {
     static volatile long ticks; static volatile boolean fire, aim; static int cShots, sShots; static long firstShot, lastShot;
+    static List<Double> spread;
     static final Path CMD = Paths.get("cmd.txt"), LOG = Paths.get("cmd.log");
     public Driver() {
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
@@ -38,6 +39,8 @@ public class Driver {
             if (fire) IClientPlayerGunOperator.fromLocalPlayer(p).shoot();
         });
         MinecraftForge.EVENT_BUS.addListener((GunFirePostEvent e) -> { if (e.getLogicalSide().isClient()) { cShots++; lastShot = System.currentTimeMillis(); if (firstShot == 0) firstShot = lastShot; } else sShots++; });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent e) -> { if (!e.getLevel().isClientSide && e.getEntity() instanceof com.tacz.guns.entity.EntityKineticBullet b && b.getOwner() != null && spread != null) synchronized (spread) { spread.add(Math.toDegrees(Math.acos(Math.min(1, b.getDeltaMovement().normalize().dot(b.getOwner().getLookAngle()))))); } });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.living.LivingDamageEvent e) -> log("damage " + e.getEntity().getType().toShortString() + " " + e.getAmount() + " at " + (e.getSource().getEntity() == null ? "?" : String.format("%.0f", e.getSource().getEntity().distanceTo(e.getEntity())))));
         Thread t = new Thread(this::loop, "driver"); t.setDaemon(true); t.start();
     }
     static void log(String s) { try { Files.writeString(LOG, s + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND); } catch (Exception e) { } }
@@ -60,7 +63,7 @@ public class Driver {
             case "mode" -> srv.submit(() -> IGun.getIGunOrNull(sp().getMainHandItem()).setFireMode(sp().getMainHandItem(), FireMode.valueOf(a[1]))).join();
             case "leave" -> { mc.submit(() -> { mc.level.disconnect(); mc.clearLevel(); mc.setScreen(new TitleScreen()); }).join(); while (mc.getSingleplayerServer() != null) Thread.sleep(100); }
             case "inv" -> srv.submit(() -> { for (int i = 0; i < 36; i++) { ItemStack g = sp().getInventory().getItem(i); if (!g.isEmpty()) log("inv " + i + " " + g.getCount() + " " + g.getHoverName().getString() + " " + g.getTag()); } }).join();
-            case "all" -> srv.submit(() -> { for (String ns : new String[]{"sixgun", "win1887", "mossberg590", "m250"}) {
+            case "all" -> srv.submit(() -> { for (String ns : new String[]{"sixgun", "win1887", "mossberg590", "m250", "m150"}) {
                     for (var e : TimelessAPI.getAllCommonGunIndex()) if (e.getKey().getNamespace().equals(ns)) log("gun " + e.getKey() + " display=" + TimelessAPI.getClientGunIndex(e.getKey()).isPresent());
                     for (var e : TimelessAPI.getAllCommonAmmoIndex()) if (e.getKey().getNamespace().equals(ns)) log("ammo " + e.getKey() + " display=" + TimelessAPI.getClientAmmoIndex(e.getKey()).isPresent());
                     for (var e : TimelessAPI.getAllCommonAttachmentIndex()) if (e.getKey().getNamespace().equals(ns)) log("attachment " + e.getKey() + " display=" + TimelessAPI.getClientAttachmentIndex(e.getKey()).isPresent());
@@ -94,7 +97,14 @@ public class Driver {
             case "state" -> { String s = mc.submit(() -> { LocalPlayer p = mc.player; ItemStack g = p.getMainHandItem(); IGun ig = IGun.getIGunOrNull(g); var c = IGunOperator.fromLivingEntity(p).getCacheProperty();
                     return String.format("%s fps=%d pos=%.2f,%.2f,%.2f pose=%s ground=%s bipodC=%s heat=%.0f lock=%s ammo=%d shotsC=%d S=%d ms=%d inacc=%s recoil=%.2f", a.length > 1 ? a[1] : "", mc.getFps(), p.getX(), p.getY(), p.getZ(), p.getPose(), p.onGround(), BipodHandler.isMounted(p), ig == null ? -1 : ig.getHeatAmount(g), ig != null && ig.isOverheatLocked(g), ig == null ? -1 : ig.getCurrentAmmoCount(g), cShots, sShots, lastShot - firstShot,
                             c == null ? null : c.getCache(com.tacz.guns.api.GunProperties.INACCURACY).get(com.tacz.guns.resource.pojo.data.gun.InaccuracyType.STAND), c == null ? -1 : c.getCache(com.tacz.guns.api.GunProperties.RECOIL).left().eval(1)); }).join();
-                String t = srv.submit(() -> " | srv bipod=" + BipodHandler.isMounted(sp()) + " ammo=" + IGun.getIGunOrNull(sp().getMainHandItem()).getCurrentAmmoCount(sp().getMainHandItem()) + " heat=" + IGun.getIGunOrNull(sp().getMainHandItem()).getHeatAmount(sp().getMainHandItem()) + String.format(" pos=%.2f,%.2f", sp().getX(), sp().getZ())).join(); log(s + t); }
+                String t = srv.submit(() -> " | srv bipod=" + BipodHandler.isMounted(sp()) + " inacc=" + IGunOperator.fromLivingEntity(sp()).getCacheProperty().getCache(com.tacz.guns.api.GunProperties.INACCURACY) + " push=" + (IGunOperator.fromLivingEntity(sp()).getCacheProperty().getCache(com.tacz.guns.api.GunProperties.RECOIL_PUSH) == null ? "none" : IGunOperator.fromLivingEntity(sp()).getCacheProperty().getCache(com.tacz.guns.api.GunProperties.RECOIL_PUSH).getGroundStrength()) + " ammo=" + IGun.getIGunOrNull(sp().getMainHandItem()).getCurrentAmmoCount(sp().getMainHandItem()) + " heat=" + IGun.getIGunOrNull(sp().getMainHandItem()).getHeatAmount(sp().getMainHandItem()) + String.format(" pos=%.2f,%.2f", sp().getX(), sp().getZ())).join(); log(s + t); }
+            case "scroll" -> { int n = Integer.parseInt(a[1]); for (int i = 0; i < Math.abs(n); i++) mc.submit(() -> MinecraftForge.EVENT_BUS.post(new net.minecraftforge.client.event.InputEvent.MouseScrollingEvent(Integer.signum(n), false, false, false, 0, 0))).join(); sleep(10); }
+            case "close" -> { mc.submit(() -> mc.player.closeContainer()).join(); sleep(5); }
+            case "craft" -> { srv.submit(() -> { log("menu " + sp().containerMenu.getClass().getSimpleName()); ((com.tacz.guns.inventory.GunSmithTableMenu) sp().containerMenu).doCraft(new ResourceLocation(a[1]), sp()); }).join(); sleep(10); }
+            case "press" -> { mc.submit(() -> KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(Integer.parseInt(a[1]), 0))).join(); sleep(3); }
+            case "zoom" -> { var scope = IGun.getIGunOrNull(mc.player.getMainHandItem()); log("zoom " + scope.getAimingZoom(mc.player.getMainHandItem())); }
+            // bullets of one round spread over the same angle as many rounds do, so the magazine is refilled in between
+            case "spread" -> { spread = new ArrayList<>(); int n = Integer.parseInt(a[1]); for (int i = 0; i < n; i++) srv.submit(() -> { ItemStack g = sp().getMainHandItem(); IGun ig = IGun.getIGunOrNull(g); ig.setCurrentAmmoCount(g, 1); sp().setDeltaMovement(0, -0.0784, 0); var op = IGunOperator.fromLivingEntity(sp()); op.getDataHolder().shootTimestamp = -1; com.tacz.guns.api.item.gun.AbstractGunItem it = (com.tacz.guns.api.item.gun.AbstractGunItem) g.getItem(); it.shoot(op.getDataHolder(), g, () -> sp().getXRot(), () -> sp().getYRot(), sp()); sp().setDeltaMovement(0, -0.0784, 0); }).join(); sleep(5); synchronized (spread) { log(String.format("spread %s n=%d rms=%.4f max=%.4f degrees", a.length > 2 ? a[2] : "", spread.size(), Math.sqrt(spread.stream().mapToDouble(x -> x * x).average().orElse(-1)), spread.stream().mapToDouble(x -> x).max().orElse(-1))); } spread = null; }
             case "quit" -> mc.stop();
             default -> log("? " + line);
         }
