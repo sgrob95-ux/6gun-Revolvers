@@ -10,3 +10,8 @@ __pycache__/
 /winchester-1887/source/out/
 /winchester-1887/source/pack/
 /winchester-1887/source/winchester-1887-*.zip
+/mossberg-590/source/model/out/
+/mossberg-590/source/mod/build/
+/mossberg-590/source/mod/.gradle/
+/mossberg-590/source/mod/run/
+/mossberg-590/source/mod/libs/

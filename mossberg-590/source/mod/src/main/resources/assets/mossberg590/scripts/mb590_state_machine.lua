@@ -1,9 +1,11 @@
 -- Mossberg 590: a quick rack from the hip, a steadier one while aiming, shell-by-shell reload.
--- Live shells and blanks look, sound and kick the same here. This side is never told which one was fired.
+-- A blank never arrives as INPUT_SHOOT. The mod sends INPUT_CLICK instead: the trigger moves and nothing else happens.
 local default = require("tacz_manual_action_state_machine")
 local STATIC_TRACK_LINE = default.STATIC_TRACK_LINE
 local MAIN_TRACK = default.MAIN_TRACK
 local main_track_states = default.main_track_states
+
+local INPUT_CLICK = "mb590_click"
 
 local function mainTrack(context)
     return context:getTrack(STATIC_TRACK_LINE, MAIN_TRACK)
@@ -17,6 +19,10 @@ local reload_state = { need = 0, loaded = 0, stopping = false, spent = false, ej
 function gun_kick_state.transition(this, context, input)
     if (input == INPUT_SHOOT) then
         reload_state.spent = true
+    elseif (input == INPUT_CLICK) then
+        reload_state.spent = true
+        context:runAnimation("click", context:findIdleTrack(default.GUN_KICK_TRACK_LINE, false), true, PLAY_ONCE_STOP, 0)
+        return nil
     end
     return default.gun_kick_state.transition(this, context, input)
 end

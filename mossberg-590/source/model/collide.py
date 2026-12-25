@@ -27,7 +27,7 @@ def arm(m, s):
     n = AR[s]; M, T = m[n]; k = np.linalg.norm(M, axis=0); x0, y0, z0, x1, y1, z1 = SKIN[n]; P = np.array(sc.b[n]['pivot'], float); c = np.array([(x0+x1)/2, -(y0+y1)/2, (z0+z1)/2]) - P*F
     c = np.array([(x0+x1)/2 + P[0], -(y0+y1)/2, (z0+z1)/2]) - P*F; return T + M@c, M/k, np.array([2, 6, 2])*k
 def frame(a):
-    n, t = a; m = sc.mats([(A['static_idle'], 0, False), (A[n], t, n.startswith('shoot'))]); L, R_ = arm(m, 'l'), arm(m, 'r'); hit = {}
+    n, t = a; m = sc.mats([(A['static_idle'], 0, False), (A[n], t, n in ('shoot', 'click'))]); L, R_ = arm(m, 'l'), arm(m, 'r'); hit = {}
     g = depth(L, R_);  hit['arms'] = g
     for b, c, M, e in BX:
         q = m[b]; box = (q[1]+q[0]@c, q[0]@M, e)

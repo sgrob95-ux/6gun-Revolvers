@@ -1,0 +1,9 @@
+{
+  "name": "mossberg590.gun.mb590.name",
+  "display": "mossberg590:mb590_display",
+  "data": "mossberg590:mb590_data",
+  "tooltip": "mossberg590.gun.mb590.desc",
+  "type": "shotgun",
+  "item_type": "modern_kinetic",
+  "sort": 22
+}

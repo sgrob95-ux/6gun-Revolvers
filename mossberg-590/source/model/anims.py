@@ -102,6 +102,9 @@ def mb590():
         'root': {'rotation': keys({0: R0, .017: (-7, 1.4, -4), .05: (-10, 1.2, -3.5), .11: (-6.5, .5, -1), .2: (-2, -.3, 1), .32: (.8, -.3, .5), .5: R0}), 'position': keys({0: R0, .017: (0, .1, 1.7), .05: (0, .3, 2.3), .13: (0, .15, 1.1), .27: (0, -.1, -.1), .5: R0})},
         'trigger': {'rotation': keys({0: (16, 0, 0), .12: (16, 0, 0), .18: R0, .5: R0}, False)}, 'constraint': CONK,
         'camera': {'rotation': keys({0: R0, .03: (-1.1, .25, 1.4), .08: (.6, 0, -.9), .15: (-.25, 0, .4), .28: R0})}}}
+    # a blank: the trigger is pulled, the hammer falls on nothing much, and the gun only twitches
+    A['click'] = {'animation_length': .3, 'bones': {'trigger': {'rotation': keys({0: (16, 0, 0), .12: (16, 0, 0), .18: R0, .3: R0}, False)},
+        'root': {'rotation': keys({0: R0, .02: (.5, 0, -.3), .07: (-.25, 0, .1), .14: R0, .3: R0}), 'position': keys({0: R0, .02: (0, -.03, .05), .07: (0, .01, 0), .14: R0, .3: R0})}}}
     L = .6; pump = {0: 0, .07: 0, .18: PUMP, .23: PUMP, .37: 0, L: 0}
     def bolt(rot, pos): return {'animation_length': L, 'bones': {**action(L, pump, eject=.17, feed=(.2, .37)), 'root': {'rotation': keys(rot), 'position': keys(pos)}, 'righthand': RH, 'lefthand': follow(pump), 'loose_shell': ZERO,
         'camera': {'rotation': keys({0: R0, .16: (.3, .1, -.4), .25: (0, 0, 0), .37: (-.45, 0, .3), .48: R0, L: R0})}}, 'sound_effects': SND({.05: 'bolt_out', .23: 'bolt_in'})}

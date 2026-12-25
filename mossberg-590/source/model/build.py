@@ -1,15 +1,15 @@
-import json, os, shutil, zipfile
+"""Writes the model, texture, animations, stats, recipe and icons into ../mod/src/main/resources."""
+import json, os, shutil
 import guns, anims
 from geo import *
 from view import Scene
-NS, VER, G = 'mossberg590', '1.0.0', 'mb590'
-BLANK = .5                                                      # chance that a shell is a blank
-OUT = 'pack'; A = f'{OUT}/assets/{NS}'; D = f'{OUT}/data/{NS}'
+NS, VER, G = 'mossberg590', '1.1.0', 'mb590'
+OUT = '../mod/src/main/resources'; A = f'{OUT}/assets/{NS}'; D = f'{OUT}/data/{NS}'
 def w(path, obj): os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(obj, open(path, 'w', encoding='utf8'), indent=2, ensure_ascii=False)
 def crop(im, size, pad=1):
     im = im.crop(im.getbbox()); W, H = size; k = min((W-2*pad)/im.width, (H-2*pad)/im.height); im = im.resize((max(1, round(im.width*k)), max(1, round(im.height*k))), Image.LANCZOS)
     o = Image.new('RGBA', size); o.paste(im, ((W-im.width)//2, (H-im.height)//2)); return o
-os.makedirs('out', exist_ok=True); shutil.rmtree(OUT, ignore_errors=True); shutil.copytree('src', OUT)
+os.makedirs('out', exist_ok=True); 
 for d in ('geo_models/gun', 'textures/gun/uv', 'textures/gun/hud', 'textures/gun/slot', 'animations'): os.makedirs(f'{A}/{d}', exist_ok=True)
 m = guns.mossberg(); geo, tex = f'{A}/geo_models/gun/{G}_geo.json', f'{A}/textures/gun/uv/{G}.png'; m.save(geo, tex); shutil.copy(geo, f'out/{G}.geo.json'); shutil.copy(tex, f'out/{G}.png')
 AN = anims.mb590(); anims.dump(G, f'{A}/animations/{G}.animation.json'); T = lambda n: AN[n]['animation_length']
@@ -22,7 +22,7 @@ w(f'{D}/data/guns/{G}_data.json', {'ammo': 'tacz:12g', 'ammo_amount': 8, 'extend
   'rpm': 200, 'fire_mode': ['semi'],
   'bullet': {'life': .6, 'bullet_amount': 9, 'damage': 60, 'tracer_count_interval': 0, 'speed': 150, 'gravity': .15, 'knockback': .4, 'friction': .05, 'ignite': False, 'pierce': 1,
      'extra_damage': {'armor_ignore': .25, 'head_shot_multiplier': 1.3, 'damage_adjust': [{'distance': 15, 'damage': 60}, {'distance': 25, 'damage': 44}, {'distance': 36, 'damage': 30}, {'distance': 'infinite', 'damage': 18}]}},
-  'script': f'{NS}:{G}_gun_logic', 'script_param': {'blank_chance': BLANK, 'bolt': T('bolt'), 'bolt_feed': .37, 'intro': T('reload_intro'), 'intro_empty': T('reload_intro_empty'), 'intro_empty_feed': 1.2, 'loop': T('reload_loop'), 'loop_feed': .33, 'ending': T('reload_end')},
+  'script': f'{NS}:{G}_gun_logic', 'script_param': {'bolt': T('bolt'), 'bolt_feed': .37, 'intro': T('reload_intro'), 'intro_empty': T('reload_intro_empty'), 'intro_empty_feed': 1.2, 'loop': T('reload_loop'), 'loop_feed': .33, 'ending': T('reload_end')},
   'reload': {'type': 'magazine', 'feed': {'empty': 1, 'tactical': 1}, 'cooldown': {'empty': 1, 'tactical': 1}},
   'draw_time': .45, 'put_away_time': .4, 'aim_time': .19, 'sprint_time': .14, 'weight': 3.3, 'movement_speed': {'base': 0.0, 'aim': -.18, 'reload': 0},
   'recoil': {'pitch': K((0,(3.4,3.6)),(.15,(3.4,3.6)),(.4,(.1,.1)),(.65,(0,0))), 'yaw': K((0,(-1.3,.4)),(.12,(-1,.3)),(.45,(0,0)))},
@@ -38,18 +38,12 @@ w(f'{A}/display/guns/{G}_display.json', {'model': f'{NS}:gun/{G}_geo', 'texture'
 
 mat = lambda tag, n: {'item': {'tag': tag}, 'count': n}
 w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 36), mat('minecraft:logs', 8), mat('forge:dusts/redstone', 8), mat('forge:gems/lapis', 8)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
-w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': 'Mossberg 590', f'pack.{NS}.desc': 'A pump-action shotgun loaded with live shells and blanks, in no particular order.', f'{NS}.gun.{G}.name': 'Mossberg 590', f'{NS}.gun.{G}.desc': 'Live or blank? Pull the trigger and find out.'})
+w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': 'Mossberg 590', f'pack.{NS}.desc': 'A pump-action shotgun loaded with live shells and blanks, in no particular order.', f'{NS}.gun.{G}.name': 'Mossberg 590', f'{NS}.gun.{G}.desc': 'Bang or click? Pull the trigger and find out.'})
 w(f'{A}/gunpack_info.json', {'version': VER, 'name': f'pack.{NS}.name', 'desc': f'pack.{NS}.desc', 'license': 'All rights reserved', 'authors': ['stone'], 'date': '2026-12-25', 'logo': f'{NS}:textures/pack.png'})
-w(f'{OUT}/gunpack.meta.json', {'namespace': NS, 'dependencies': {'tacz': '[1.2.0,1.3)'}})
-L = Image.new('RGBA', (128, 128), (44, 46, 56, 255)); c = crop(side.rotate(-22, expand=True, resample=Image.BICUBIC), (120, 120)); L.paste(c, (4, 4), c); L.save(f'{A}/textures/pack.png')
+L = Image.new('RGBA', (128, 128), (44, 46, 56, 255)); c = crop(side.rotate(-22, expand=True, resample=Image.BICUBIC), (120, 120)); L.paste(c, (4, 4), c); L.save(f'{A}/textures/pack.png'); L.save(f'{OUT}/mossberg590_logo.png')
 # cross-references
 bones = {b['name'] for b in json.load(open(geo))['minecraft:geometry'][0]['bones']}
 for n, a in AN.items():
     assert not set(a['bones']) - bones, n
     for b, ch in a['bones'].items():
         for k, v in ch.items(): assert not isinstance(v, dict) or max(map(float, v)) <= a['animation_length'] + 1e-3, (n, b, k)
-z = f'mossberg-590-{VER}.zip'
-with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as Z:
-    for r, _, fs in sorted(os.walk(OUT)):
-        for f in sorted(fs): p = os.path.join(r, f); Z.write(p, os.path.relpath(p, OUT))
-print(z, os.path.getsize(z))

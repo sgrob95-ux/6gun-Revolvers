@@ -1,20 +1,10 @@
--- Mossberg 590 with mixed shells: every shell is a live one or a blank, and nobody can tell which.
--- The dice are rolled on the server at the moment the hammer falls. Nothing about the next shell is stored on the gun
--- or sent to a client, so there is nothing to look up, and unloading or reloading cannot be used to sort shells.
+-- Mossberg 590: pump action and shell-by-shell reload. Whether a shell is live or a blank is decided in the mod's Java code
+-- (Shells.java), which stops a blank before shootOnce fires anything.
 -- Times in script_param are seconds and match the animation file.
 local M = {}
 
 function M.shoot(api)
     api:shootOnce(api:isShootingNeedConsumeAmmo())
-end
-
--- shootOnce asks once per shot how many pellets fly. A blank goes through the whole shot (bang, flash, recoil, shell used)
--- with no pellets at all.
-function M.modify_property(api, id, value)
-    if (id == "bullet_amount" and math.random() < api:getScriptParams().blank_chance) then
-        return 0
-    end
-    return value
 end
 
 function M.start_bolt(api)

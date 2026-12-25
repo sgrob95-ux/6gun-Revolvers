@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 A = anims.mb590(); s = Scene('out/mb590.geo.json', 'out/mb590.png'); n, a, b, N = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]); c = int(sys.argv[5]) if len(sys.argv) > 5 else 4
 view = sys.argv[6] if len(sys.argv) > 6 else 'idle_view'
 def one(t):
-    im = s.render([(A['static_idle'], 0, False), (A[n], t, n.startswith('shoot'))], view, size=(480, 270)).convert('RGB'); ImageDraw.Draw(im).text((6, 4), f'{t:.2f}', fill=(255,255,0)); return im
+    im = s.render([(A['static_idle'], 0, False), (A[n], t, n in ('shoot', 'click'))], view, size=(480, 270)).convert('RGB'); ImageDraw.Draw(im).text((6, 4), f'{t:.2f}', fill=(255,255,0)); return im
 if __name__ == '__main__':
     T = [a+(b-a)*i/max(1, N-1) for i in range(N)]
     with ProcessPoolExecutor(4) as ex: F_ = list(ex.map(one, T))
