@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.3.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.4.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -38,6 +38,7 @@ Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Tripl
 - **Firing:** 8 rockets, two behind each other in each of the four tubes. Hold the trigger and all of them are gone in 2 seconds. The fire mode key switches to single shots.
 - **Damage:** 1000 for the rocket that hits, whatever armor the target wears, and 500 from the explosion on top. The explosion also hurts everything within 6 blocks, less the farther away it is. Armor helps against that part.
 - **Blocks:** the explosion breaks them, a bit more than TNT does. To keep blocks whole, set `ExplosiveAmmoDestroysBlock` to `false` in TaCZ's `tacz-common.toml`. That counts for TaCZ's own rockets as well.
+- **Blaze Warheads:** an attachment for the ammo slot, made from 48 blaze rods at the attachment workbench. Its explosions reach four times as far, 24 blocks instead of 6. The damage stays the same.
 - **Keep your distance.** Your own explosion hurts you too, and up close it kills.
 - **Reload:** the whole pack of rockets is pulled out at the rear and a new one pushed in, 4.3 seconds. Rockets that were still in it are kept.
 - It takes TaCZ's scopes and sights, on the rail on its left. The launcher is made at the gun smith table, the 66mm Rockets at the ammo workbench.

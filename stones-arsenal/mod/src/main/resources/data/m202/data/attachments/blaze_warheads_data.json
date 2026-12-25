@@ -1,0 +1,10 @@
+{
+  "weight": 0.6,
+  "explosion": {
+    "explode": true,
+    "radius": {
+      "multiplier": 4
+    },
+    "destroy_block": true
+  }
+}

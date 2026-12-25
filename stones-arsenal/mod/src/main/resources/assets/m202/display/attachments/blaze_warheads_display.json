@@ -1,0 +1,7 @@
+{
+  "slot": "m202:attachment/slot/blaze_warheads",
+  "sounds": {
+    "install": "tacz:attachments/attachment_general_a",
+    "uninstall": "tacz:attachments/attachment_general_uninstall"
+  }
+}

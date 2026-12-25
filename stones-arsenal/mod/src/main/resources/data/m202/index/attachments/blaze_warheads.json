@@ -1,0 +1,8 @@
+{
+  "name": "m202.attachment.blaze_warheads.name",
+  "tooltip": "m202.attachment.blaze_warheads.desc",
+  "display": "m202:blaze_warheads_display",
+  "data": "m202:blaze_warheads_data",
+  "type": "extended_mag",
+  "sort": 1010
+}

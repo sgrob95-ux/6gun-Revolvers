@@ -27,6 +27,8 @@ import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import stonesarsenal.mixin.m202.RocketRadius;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -69,6 +71,8 @@ public final class M202 {
             return;
         }
         float full = (float) (data.getDamage() * SyncConfig.DAMAGE_BASE_MULTIPLIER.get());
+        // the rocket's own, because the blaze warheads make it larger than the gun's data says
+        float radius = ((RocketRadius) rocket).stonesarsenal$explosionRadius();
         int hit = rocket.getPersistentData().contains(HIT) ? rocket.getPersistentData().getInt(HIT) : -1;
         Vec3 center = explosion.getPosition();
         // seen from just in front of the wall that was hit, or that wall would shield everything
@@ -81,7 +85,7 @@ public final class M202 {
             if (entity.ignoreExplosion() || EntityUtil.isBulletDamageIgnored(entity) || entity instanceof Projectile) {
                 continue;
             }
-            double s = core.getId() == hit ? 1 : 1 - distance(entity.getBoundingBox(), center) / data.getRadius();
+            double s = core.getId() == hit ? 1 : 1 - distance(entity.getBoundingBox(), center) / radius;
             if (s > 0 && (core.getId() == hit || isExposed(rocket, eye, entity))) {
                 strength.merge(core, s, Math::max);
             }

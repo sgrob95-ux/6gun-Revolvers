@@ -148,6 +148,7 @@
     }
   },
   "allow_attachment_types": [
-    "scope"
+    "scope",
+    "extended_mag"
   ]
 }

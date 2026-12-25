@@ -18,12 +18,6 @@
         "item": "minecraft:tnt"
       },
       "count": 4
-    },
-    {
-      "item": {
-        "tag": "forge:rods/blaze"
-      },
-      "count": 2
     }
   ],
   "result": {

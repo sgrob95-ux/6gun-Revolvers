@@ -111,7 +111,7 @@ def m202():
     m.bone('lefthand', 'root', (-6, 19, 0)); m.bone('lefthand_pos', 'lefthand', (0, 8, 0)); m.bone('righthand', 'root', (6, 19, 0)); m.bone('righthand_pos', 'righthand', (0, 8, 0)); m.bone('constraint', 'root', (SX, SY, -2))
     m.bone('positioning'); m.bone('fixed', 'positioning', (1.0, 8.0, -8.0), (0, 90, 0)); m.bone('ground', 'positioning', (0, 3.4, -5)); m.bone('thirdperson_hand', 'positioning', (0, U-3.2, 3.8))
     m.bone('view'); m.bone('iron_view', 'view', (SX, SY, 9.5)); m.bone('idle_view', 'view', IDLE)
-    for n, p_, ro in (('refit_view', (46, 8.5, -8), (0,89.9,0)), ('refit_scope_view', (17,17,8), (0,50,0))): m.bone(n, 'view', p_, ro)
+    for n, p_, ro in (('refit_view', (46, 8.5, -8), (0,89.9,0)), ('refit_scope_view', (17,17,8), (0,50,0)), ('refit_extended_mag_view', (17,14,30), (12,38,0))): m.bone(n, 'view', p_, ro)
     m.bone('camera', None, IDLE)
     return m
 IDLE = (9.6, 15.6, 15.5)
