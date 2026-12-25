@@ -13,7 +13,7 @@ def refer(who, side, sub, ident, ext):
     if ident is None or ident.startswith(('tacz:', 'minecraft:')): return False
     ok = os.path.isfile(path(side, sub, ident, ext)); need(ok, who, 'refers to missing', side, sub, ident); return ok
 
-sorts, names = {}, sorted(os.listdir(f'{OUT}/data'))
+sorts, names = {}, sorted(n for n in os.listdir(f'{OUT}/data') if os.path.isfile(f'{OUT}/assets/{n}/gunpack_info.json'))   # the gun-jetpack is not a TaCZ pack
 for ns in names:
     lang = load(f'{OUT}/assets/{ns}/lang/en_us.json')
     info = load(f'{OUT}/assets/{ns}/gunpack_info.json'); refer(ns, 'assets', '', info['logo'], '')

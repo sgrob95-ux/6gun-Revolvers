@@ -1,0 +1,248 @@
+package stonesarsenal.jetpack.client;
+
+import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.client.input.ReloadKey;
+import com.tacz.guns.client.sound.SoundPlayManager;
+import com.tacz.guns.sound.SoundManager;
+import com.tacz.guns.util.InputExtraCheck;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.ArmorStandRenderer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.lwjgl.glfw.GLFW;
+import stonesarsenal.StonesArsenal;
+import stonesarsenal.jetpack.Jetpack;
+import stonesarsenal.jetpack.JetpackHandler;
+import stonesarsenal.jetpack.JetpackItem;
+import stonesarsenal.jetpack.JetpackNetwork;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/** The player's side of the jetpack: the keys, the thrust, and what everybody nearby sees and hears of it. */
+public final class JetpackClient {
+    /** Blocks per tick. Upwards this is 11 blocks a second. */
+    private static final double CLIMB = 0.55;
+    private static final double THRUST = 0.17;
+    private static final double SIDEWAYS = 0.045;
+    /** Gliding: the speed it works up to, a little above a firework rocket, and how fast it gets there. */
+    private static final double GLIDE_SPEED = 1.75;
+    private static final double GLIDE_PULL = 0.18;
+    /** Ticks the jump key has to be held, so that a plain jump or opening the wings does not waste rounds. */
+    private static final int AFTER_JUMP = 6;
+    private static final int BEFORE_GLIDE = 4;
+
+    private static int held;
+    private static boolean pressedOnGround;
+    private static boolean wasOnGround;
+    private static boolean boosting;
+    private static final Map<Player, Track> TRACKS = new WeakHashMap<>();
+
+    /** What was last seen of a player's guns. Every round that disappears from them is a shot. */
+    static final class Track {
+        int rounds = -1;
+        boolean left;
+        boolean reloading;
+        long shotAt;
+        int reloadAge;
+    }
+
+    private JetpackClient() {
+    }
+
+    public static void setup() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        bus.addListener(JetpackClient::onSetup);
+        bus.addListener(JetpackClient::onOverlays);
+        bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> {
+            event.registerLayerDefinition(JetpackLayer.PLAIN, () -> JetpackLayer.harness(false));
+            event.registerLayerDefinition(JetpackLayer.WINGED, () -> JetpackLayer.harness(true));
+        });
+        bus.addListener(JetpackClient::onLayers);
+        MinecraftForge.EVENT_BUS.register(JetpackClient.class);
+    }
+
+    private static void onSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            for (JetpackItem item : new JetpackItem[]{Jetpack.HARNESS.get(), Jetpack.WINGED_HARNESS.get()}) {
+                ItemProperties.register(item, new ResourceLocation(StonesArsenal.ID, "guns"), (stack, level, entity, seed) -> JetpackItem.hasGuns(stack) ? 1 : 0);
+            }
+        });
+    }
+
+    private static void onOverlays(RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("jetpack", JetpackHud::render);
+    }
+
+    private static void onLayers(EntityRenderersEvent.AddLayers event) {
+        for (String skin : event.getSkins()) {
+            PlayerRenderer renderer = event.getSkin(skin);
+            addLayers(renderer, event);
+        }
+        ArmorStandRenderer stand = event.getRenderer(EntityType.ARMOR_STAND);
+        addLayers(stand, event);
+    }
+
+    private static <T extends LivingEntity, M extends HumanoidModel<T>> void addLayers(LivingEntityRenderer<T, M> renderer, EntityRenderersEvent.AddLayers event) {
+        if (renderer != null) {
+            renderer.addLayer(new JetpackLayer.Wings<>(renderer, event.getEntityModels()));
+            renderer.addLayer(new JetpackLayer<>(renderer, event.getEntityModels()));
+        }
+    }
+
+    static Track track(LivingEntity wearer) {
+        return wearer instanceof Player player ? TRACKS.get(player) : null;
+    }
+
+    public static boolean isBoosting() {
+        return boosting;
+    }
+
+    @SubscribeEvent
+    public static void onKey(InputEvent.Key event) {
+        if (event.getAction() == GLFW.GLFW_PRESS) {
+            onPress(InputConstants.getKey(event.getKey(), event.getScanCode()));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onMouse(InputEvent.MouseButton.Post event) {
+        if (event.getAction() == GLFW.GLFW_PRESS) {
+            onPress(InputConstants.Type.MOUSE.getOrCreate(event.getButton()));
+        }
+    }
+
+    /** TaCZ's own reload key. TaCZ ignores it without a gun in the hand, and with one it is not ours. */
+    private static void onPress(InputConstants.Key key) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && InputExtraCheck.isInGame() && ReloadKey.RELOAD_KEY.isActiveAndMatches(key) && !IGun.mainHandHoldGun(player) && JetpackItem.hasGuns(JetpackItem.worn(player))) {
+            JetpackNetwork.sendReload();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.START || event.side != LogicalSide.CLIENT || !(event.player instanceof LocalPlayer player)) {
+            return;
+        }
+        ItemStack pack = JetpackItem.worn(player);
+        if (!player.input.jumping) {
+            held = 0;
+        } else if (held++ == 0) {
+            pressedOnGround = wasOnGround || player.onGround();
+        }
+        wasOnGround = player.onGround();
+        boolean winged = pack.getItem() instanceof JetpackItem item && item.isWinged();
+        int wait = pressedOnGround ? AFTER_JUMP : winged && !player.isFallFlying() ? BEFORE_GLIDE : 1;
+        boolean boost = held >= wait && !player.onGround() && JetpackHandler.canBoost(player, pack);
+        if (boost != boosting) {
+            boosting = boost;
+            JetpackNetwork.sendBoost(boost);
+        }
+        if (boost) {
+            push(player);
+        }
+    }
+
+    private static void push(LocalPlayer player) {
+        Vec3 speed = player.getDeltaMovement();
+        if (player.isFallFlying()) {
+            player.setDeltaMovement(speed.add(player.getLookAngle().scale(GLIDE_SPEED).subtract(speed).scale(GLIDE_PULL)));
+            return;
+        }
+        double climb = player.input.shiftKeyDown ? 0 : CLIMB;
+        double up = speed.y < climb ? Math.min(climb, speed.y + THRUST) : speed.y;
+        Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());
+        Vec3 left = Vec3.directionFromRotation(0, player.getYRot() - 90);
+        Vec3 steer = forward.scale(player.input.forwardImpulse).add(left.scale(player.input.leftImpulse));
+        steer = steer.lengthSqr() > 1 ? steer.normalize() : steer;
+        player.setDeltaMovement(speed.x + steer.x * SIDEWAYS, up, speed.z + steer.z * SIDEWAYS);
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (event.phase != TickEvent.Phase.END || minecraft.isPaused()) {
+            return;
+        }
+        if (minecraft.level == null) {
+            // a new world starts with the boost off on the server as well
+            boosting = false;
+            held = 0;
+            return;
+        }
+        for (Player player : minecraft.level.players()) {
+            watch(minecraft, player);
+        }
+    }
+
+    private static void watch(Minecraft minecraft, Player player) {
+        ItemStack pack = JetpackItem.worn(player);
+        if (!JetpackItem.hasGuns(pack)) {
+            TRACKS.remove(player);
+            return;
+        }
+        Track track = TRACKS.computeIfAbsent(player, key -> new Track());
+        int rounds = JetpackItem.rounds(pack);
+        // a few rounds may go in one step when the connection stutters; a big step means other guns
+        if (rounds < track.rounds && track.rounds - rounds <= 10) {
+            shot(minecraft, player, pack, track);
+        }
+        track.rounds = rounds;
+        boolean reloading = JetpackItem.reloadTicksLeft(pack, player.level()) > 0;
+        track.reloadAge = reloading ? track.reloading ? track.reloadAge + 1 : 0 : -1;
+        track.reloading = reloading;
+        String sound = switch (track.reloadAge) {
+            case 2 -> "reload_cover_open";
+            case 16 -> "reload_magout";
+            case 44 -> "reload_magin_load_belt";
+            case 74 -> "reload_empty_cover_close";
+            default -> null;
+        };
+        if (sound != null) {
+            SoundPlayManager.playClientSound(player, new ResourceLocation("tacz", "m249/m249_" + sound), 1, 1, 16);
+        }
+    }
+
+    private static void shot(Minecraft minecraft, Player player, ItemStack pack, Track track) {
+        track.left = !track.left;
+        track.shotAt = System.currentTimeMillis();
+        ItemStack guns = JetpackItem.guns(pack);
+        IGun gun = IGun.getIGunOrNull(guns);
+        TimelessAPI.getGunDisplay(guns).ifPresent(display -> {
+            if (player == minecraft.player) {
+                TimelessAPI.getCommonGunIndex(gun.getGunId(guns)).ifPresent(index -> SoundPlayManager.playShootSound(player, display, index.getGunData()));
+            } else {
+                SoundPlayManager.playClientSound(player, display.getSounds(SoundManager.SHOOT_3P_SOUND), 0.8F, 0.9F + player.getRandom().nextFloat() * 0.125F, 64, true);
+            }
+        });
+        Vec3 muzzle = JetpackHandler.muzzle(player, track.left);
+        Vec3 drift = JetpackHandler.exhaust(player).scale(0.25).add(player.getDeltaMovement().scale(0.3));
+        minecraft.level.addParticle(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, drift.x, drift.y, drift.z);
+        if (track.left) {
+            minecraft.level.addParticle(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, drift.x, drift.y, drift.z);
+        }
+    }
+}

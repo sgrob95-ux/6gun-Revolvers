@@ -1,0 +1,16 @@
+{
+  "type": "stonesarsenal:attach_to_harness",
+  "category": "equipment",
+  "group": "gun_harness",
+  "ingredients": [
+    {
+      "item": "stonesarsenal:gun_harness"
+    },
+    {
+      "item": "minecraft:elytra"
+    }
+  ],
+  "result": {
+    "item": "stonesarsenal:gun_harness_elytra"
+  }
+}

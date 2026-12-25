@@ -4,7 +4,7 @@
   "package": "stonesarsenal.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": ["m250.SlotAdapterHelperMixin", "m250.AttachmentDataUtilsMixin", "m250.GunScriptApiMixin"],
-  "client": ["m150.BedrockGunModelMixin", "m150.EntityMixin", "m150.ExternalGunItemVboRendererMixin", "m150.ScopeLensConfigMixin",
+  "client": ["jetpack.CapeLayerMixin", "m150.BedrockGunModelMixin", "m150.EntityMixin", "m150.ExternalGunItemVboRendererMixin", "m150.ScopeLensConfigMixin",
     "m250.BedrockGunModelMixin", "m250.ExternalGunItemVboRendererMixin", "m250.LocalPlayerShootMixin"],
   "injectors": {"defaultRequire": 1}
 }

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stonesarsenal:item/gun_harness"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stonesarsenal:guns": 1
+      },
+      "model": "stonesarsenal:item/gun_harness_loaded"
+    }
+  ]
+}

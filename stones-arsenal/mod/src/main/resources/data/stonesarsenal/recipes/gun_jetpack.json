@@ -1,0 +1,40 @@
+{
+  "type": "stonesarsenal:attach_to_harness",
+  "category": "equipment",
+  "group": "gun_harness",
+  "ingredients": [
+    {
+      "item": "stonesarsenal:gun_harness"
+    },
+    [
+      {
+        "type": "forge:partial_nbt",
+        "item": "tacz:modern_kinetic_gun",
+        "nbt": {
+          "GunId": "m250:m250_akimbo"
+        }
+      },
+      {
+        "type": "forge:partial_nbt",
+        "item": "tacz:modern_kinetic_gun",
+        "nbt": {
+          "GunId": "m250:m250_creative_akimbo"
+        }
+      }
+    ]
+  ],
+  "result": {
+    "item": "stonesarsenal:gun_harness",
+    "nbt": {
+      "Guns": {
+        "id": "tacz:modern_kinetic_gun",
+        "Count": 1,
+        "tag": {
+          "GunId": "m250:m250_akimbo",
+          "GunCurrentAmmoCount": 200,
+          "GunFireMode": "AUTO"
+        }
+      }
+    }
+  }
+}

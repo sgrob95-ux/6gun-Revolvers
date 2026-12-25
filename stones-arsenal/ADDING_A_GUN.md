@@ -10,6 +10,7 @@ Every new gun goes into this mod. There are no separate downloads any more.
    - settings as a new section in `ArsenalConfig`
    - mixins in `stonesarsenal.mixin.<gun>`, listed in `stonesarsenal.mixins.json`. Each one must first check that the gun is its own, so other guns stay as they are.
    - for a bipod there is nothing to write: call `BipodHandler.add` in `setup()`, name the leg bones like the M150 does, and handle `<namespace>_bipod_down` and `_up` in the state machine
+   - an item that is not a TaCZ gun, like the gun-jetpack: package `stonesarsenal.jetpack` for the code, `guns/gun-jetpack/build.py` for textures, models, recipes and names. It uses the mod's own namespace `stonesarsenal` and its own creative tab.
 5. **Raise `mod_version`** in `mod/gradle.properties`, and set `DATE` in `guns/arsenal.py`.
 6. **Build:** `python3 guns/build_all.py`, then `sh gradlew build` in `mod`.
 7. **Test in the game**, the new gun and at least one old one.
