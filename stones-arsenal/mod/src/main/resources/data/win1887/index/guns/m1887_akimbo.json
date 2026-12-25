@@ -1,0 +1,9 @@
+{
+  "name": "win1887.gun.m1887_akimbo.name",
+  "display": "win1887:m1887_akimbo_display",
+  "data": "win1887:m1887_akimbo_data",
+  "tooltip": "win1887.gun.m1887_akimbo.desc",
+  "type": "shotgun",
+  "item_type": "modern_kinetic",
+  "sort": 21
+}

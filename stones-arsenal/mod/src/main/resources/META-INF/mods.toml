@@ -1,0 +1,48 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+logoFile = "stonesarsenal_logo.png"
+description = '''${mod_description}'''
+
+[[dependencies.${mod_id}]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "tacz"
+mandatory = true
+versionRange = "[1.2,1.3)"
+ordering = "AFTER"
+side = "BOTH"
+
+# The single-gun mods that this one replaces. No version satisfies the range, so if an old jar is still there Forge stops
+# instead of running both, which would double every effect. It shows the text in the brackets as the supported version.
+[[dependencies.${mod_id}]]
+modId = "m250"
+mandatory = false
+versionRange = "[none - it is built in now - delete the old sig-m250 jar]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "mossberg590"
+mandatory = false
+versionRange = "[none - it is built in now - delete the old mossberg-590 jar]"
+ordering = "NONE"
+side = "BOTH"

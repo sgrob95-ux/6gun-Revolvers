@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "name": "pack.m250.name",
+  "desc": "pack.m250.desc",
+  "license": "All rights reserved",
+  "authors": [
+    "stone"
+  ],
+  "date": "2026-12-25",
+  "logo": "m250:textures/pack.png"
+}

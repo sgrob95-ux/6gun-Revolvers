@@ -1,0 +1,8 @@
+{
+  "name": "sixgun.gun.peacemaker_akimbo.name",
+  "display": "sixgun:peacemaker_akimbo_display",
+  "data": "sixgun:peacemaker_akimbo_data",
+  "tooltip": "sixgun.gun.peacemaker_akimbo.desc",
+  "type": "pistol",
+  "sort": 17
+}

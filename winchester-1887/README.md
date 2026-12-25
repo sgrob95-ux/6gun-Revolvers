@@ -1,5 +1,7 @@
 # Winchester 1887 for TaCZ
 
+> This gun is now part of [Stone's Arsenal](../stones-arsenal/README.md), and its source moved there. This separate download is no longer updated. Do not install both.
+
 A cut-down Winchester Model 1887 lever-action shotgun, single or as an akimbo pair, for Timeless and Classics Zero 1.2 on Minecraft 1.20.1 (Forge).
 
 ## Install
@@ -21,6 +23,3 @@ Put `winchester-1887-1.2.0.zip`, still zipped, in the `tacz` folder inside the M
 - In third person the arms are held level only with the Player Animator mod installed.
 
 Sounds are TaCZ's own.
-
-## Build
-`source` holds the Python scripts that write the model, texture, animations, stats and icons. `python3 build.py` makes the zip, `python3 collide.py` lists where arms touch the gun, `python3 collide.py ak` does the same for the pair. Needs numpy and Pillow.

@@ -1,0 +1,6 @@
+{
+  "name": "sixgun.ammo.44mag.name",
+  "display": "sixgun:44mag_display",
+  "stack_size": 48,
+  "sort": 5
+}

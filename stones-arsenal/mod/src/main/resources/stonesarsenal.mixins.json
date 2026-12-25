@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "stonesarsenal.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["m250.SlotAdapterHelperMixin", "m250.AttachmentDataUtilsMixin", "m250.GunScriptApiMixin"],
+  "client": ["m250.BedrockGunModelMixin", "m250.ExternalGunItemVboRendererMixin", "m250.LocalPlayerShootMixin"],
+  "injectors": {"defaultRequire": 1}
+}

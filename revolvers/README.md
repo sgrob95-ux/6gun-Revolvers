@@ -1,5 +1,7 @@
 # Sixgun Revolvers for TaCZ
 
+> This gun is now part of [Stone's Arsenal](../stones-arsenal/README.md), and its source moved there. This separate download is no longer updated. Do not install both.
+
 A Peacemaker and a Raging Bull, single or akimbo, for Timeless and Classics Zero 1.1.8 to 1.2 on Minecraft 1.20.1 (Forge).
 
 ![Both akimbo pairs in-game](akimbo.png)
@@ -18,16 +20,3 @@ Put `sixgun-revolvers-1.1.2.zip` in the `tacz` folder of your game directory wit
 Each akimbo pair is crafted from two of the single gun and 4 leather. The akimbo arm pose in third person needs the optional Player Animator mod.
 
 On TaCZ 1.1.8 the single Peacemaker reloads, but its round-by-round reload animation does not play.
-
-## Build
-`source` holds the Python scripts that write the models, textures, animations, stats, recipes and icons. The hand-written Lua is in `source/src`.
-
-```
-cd source
-pip install -r requirements.txt
-python3 build.py      # writes the pack zip
-python3 check.py      # every name the pack refers to exists
-python3 collide.py    # akimbo arms and guns never touch
-python3 cross.py      # akimbo barrels never cross on screen
-python3 luatest.py <path to TaCZ's unpacked tacz_default_gun pack>   # Peacemaker reload logic
-```

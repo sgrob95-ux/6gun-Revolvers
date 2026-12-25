@@ -1,0 +1,25 @@
+package stonesarsenal.mixin.m250;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.tacz.guns.client.renderer.item.ExternalGunItemVboRenderer;
+import com.tacz.guns.client.renderer.item.StaticGunRenderResult;
+import stonesarsenal.m250.M250;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** TaCZ bakes guns seen from outside into fixed meshes; the M250's legs and barrel change, so it is drawn live. */
+@Mixin(value = ExternalGunItemVboRenderer.class, remap = false)
+public abstract class ExternalGunItemVboRendererMixin {
+    @Inject(method = "tryRender", at = @At("HEAD"), cancellable = true, remap = false)
+    private static void m250$drawLive(ItemStack stack, ItemDisplayContext context, boolean useLod, PoseStack pose, MultiBufferSource buffers,
+                                      int light, int overlay, CallbackInfoReturnable<StaticGunRenderResult> info) {
+        if (M250.isM250(stack)) {
+            info.setReturnValue(StaticGunRenderResult.UNSUPPORTED);
+        }
+    }
+}

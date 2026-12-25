@@ -1,0 +1,14 @@
+{
+  "pack.sixgun.name": "Revolvers (Stone's Arsenal)",
+  "pack.sixgun.desc": "Two revolvers for TaCZ: the Raging Bull and a Peacemaker you can fan.",
+  "sixgun.gun.raging_bull.name": "Taurus Raging Bull .44",
+  "sixgun.gun.raging_bull.desc": "Six .44 Magnums and a recoil pad you will be thankful for.",
+  "sixgun.gun.peacemaker.name": "Colt Peacemaker",
+  "sixgun.gun.peacemaker.desc": "Switch to AUTO to fan the hammer: six shots in a third of a second.",
+  "sixgun.gun.raging_bull_akimbo.name": "Akimbo Raging Bulls .44",
+  "sixgun.gun.raging_bull_akimbo.desc": "One in each hand. Switch to BURST to fire both at once.",
+  "sixgun.gun.peacemaker_akimbo.name": "Akimbo Peacemakers",
+  "sixgun.gun.peacemaker_akimbo.desc": "One in each hand. Switch to AUTO to empty all twelve in under a second.",
+  "sixgun.ammo.44mag.name": "§c.44 Magnum",
+  "sixgun.ammo.45colt.name": "§a.45 Colt"
+}

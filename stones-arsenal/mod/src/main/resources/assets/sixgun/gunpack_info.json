@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "name": "pack.sixgun.name",
+  "desc": "pack.sixgun.desc",
+  "license": "All rights reserved",
+  "authors": [
+    "stone"
+  ],
+  "date": "2026-12-25",
+  "logo": "sixgun:textures/pack.png"
+}

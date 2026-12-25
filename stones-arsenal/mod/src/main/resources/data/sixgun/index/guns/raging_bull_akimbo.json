@@ -1,0 +1,8 @@
+{
+  "name": "sixgun.gun.raging_bull_akimbo.name",
+  "display": "sixgun:raging_bull_akimbo_display",
+  "data": "sixgun:raging_bull_akimbo_data",
+  "tooltip": "sixgun.gun.raging_bull_akimbo.desc",
+  "type": "pistol",
+  "sort": 16
+}

@@ -1,5 +1,7 @@
 # Mossberg 590 for TaCZ
 
+> This gun is now part of [Stone's Arsenal](../stones-arsenal/README.md), and its source moved there. This separate download is no longer updated. Do not install both.
+
 A pump-action shotgun for Timeless and Classics Zero 1.2 on Minecraft 1.20.1 (Forge) where every shell is either live or a blank.
 
 ## Install
@@ -24,7 +26,3 @@ The gun does carry a random serial number for the chambered shell, because the s
 - Crafted at the gun smith table from 36 iron, 8 logs, 8 redstone and 8 lapis.
 
 Sounds are TaCZ's own.
-
-## Build
-- `source/model`: Python scripts that write the model, texture, animations, stats and icons into the mod. Run `python3 build.py` there. `python3 collide.py` lists where arms touch the gun. Needs numpy and Pillow.
-- `source/mod`: the Forge mod. Put the TaCZ jar in `source/mod/libs` as `tacz-1.2.0.jar`, together with the libraries from its `META-INF/jarjar` that `build.gradle` names, then run `./gradlew build` with Java 17.

@@ -1,0 +1,29 @@
+package stonesarsenal;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
+
+/** Settings of all guns, one section per gun. Forge allows a mod only one file of each type, so guns cannot bring their own. */
+public final class ArsenalConfig {
+    private static final ForgeConfigSpec.Builder COMMON = new ForgeConfigSpec.Builder();
+    private static final ForgeConfigSpec.Builder CLIENT = new ForgeConfigSpec.Builder();
+
+    /** config/stonesarsenal-common.toml */
+    public static final ForgeConfigSpec.DoubleValue BLANK_CHANCE = COMMON.push("mossberg590")
+            .comment("Chance that a shell is a blank. 0 = every shell is live, 1 = every shell is a blank. On a server, the server's value counts.")
+            .defineInRange("blankChance", 0.5, 0.0, 1.0);
+
+    /** config/stonesarsenal-client.toml */
+    public static final ForgeConfigSpec.DoubleValue BLOWBACK = CLIENT.push("m250")
+            .comment("How hard firing the M250 without its bipod pushes you backwards. 1 = normal, 0 = off.")
+            .defineInRange("blowback", 1.0, 0.0, 5.0);
+
+    private ArsenalConfig() {
+    }
+
+    static void register() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, COMMON.pop().build());
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, CLIENT.pop().build());
+    }
+}

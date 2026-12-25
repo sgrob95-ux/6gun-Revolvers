@@ -1,0 +1,90 @@
+{
+  "model": "sixgun:gun/peacemaker_geo",
+  "texture": "sixgun:gun/uv/peacemaker",
+  "hud": "sixgun:gun/hud/peacemaker",
+  "slot": "sixgun:gun/slot/peacemaker",
+  "animation": "sixgun:peacemaker",
+  "use_default_animation": "pistol",
+  "state_machine": "sixgun:peacemaker_state_machine",
+  "player_animator_3rd": "tacz:pistol_default.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "iron_zoom": 1.2,
+  "model_fov": 60,
+  "zoom_model_fov": 45,
+  "muzzle_flash": {
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 0.6
+  },
+  "sounds": {
+    "draw": "tacz:rhino357/rhino_draw",
+    "put_away": "tacz:rhino357/rhino_put_away",
+    "shoot": "tacz:springfield1873/springfield1873_shoot",
+    "shoot_3p": "tacz:rhino357/rhino_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -5,
+        13,
+        -2
+      ],
+      "rotate": [
+        -90,
+        -35,
+        90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "controllable": {
+    "semi": {
+      "low_frequency": 1,
+      "high_frequency": 1,
+      "time": 200
+    },
+    "auto": {
+      "low_frequency": 0.8,
+      "high_frequency": 1,
+      "time": 90
+    }
+  }
+}

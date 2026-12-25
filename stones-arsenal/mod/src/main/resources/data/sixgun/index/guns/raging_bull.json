@@ -1,0 +1,8 @@
+{
+  "name": "sixgun.gun.raging_bull.name",
+  "display": "sixgun:raging_bull_display",
+  "data": "sixgun:raging_bull_data",
+  "tooltip": "sixgun.gun.raging_bull.desc",
+  "type": "pistol",
+  "sort": 14
+}

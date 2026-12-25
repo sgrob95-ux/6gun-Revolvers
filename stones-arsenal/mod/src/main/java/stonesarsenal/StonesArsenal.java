@@ -1,0 +1,17 @@
+package stonesarsenal;
+
+import net.minecraftforge.fml.common.Mod;
+import stonesarsenal.m250.M250;
+import stonesarsenal.mossberg590.Mossberg590;
+
+/** One mod with every gun in it. Most guns are pure TaCZ resources; the ones that need code of their own are switched on here. */
+@Mod(StonesArsenal.ID)
+public final class StonesArsenal {
+    public static final String ID = "stonesarsenal";
+
+    public StonesArsenal() {
+        ArsenalConfig.register();
+        M250.setup();
+        Mossberg590.setup();
+    }
+}

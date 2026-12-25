@@ -1,0 +1,171 @@
+{
+  "ammo": "sixgun:44mag",
+  "ammo_amount": 12,
+  "extended_mag_ammo_amount": [
+    12,
+    12,
+    12
+  ],
+  "bolt": "open_bolt",
+  "allow_ammo_unload": true,
+  "force_aim_exit_on_reload": true,
+  "crawl_recoil_multiplier": 0.75,
+  "can_slide": false,
+  "allow_attachment_types": [],
+  "rpm": 260,
+  "bullet": {
+    "life": 0.85,
+    "bullet_amount": 1,
+    "damage": 27,
+    "tracer_count_interval": 0,
+    "speed": 220,
+    "gravity": 0.15,
+    "knockback": 0.3,
+    "friction": 0.03,
+    "ignite": false,
+    "pierce": 2,
+    "explosion": {
+      "explode": false,
+      "damage": 1,
+      "radius": 1,
+      "knockback": false,
+      "delay": 1
+    },
+    "extra_damage": {
+      "armor_ignore": 0.4,
+      "head_shot_multiplier": 2,
+      "damage_adjust": [
+        {
+          "distance": 32,
+          "damage": 27
+        },
+        {
+          "distance": 48,
+          "damage": 21
+        },
+        {
+          "distance": 65,
+          "damage": 15
+        },
+        {
+          "distance": "infinite",
+          "damage": 12
+        }
+      ]
+    }
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 2.8,
+      "tactical": 2.8
+    },
+    "cooldown": {
+      "empty": 3.8,
+      "tactical": 3.8
+    }
+  },
+  "draw_time": 0.45,
+  "put_away_time": 0.4,
+  "aim_time": 0.18,
+  "sprint_time": 0.13,
+  "weight": 3.2,
+  "movement_speed": {
+    "base": -0.04,
+    "aim": -0.22,
+    "reload": -0.06
+  },
+  "fire_mode": [
+    "semi",
+    "burst"
+  ],
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0,
+        "value": [
+          2.55,
+          2.7
+        ]
+      },
+      {
+        "time": 0.08,
+        "value": [
+          2.625,
+          2.775
+        ]
+      },
+      {
+        "time": 0.16,
+        "value": [
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "time": 0.35,
+        "value": [
+          -0.075,
+          -0.075
+        ]
+      },
+      {
+        "time": 0.5,
+        "value": [
+          0.112,
+          0.112
+        ]
+      },
+      {
+        "time": 0.7,
+        "value": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -0.825,
+          0.225
+        ]
+      },
+      {
+        "time": 0.08,
+        "value": [
+          -0.75,
+          0.3
+        ]
+      },
+      {
+        "time": 0.16,
+        "value": [
+          -0.675,
+          0.225
+        ]
+      },
+      {
+        "time": 0.4,
+        "value": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 4.6,
+    "move": 6.4,
+    "sneak": 3.4,
+    "lie": 2.6,
+    "aim": 1.7
+  },
+  "burst_data": {
+    "continuous_shoot": false,
+    "count": 2,
+    "bpm": 750,
+    "min_interval": 0.5
+  }
+}

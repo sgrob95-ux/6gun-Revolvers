@@ -1,0 +1,8 @@
+{
+  "name": "sixgun.gun.peacemaker.name",
+  "display": "sixgun:peacemaker_display",
+  "data": "sixgun:peacemaker_data",
+  "tooltip": "sixgun.gun.peacemaker.desc",
+  "type": "pistol",
+  "sort": 15
+}
