@@ -1,11 +1,11 @@
 {
-  "version": "1.1.0",
+  "version": "1.5.0",
   "name": "pack.m150.name",
   "desc": "pack.m150.desc",
   "license": "All rights reserved",
   "authors": [
     "stone"
   ],
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "logo": "m150:textures/pack.png"
 }

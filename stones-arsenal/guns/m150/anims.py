@@ -1,7 +1,7 @@
 """Animations of the M150. Everything is authored in model space; see poses.hand()."""
 import json, math
 from poses import *
-from guns import B, SH, STROKE, HZ, SHUT, SL
+from guns import B, SH, STROKE, HZ, SHUT, SL, MX, MZ
 
 Z3 = (0, 0, 0); ZERO = {'scale': [0, 0, 0]}; S9 = (.95, 1.4, .95); S7 = (.8, 1.4, .8); ROOT = np.array([0, 7.5, 8.])
 def keys(d, smooth=True):
@@ -69,6 +69,47 @@ def reload(spent):
     b['lefthand'] = hands({0: dict(LH, scale=[.85, 2.1, .85]), .95: LH, 1.12: hand('l', (4.5, 6, -5), inv(SIDE, FOREL, False), 0, S7), 1.4: G(way[1.4]), 1.78: G(way[1.78]), 1.98: G(way[1.98]), 2.2: G(way[2.2]), 2.36: G(way[2.36]), 2.62: G(way[2.62]), 2.8: G(way[2.62]+UP*2.6+(0, 0, 1)), 3.1: hand('l', (4.5, 6, -5), inv(SIDE, FOREL, False), 0, S7), 3.35: LH, L: LH})
     return {'animation_length': L, 'bones': b, 'sound_effects': SND({.02: 'reload_raise', .56: 'boltback_shell' if spent else 'boltback', 1.35: 'reload_arm', 2.16: 'reload_magin', 3.0: 'boltclose', 3.75: 'reload_end'})}
 
+MAGP = ((-3, -20, -9), (-1.4, .9, -5.0))            # the magazine side turned to the shooter
+OFF = np.array([13., -7., 6.])                      # where a magazine goes when it leaves the picture
+def swap(b, t0, pose, dry):
+    """The left hand takes the magazine by its outer end, pulls it out sideways, comes back with a full one and slaps it home. t0: hand on it."""
+    out, drop, back, seat, hit = t0+.22, t0+.55, t0+.85, t0+1.2, t0+1.34; away = inv(pose, OFF, False); O = np.array
+    way = {0: Z3, t0+.06: Z3, out: (4.2, .1, .2), drop: away+(4, 0, 0), back: away+(4, 0, 0), seat: (3.4, .15, .1), hit: Z3}
+    fore = inv(pose, (.75, -.7, .75), False); at = lambda p: hand('l', np.array([MX+1.0, B-1.2, MZ+.6])+p, fore, 0, S9); go = track({t: v[0] for t, v in way.items()})
+    b['mag_body'] = {'position': keys(way, False), 'rotation': keys({0: Z3, out: (0, 0, 3), drop: (10, 0, -16), back: (8, 0, -14), seat: (0, 0, 3), hit: Z3}, False)}
+    b['mag_rounds'] = {'scale': step({0: 0 if dry else 1, drop+.1: 1})}
+    b['lefthand'] = hands({0: LONG, t0-.35: LONG, **{t: at(np.array(v, float)) for t, v in way.items() if t > 0}, hit+.12: at(O([.5, 0, 0])), hit+.55: LONG, hit+.9: LONG}, False)
+
+def reload_mag(dry):
+    if not dry:                   # a round is still in the chamber: the bolt stays shut
+        L = 3.6; n = lambda *o: near(MAGP, o)[0]; o_ = lambda *o: near(MAGP, pos=o)[1]; b = {}; swap(b, .72, MAGP, False)
+        b['root'] = {'rotation': keys({0: Z3, .16: (-2, 3, 3), .5: MAGP[0], .78: n(-1, 0, 1), .96: n(1, -2, -4), 1.3: MAGP[0], 1.85: n(0, 1, 2), 2.06: n(1, 3, 5), 2.3: MAGP[0], 2.8: (-3, 4, 4), 3.2: (1.2, -.4, -1), L: Z3}),
+                     'position': keys({0: Z3, .16: (.3, .3, -.8), .5: MAGP[1], .96: o_(.5, 0, 0), 1.3: MAGP[1], 1.9: MAGP[1], 2.08: o_(-.8, .1, 0), 2.3: MAGP[1], 2.8: (.3, .4, -1), 3.2: (0, -.12, .1), L: Z3})}
+        return {'animation_length': L, 'bones': b, 'sound_effects': SND({.02: 'reload_raise', .74: 'reload_magout', 2.0: 'reload_magin', 2.9: 'reload_end'})}
+    # empty: open the bolt, change the magazine, let the bolt take its first round
+    L = 4.5; pull = {0: 0, .6: 0, .82: STROKE, 3.0: STROKE, 3.24: 0, L: 0}; turn = {.38: SHUT, .44: SHUT, .58: 4, .64: 0, 3.28: 0, 3.44: SHUT-4, 3.5: SHUT}
+    b = action(L, pull, turn, SIDE, (.98, 2.96), h1=3.95); swap(b, 1.38, MAGP, True); n = lambda *o: near(SIDE, o)[0]; m = lambda *o: near(MAGP, o)[0]; o_ = lambda *o: near(SIDE, pos=o)[1]; p_ = lambda *o: near(MAGP, pos=o)[1]
+    b['root'] = {'rotation': keys({0: Z3, .12: (-2, 4, 9), .34: SIDE[0], .58: n(-3, 1, 5), .82: n(-6, 2, 3), .96: SIDE[0], 1.32: MAGP[0], 1.6: m(1, -2, -4), 1.95: MAGP[0], 2.5: m(0, 1, 2), 2.72: m(1, 3, 5), 2.98: SIDE[0], 3.24: n(5, -2, -2), 3.44: n(3, -3, -7), 3.56: n(0, -2, -3), 3.95: (-5, 6, 12), 4.2: (1.4, -.5, -1.5), L: Z3}),
+                 'position': keys({0: Z3, .12: (.4, .3, -1), .34: SIDE[1], .82: o_(0, .1, 1.3), .96: SIDE[1], 1.32: MAGP[1], 1.6: p_(.5, 0, 0), 1.95: MAGP[1], 2.55: MAGP[1], 2.74: p_(-.8, .1, 0), 2.98: SIDE[1], 3.24: o_(0, 0, -1.1), 3.44: o_(0, -.3, -.2), 3.56: SIDE[1], 3.95: (.6, .6, -1.4), 4.2: (0, -.15, .15), L: Z3})}
+    b.update(feed(pull, .82, 2.9, 3.0, 3.24, L))
+    return {'animation_length': L, 'bones': b, 'sound_effects': SND({.02: 'reload_raise', .44: 'boltback_shell', 1.4: 'reload_magout', 2.66: 'reload_magin', 3.0: 'boltclose', 3.75: 'reload_end'})}
+
+def feed(pull, gone, come, go, home, L):
+    """The fired case rides back with the bolt and is gone at its end; the next round slips in from the magazine and is pushed home."""
+    f = track(pull); way = {0: (2.2, B, TRAY[2]), come-.001: (2.2, B, TRAY[2]), go: TRAY}
+    for t in np.linspace(go, home, 9)[1:]: way[t] = np.array([0, B, min(TRAY[2], SH[2]+f(t))])
+    way[L] = SH
+    return {'loose_shell': {'position': keys({t: np.array(p)-SH for t, p in way.items()}, False), 'rotation': [0, 0, 0], 'scale': step({0: 0, come: 1, home+.04: 0, L: 0})},
+            'chamber_shell': {'position': keys({t: (0, 0, f(t)) for t in sorted({0, L, *pull})}, False), 'scale': step({0: 1, gone: 0, home+.04: 1, L: 1})}, 'chamber_bullet': {'scale': step({0: 0, gone: 1, L: 1})}}
+
+def cycle(aimed):
+    """Working the bolt between shots, only with the magazine. While aiming the sights hardly move."""
+    L = 1.12; pull = {0: 0, .26: 0, .44: STROKE, .56: STROKE, .76: 0, L: 0}; turn = {.12: SHUT, .16: SHUT, .26: 4, .3: 0, .78: 0, .88: SHUT-4, .92: SHUT}; P = ((-.5, .3, .8), (0, -.05, .1)) if aimed else ((-6, 20, 24), (-.3, .9, -3.2))
+    b = action(L, pull, turn, P, h0=.01, h1=1.09); k = .3 if aimed else 1; n = lambda *o: near(P, np.array(o)*k)[0]; o_ = lambda *o: near(P, pos=np.array(o)*k)[1]
+    b['root'] = {'rotation': keys({0: Z3, .16: P[0], .28: n(-1, 0, 3), .44: n(-3, 1, 2), .56: P[0], .76: n(3, -1, -1), .9: n(1, -1, -4), L: Z3}), 'position': keys({0: Z3, .16: P[1], .44: o_(0, 0, .8), .56: P[1], .76: o_(0, 0, -.7), .9: P[1], L: Z3})}
+    b.update(feed(pull, .44, .47, .56, .76, L))
+    return {'animation_length': L, 'bones': b, 'sound_effects': SND({.1: 'boltback', .56: 'boltclose'})}
+
 def inspect(loaded):
     L = 6.4; pull = {0: 0, .82: 0, 1.15: STROKE, 2.45: STROKE, 2.75: 0, L: 0}; turn = {.56: SHUT, .62: SHUT, .8: 4, .86: 0, 2.78: 0, 2.96: SHUT-4, 3.02: SHUT}
     b = action(L, pull, turn, SIDE, (1.25, 2.42), h1=3.5); n = lambda *o: near(SIDE, o)[0]; o_ = lambda *o: near(SIDE, pos=o)[1]; l = lambda *o: near(LEFT, o)[0]
@@ -78,7 +119,7 @@ def inspect(loaded):
     return {'animation_length': L, 'bones': b, 'sound_effects': SND({.05: 'inspect_raise', .64: 'boltback', 2.45: 'inspect_boltclose', 3.4: 'inspect_rotate', 5.6: 'inspect_end'})}
 
 def m150():
-    A = {}; still = lambda: {'bolt': {'position': [0]*3}, 'bolt_body': {'rotation': [0, 0, SHUT]}, 'trigger': {'rotation': [0]*3}, 'flap': {'rotation': [0]*3}, 'loose_shell': ZERO, 'chamber_shell': {'position': [0]*3, 'scale': [1]*3}, 'chamber_bullet': {'scale': [1]*3}}
+    A = {}; still = lambda: {'bolt': {'position': [0]*3}, 'bolt_body': {'rotation': [0, 0, SHUT]}, 'trigger': {'rotation': [0]*3}, 'flap': {'rotation': [0]*3}, 'loose_shell': ZERO, 'mag_body': {'position': [0]*3, 'rotation': [0]*3}, 'mag_rounds': {'scale': [1]*3}, 'chamber_shell': {'position': [0]*3, 'scale': [1]*3}, 'chamber_bullet': {'scale': [1]*3}}
     pose = lambda l, a, rot=Z3, pos=Z3, con=CON: {'loop': True, 'animation_length': .5, 'bones': {'root': {'rotation': list(rot), 'position': list(pos)}, 'righthand': RH, 'lefthand': l, 'constraint': con, **still(), **legs(a)}}
     A['static_idle'] = pose(LH, 0); A['static_bipod'] = pose(LB, LEGS, (0, -.6, 0), (1.5, .5, -1.4), STIFF)
     def shoot(k, T):              # the whole gun slams back into the springs, rises, and settles slowly
@@ -89,7 +130,7 @@ def m150():
     A['shoot'] = shoot(1, .95); A['shoot_bipod'] = shoot(.42, .8)
     A['draw'] = {'animation_length': 1.2, 'bones': {'root': {'rotation': keys({0: (40, -20, 28), .4: (16, -10, 16), .68: (-7, 3, -4), .9: (1.6, -.6, 1), 1.2: Z3}), 'position': keys({0: (-3, -16, 4), .4: (-.8, -4.4, 1.8), .68: (0, .6, -.2), .9: (0, -.15, .1), 1.2: Z3})}, 'lefthand': hands({0: AWAY, .38: AWAY, .7: LH, 1.2: LH}), 'camera': {'rotation': keys({0: Z3, .6: (.6, -.2, .7), .8: (-.5, .1, -.4), 1.2: Z3})}}, 'sound_effects': SND({0: 'raise_arm', .3: 'raise_01', .4: 'raise_end'})}
     A['put_away'] = {'animation_length': .85, 'bones': {'root': {'rotation': keys({0: Z3, .16: (-4, 2, -3), .48: (18, -14, 18), .85: (42, -26, 34)}), 'position': keys({0: Z3, .16: (0, .3, 0), .48: (-.9, -5, 1.6), .85: (-3, -17, 4)})}, 'lefthand': hands({0: LH, .25: LH, .55: AWAY, .85: AWAY})}, 'sound_effects': SND({0: 'put_away'})}
-    A['reload_empty'] = reload(True); A['reload_dry'] = reload(False); A['inspect'] = inspect(True); A['inspect_empty'] = inspect(False)
+    A['reload_empty'] = reload(True); A['reload_dry'] = reload(False); A['inspect'] = inspect(True); A['inspect_empty'] = inspect(False); A['reload_mag_empty'] = reload_mag(True); A['reload_mag_tactical'] = reload_mag(False); A['cycle'] = cycle(False); A['cycle_aim'] = cycle(True)
     A['melee_stock'] = {'animation_length': 1.0, 'bones': {'root': {'rotation': keys({0: Z3, .18: (-8, 26, 14), .36: (-4, 64, 10), .55: (-2, 36, 6), 1.0: Z3}), 'position': keys({0: Z3, .18: (1.5, .6, 2.4), .36: (-2.5, 1, -5), .55: (-1, .4, -2), 1.0: Z3})}}}
     return A
 def dump(path): json.dump({'format_version': '1.8.0', 'animations': m150()}, open(path, 'w'), separators=(',', ':'))

@@ -1,0 +1,7 @@
+{
+  "slot": "m150:attachment/slot/mag_8",
+  "sounds": {
+    "install": "tacz:attachments/extended_mag_install",
+    "uninstall": "tacz:attachments/extended_mag_uninstall"
+  }
+}

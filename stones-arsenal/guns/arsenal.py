@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.join(HERE, '..', 'mod')
 OUT = os.path.join(MOD, 'src', 'main', 'resources')
 VERSION = re.search(r'^mod_version=(\S+)', open(os.path.join(MOD, 'gradle.properties'), encoding='utf8').read(), re.M)[1]
-DATE = '2026-12-25'
+DATE = '2026-12-26'
 NAME = "Stone's Arsenal"
 
 def w(path, obj):

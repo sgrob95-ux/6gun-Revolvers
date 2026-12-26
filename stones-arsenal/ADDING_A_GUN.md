@@ -2,7 +2,7 @@
 
 Every new gun goes into this mod. There are no separate downloads any more.
 
-1. **Make its folder.** Copy the closest existing one: `guns/mossberg-590` is the smallest, `guns/winchester-1887` has an akimbo pair, `guns/sig-m250` has attachments, `guns/m150` has a scope and its own ammo, `guns/m202` fires rockets that explode. Hand-written Lua goes in `src/assets/<namespace>/scripts` and `src/data/<namespace>/scripts` inside that folder.
+1. **Make its folder.** Copy the closest existing one: `guns/mossberg-590` is the smallest, `guns/winchester-1887` has an akimbo pair, `guns/sig-m250` has attachments, `guns/m150` has a scope, a magazine attachment and its own ammo, `guns/m202` fires rockets that explode. Hand-written Lua goes in `src/assets/<namespace>/scripts` and `src/data/<namespace>/scripts` inside that folder.
 2. **Pick a namespace** in its `build.py` (`NS`), one per gun, and keep it forever: guns in people's worlds are saved as `<namespace>:<gun>`. `sixgun`, `win1887`, `mossberg590`, `m250`, `m150` and `m202` are taken. `arsenal.start(NS)` empties and refills only that namespace, so guns cannot damage each other. Never edit files under `mod/src/main/resources/assets` or `data` by hand, because the next build overwrites them.
 3. **Pick a free `sort` number.** It sets the place in the creative tab. Used so far: pistols 14 to 17, shotguns 20 to 22, machine guns 40 to 43, sniper rifles 30, rocket launchers 50. `guns/check.py` complains about a clash.
 4. **Only if TaCZ cannot do it by itself, add Java:**

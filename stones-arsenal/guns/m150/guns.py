@@ -9,7 +9,7 @@ MATS = {
  'green': dict(c=(74,80,62), n=.03, edge=.15), 'green2': dict(c=(62,68,52), n=.035, edge=.15), 'recv': dict(c=(50,53,57), n=.025, edge=.17, brush=.014), 'black': dict(c=(33,34,37), n=.04, edge=.22), 'barrel': dict(c=(44,46,51), n=.02, edge=.12, brush=.02),
  'rubber': dict(c=(22,22,23), n=.07, edge=.12), 'dark': dict(c=(11,11,13), n=.05, edge=0), 'steel': dict(c=(98,101,108), n=.02, brush=.03, edge=.17), 'bright': dict(c=(166,169,174), n=.015, brush=.03, edge=.15),
  'brass': dict(c=(204,162,74), n=.03, edge=.14), 'brassd': dict(c=(150,114,48), n=.03, edge=.1), 'copper': dict(c=(184,108,66), n=.03, edge=.12), 'tip': dict(c=(196,44,30), n=.03, edge=.1), 'primer': dict(c=(188,176,150), n=.02, edge=.1), 'orange': dict(c=(206,96,28), n=.04, edge=.12),
- 'logo': TXT('M150', (214,206,180), (50,53,57)), 'cal': TXT('1.50 CAL', (196,112,40), (50,53,57)),
+ 'mag': TXT('8X150', (214,206,180), (33,34,37)), 'logo': TXT('M150', (214,206,180), (50,53,57)), 'cal': TXT('1.50 CAL', (196,112,40), (50,53,57)),
 }
 B = 9.6                                             # bore axis
 MUZ = -33.4                                         # end of the bare barrel
@@ -23,6 +23,8 @@ HZ = 4.35                                           # bolt handle when shut
 SHUT = -52                                          # turn of the bolt when it is locked; the model has the handle level
 RAIL = 11.75
 LEGZ = -17.0
+MZ = -.35                                           # middle of the sideways magazine, over a round lying in the open action
+MX = 11.9                                           # its outer end
 
 def smooth(path, n):
     p = np.array(path, float); t = np.linspace(0, len(p)-1, n+1); i = np.minimum(t.astype(int), len(p)-2); u = (t-i)[:, None]
@@ -59,7 +61,7 @@ def m150():
         a, c = x(s, W-.02, W+.14); m.box(r, (a, LO+.25, F+.3), (c, LO+.62, E-.4), 'black')                                             # chassis line
         for z in (-4.6, -1.2, 2.4, 6.2, 9.4): a, c = x(s, W+.1, W+.2); m.box(r, (a, LO+.28, z-.16), (c, LO+.6, z+.16), 'bright')
     m.box(r, (-W-.12, yp0-.2, zp0-.2), (-W+.02, yp0, zp1+.2), 'black'); m.box(r, (-W-.12, yp1, zp0-.2), (-W+.02, yp1+.2, zp1+.2), 'black'); m.box(r, (-W-.12, yp0-.2, zp0-.25), (-W+.02, yp1+.2, zp0), 'black')
-    m.box(r, (W, B-.2, -3.6), (W+.012, B+.95, 1.0), 'recv', faces={'west': 'logo', 'east': 'logo'}); m.box(r, (W, B-1.0, 2.2), (W+.012, B-.3, 6.8), 'recv', faces={'west': 'cal', 'east': 'cal'})
+    m.box(r, (W, B-.2, -3.6), (W+.012, B+.95, 1.0), 'recv', faces={'west': 'logo', 'east': 'logo'}); m.box(r, (W, B-1.0, 4.4), (W+.012, B-.3, 9.0), 'recv', faces={'west': 'cal', 'east': 'cal'})
     m.cyl(r, 0, B, 1.42, E-.05, E+.35, 'black', 12, skip=()) if 0 else None
     for z in (F-.35,): m.cyl(r, 0, B, 1.72, z, z+.5, 'black', 16)
     m.box(r, (-1.62, LO-.25, F-.1), (1.62, LO+.3, 1.2), 'green2'); m.box(r, (-1.2, LO-.42, F+.2), (1.2, LO-.2, .9), 'green2')               # belly plate
@@ -128,10 +130,27 @@ def m150():
     # ---- rounds. chamber: rides in front of the bolt; loose: in the hand
     m.bone('chamber_shell', 'gun', SH); m.bone('chamber_bullet', 'chamber_shell', SH); cartridge(m, 'chamber_shell', SH, 'chamber_bullet'); m.bone('loose_shell', 'root', SH); cartridge(m, 'loose_shell', SH)
     m.bone('shell', 'gun', (-1.0, B, -.6))
+    # ---- sideways magazine on the left. TaCZ shows mag_extended_1 only while it is fitted; the well stays on the gun, mag_body comes out
+    k = 'mag_extended_1'; m.bone(k, 'gun', (W, B, MZ)); q = 'magwell'; m.bone(q, k, (W, B, MZ)); z0, z1 = MZ-4.3, MZ+4.3
+    m.box(q, (W-.02, B+1.75, z0), (2.9, B+2.1, z1), 'green2'); m.box(q, (W-.02, B-2.1, z0), (2.9, B-1.75, z1), 'green2'); m.box(q, (W-.02, B-2.1, z0-.3), (2.9, B+2.1, z0+.02), 'green2'); m.box(q, (W-.02, B-2.1, z1-.02), (2.9, B+2.1, z1+.3), 'green2')
+    m.box(q, (2.7, B+2.02, z0-.2), (3.0, B+2.2, z1+.2), 'black'); m.box(q, (2.7, B-2.2, z0-.2), (3.0, B-2.02, z1+.2), 'black'); m.box(q, (W-.01, B-1.76, z0), (W+.015, B+1.76, z1), 'dark')
+    m.box(q, (1.9, B-.5, z1+.25), (3.5, B+.5, z1+.55), 'black'); m.box(q, (3.1, B-.4, z1+.5), (3.45, B+.4, z1+.75), 'orange')                          # release catch
+    for z in (z0+.6, z1-.6): m.box(q, (2.0, B+2.05, z-.18), (2.36, B+2.16, z+.18), 'bright')
+    g = 'mag_body'; m.bone(g, k, (W, B, MZ)); a, c = MZ-4.15, MZ+4.15
+    m.box(g, (2.1, B+1.5, a), (MX, B+1.7, c), 'black'); m.box(g, (2.1, B-1.7, a), (MX, B-1.5, c), 'black'); m.box(g, (2.1, B-1.7, a), (MX, B+1.7, a+.2), 'black'); m.box(g, (2.1, B-1.7, c-.2), (MX, B+1.7, c), 'black')
+    for i in range(4):                                # pressed ribs
+        z = a+1.0+i*2.05; m.box(g, (3.4, B+1.66, z), (MX-.5, B+1.8, z+.5), 'recv'); m.box(g, (3.4, B-1.8, z), (MX-.5, B-1.66, z+.5), 'recv')
+    for s in (-1, 1): m.box(g, (3.4, B+s*.8-.22, c-.04), (MX-.5, B+s*.8+.22, c+.1), 'recv')
+    m.box(g, (4.2, B-.42, c-.01), (8.2, B+.42, c+.02), 'black', faces={'south': 'mag'})
+    m.box(g, (MX-.05, B-1.85, a-.12), (MX+.5, B+1.85, c+.12), 'green'); m.box(g, (MX+.45, B-1.3, a+.6), (MX+.75, B+1.3, c-.6), 'rubber'); m.box(g, (MX-.3, B-1.95, a-.2), (MX, B+1.95, c+.2), 'green2')
+    m.box(g, (3.0, B-1.52, a+.1), (3.2, B+1.52, c-.1), 'dark')                                                                                       # follower
+    q = 'mag_rounds'; m.bone(q, g, (2.2, B, MZ))
+    for y, x_ in ((B+.62, 2.05), (B-.72, 3.0)):
+        m.cyl(q, x_, y, .86, MZ-.15, MZ+3.7, 'brass', 8); m.cyl(q, x_, y, .74, MZ-.95, MZ-.1, 'brass', 8); m.cyl(q, x_, y, .62, MZ-2.5, MZ-.9, 'copper', 8); m.cyl(q, x_, y, .36, MZ-3.6, MZ-2.45, 'tip', 8)
     m.bone('lefthand', 'root', (-6, 19, 0)); m.bone('lefthand_pos', 'lefthand', (0, 8, 0)); m.bone('righthand', 'root', (6, 19, 0)); m.bone('righthand_pos', 'righthand', (0, 8, 0)); m.bone('constraint', 'root', (0, 9.6, 4))
     m.bone('positioning'); m.bone('fixed', 'positioning', (1.0, 7.6, -8.5), (0, 90, 0)); m.bone('ground', 'positioning', (0, 3.4, -5)); m.bone('thirdperson_hand', 'positioning', (0, 5.0, 8.4))
     m.bone('view'); m.bone('iron_view', 'view', (0, RAIL+1.03, 17.5)); m.bone('idle_view', 'view', (4.0, 13.6, 20.5))
-    for n, p_, ro in (('refit_view', (44, 8.5, -8), (0,89.9,0)), ('refit_scope_view', (11,15,13), (0,50,0))): m.bone(n, 'view', p_, ro)
+    for n, p_, ro in (('refit_view', (44, 8.5, -8), (0,89.9,0)), ('refit_scope_view', (11,15,13), (0,50,0)), ('refit_extended_mag_view', (21,16,17), (18,46,0))): m.bone(n, 'view', p_, ro)
     m.bone('camera', None, (4.0, 13.6, 20.5))
     return m
 

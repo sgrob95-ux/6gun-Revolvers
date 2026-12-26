@@ -1,0 +1,10 @@
+{
+  "weight": 3.5,
+  "ads": {
+    "addend": 0.06
+  },
+  "extended_mag_level": 1,
+  "rpm": {
+    "multiplier": 0.62
+  }
+}

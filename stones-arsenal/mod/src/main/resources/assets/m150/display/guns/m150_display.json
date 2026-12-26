@@ -9,7 +9,10 @@
   "third_person_animation": "default",
   "state_machine": "m150:m150_state_machine",
   "state_machine_param": {
-    "reload_shell_ejecting_time": 1.0
+    "reload_shell_ejecting_time": 1.0,
+    "mag_shell_ejecting_time": 0.82,
+    "cycle_delay": 0.42,
+    "cycle_shell_ejecting_time": 0.43
   },
   "player_animator_3rd": "tacz:rifle_default.player_animation",
   "transform": {

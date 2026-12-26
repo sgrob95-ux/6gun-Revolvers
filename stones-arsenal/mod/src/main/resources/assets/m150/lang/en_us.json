@@ -6,6 +6,8 @@
   "m150.ammo.150cal.name": "§6150 Caliber",
   "m150.attachment.scope_1_48x.name": "§61-48x Thermal Scope",
   "m150.attachment.scope_1_48x.desc": "1x, 2x, 4x, 8x, 16x, 20x, 32x and 48x with a range finder. While aiming, scroll to zoom and press N for thermal.",
+  "m150.attachment.mag_8.name": "§6Sideways Magazine (8 rounds)",
+  "m150.attachment.mag_8.desc": "Sticks out of the left side of the M150 and holds eight 150 caliber rounds. Work the bolt between shots.",
   "m150.bipod.down": "Bipod down",
   "m150.bipod.up": "Bipod up",
   "m150.vision.thermal": "THERMAL",

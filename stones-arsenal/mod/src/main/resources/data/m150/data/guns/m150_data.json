@@ -2,9 +2,9 @@
   "ammo": "m150:150cal",
   "ammo_amount": 1,
   "extended_mag_ammo_amount": [
-    1,
-    1,
-    1
+    8,
+    8,
+    8
   ],
   "bolt": "open_bolt",
   "rpm": 60,
@@ -45,11 +45,11 @@
     "type": "magazine",
     "feed": {
       "empty": 3.3,
-      "tactical": 3.3
+      "tactical": 2.1
     },
     "cooldown": {
       "empty": 4.5,
-      "tactical": 4.5
+      "tactical": 3.6
     }
   },
   "recoil_push": {
@@ -168,6 +168,7 @@
     }
   },
   "allow_attachment_types": [
-    "scope"
+    "scope",
+    "extended_mag"
   ]
 }

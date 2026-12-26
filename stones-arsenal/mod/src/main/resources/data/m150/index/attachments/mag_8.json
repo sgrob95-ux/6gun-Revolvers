@@ -1,0 +1,8 @@
+{
+  "name": "m150.attachment.mag_8.name",
+  "tooltip": "m150.attachment.mag_8.desc",
+  "display": "m150:mag_8_display",
+  "data": "m150:mag_8_data",
+  "type": "extended_mag",
+  "sort": 95
+}
