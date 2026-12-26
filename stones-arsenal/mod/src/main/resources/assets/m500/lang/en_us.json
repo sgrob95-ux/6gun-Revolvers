@@ -1,0 +1,9 @@
+{
+  "pack.m500.name": "M500 Sniper (Stone's Arsenal)",
+  "pack.m500.desc": "A single-shot 500 caliber sniper rifle, built like a field gun, and its shell.",
+  "m500.gun.m500.name": "M500 Anti-Tripod Rifle",
+  "m500.gun.m500.desc": "One 500 caliber shell at a time. Lie down or rest it on a block, or it throws you back. Bursts the shield of a tripod.",
+  "m500.ammo.500cal.name": "§6500 Caliber",
+  "m500.bipod.down": "Bipod down",
+  "m500.bipod.up": "Bipod up"
+}

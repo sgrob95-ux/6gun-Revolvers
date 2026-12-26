@@ -18,8 +18,8 @@ public abstract class BedrockGunModelMixin extends BedrockAnimatedModel {
 
     @Inject(method = "<init>", at = @At("TAIL"), remap = false)
     private void m150$install(BedrockModelPOJO pojo, BedrockVersion version, CallbackInfo info) {
-        // only our own model carries this bone, so other guns are left exactly as they are
-        if (this.modelMap.containsKey("muzzle_brake_150")) {
+        // only the M150 and the M500 carry one of these bones, so other guns are left exactly as they are
+        if (this.modelMap.containsKey("muzzle_brake_150") || this.modelMap.containsKey("muzzle_brake_500")) {
             BipodClient.install((BedrockGunModel) (Object) this);
         }
     }

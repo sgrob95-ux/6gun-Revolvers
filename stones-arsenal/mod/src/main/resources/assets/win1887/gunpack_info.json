@@ -1,11 +1,11 @@
 {
-  "version": "1.1.0",
+  "version": "1.7.0",
   "name": "pack.win1887.name",
   "desc": "pack.win1887.desc",
   "license": "All rights reserved",
   "authors": [
     "stone"
   ],
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "logo": "win1887:textures/pack.png"
 }

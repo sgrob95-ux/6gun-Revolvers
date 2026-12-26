@@ -13,6 +13,10 @@ public final class ArsenalConfig {
     public static final ForgeConfigSpec.DoubleValue BLANK_CHANCE = COMMON.push("mossberg590")
             .comment("Chance that a shell is a blank. 0 = every shell is live, 1 = every shell is a blank. On a server, the server's value counts.")
             .defineInRange("blankChance", 0.5, 0.0, 1.0);
+    public static final ForgeConfigSpec.DoubleValue SHIELD_LOSS = COMMON.pop().push("m500")
+            .comment("Only with the mod \"Ground Zero - Tripods Of Apocalypse\": the part of its damage an M500 round loses when it bursts a tripod's shield.",
+                    "0.5 = the first round bursts the shield and does half damage, the second one kills. 0 = one round does both. On a server, the server's value counts.")
+            .defineInRange("shieldLoss", 0.5, 0.0, 1.0);
 
     /** config/stonesarsenal-client.toml */
     public static final ForgeConfigSpec.DoubleValue BLOWBACK = CLIENT.push("m250")

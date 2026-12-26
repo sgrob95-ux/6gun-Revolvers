@@ -1,0 +1,11 @@
+{
+  "version": "1.7.0",
+  "name": "pack.m500.name",
+  "desc": "pack.m500.desc",
+  "license": "All rights reserved",
+  "authors": [
+    "stone"
+  ],
+  "date": "2026-12-26",
+  "logo": "m500:textures/pack.png"
+}
