@@ -6,15 +6,16 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 import stonesarsenal.StonesArsenal;
+import stonesarsenal.harness.HarnessHandler;
 
 import java.util.Optional;
 
-/** What a player's game tells the server: the boost went on or off, or the reload key was pressed. */
+/** What a player's game tells the server: the boost or the fire key of a weapon went on or off, or the reload key was pressed. */
 public final class JetpackNetwork {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(StonesArsenal.ID, "jetpack"), () -> VERSION, VERSION::equals, VERSION::equals);
 
-    private enum Action { BOOST_ON, BOOST_OFF, RELOAD }
+    private enum Action { BOOST_ON, BOOST_OFF, RELOAD, FIRE_ON, FIRE_OFF }
 
     private JetpackNetwork() {
     }
@@ -27,6 +28,8 @@ public final class JetpackNetwork {
                     case BOOST_ON -> JetpackHandler.setBoosting(player, true);
                     case BOOST_OFF -> JetpackHandler.setBoosting(player, false);
                     case RELOAD -> JetpackHandler.startReload(player);
+                    case FIRE_ON -> HarnessHandler.setFiring(player, true);
+                    case FIRE_OFF -> HarnessHandler.setFiring(player, false);
                 }
             });
             context.get().setPacketHandled(true);
@@ -35,6 +38,10 @@ public final class JetpackNetwork {
 
     public static void sendBoost(boolean on) {
         CHANNEL.sendToServer(on ? Action.BOOST_ON : Action.BOOST_OFF);
+    }
+
+    public static void sendFire(boolean on) {
+        CHANNEL.sendToServer(on ? Action.FIRE_ON : Action.FIRE_OFF);
     }
 
     public static void sendReload() {

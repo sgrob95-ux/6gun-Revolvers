@@ -6,6 +6,10 @@ import arsenal
 import numpy as np
 from PIL import Image, ImageDraw
 from view import Scene
+# Weapons that fight from the harness instead of flying with it (stonesarsenal.harness.HarnessWeapon), one line per gun:
+#   name in Java and in the files, icon number in Java, gun id, rounds shown in the recipe, name of the harness with it, picture of the gun for the icon: (yaw it is seen from, turn of the finished picture)
+WEAPONS = [
+]
 NS = 'stonesarsenal'; A, D = arsenal.start(NS); w = arsenal.w
 for d in ('textures/entity', 'textures/item'): os.makedirs(f'{A}/{d}', exist_ok=True)
 rng = np.random.default_rng(590)
@@ -28,12 +32,17 @@ a = np.array(tex).astype(float); a[..., :3] *= rng.normal(1, .05, a.shape[:2])[.
 
 # icons: seen from behind, guns hanging barrel down
 M = f'{arsenal.OUT}/assets/m250'; S = 1024
+def weapon(gun, yaw, turn):
+    """A gun of stonesarsenal.harness, big enough to cover most of the harness."""
+    ns, n = gun.split(':'); d = f'{arsenal.OUT}/assets/{ns}'
+    s = Scene(f'{d}/geo_models/gun/{n}_geo.json', f'{d}/textures/gun/uv/{n}.png').render([], eye=((0, 8, -4), (0, yaw, 0)), size=(1500, 900), hands=False, bg=(0, 0, 0), ortho=24)
+    s = s.crop(s.getbbox()).rotate(turn, expand=True, resample=Image.BICUBIC); s = s.crop(s.getbbox()); k = min(880/s.width, 880/s.height); return s.resize((round(s.width*k), round(s.height*k)), Image.LANCZOS)
 def gun():
     s = Scene(f'{M}/geo_models/gun/m250_geo.json', f'{M}/textures/gun/uv/m250.png').render([], eye=((0, 8, -4), (0, 90, 0)), size=(1500, 700), hands=False, only=lambda n: not n.startswith(('mag_ext', 'heat', 'sight_folded')), bg=(0, 0, 0), ortho=30)
     s = s.crop(s.getbbox()); a = np.array(s)[..., 3]
     if (a[:, :60] > 0).sum() > (a[:, -60:] > 0).sum(): s = s.transpose(Image.FLIP_LEFT_RIGHT)      # stock to the right, muzzle to the left
     return s.rotate(90, expand=True)                                                               # muzzle down
-def icon(name, wings, guns):
+def icon(name, wings, guns, front=None):
     im = Image.new('RGBA', (S, S)); d = ImageDraw.Draw(im)
     if wings:
         for s in (-1, 1):
@@ -52,30 +61,39 @@ def icon(name, wings, guns):
         k = GUN.resize((round(GUN.width*1000/GUN.height*1.12), 1000), Image.LANCZOS)
         for s in (-1, 1):
             p = k if s == TOP else k.transpose(Image.FLIP_LEFT_RIGHT); im.alpha_composite(p, (round(S/2-p.width-24 if s < 0 else S/2+24), 12))
-    if not guns: im = im.crop((40, 60, S-40, S-100) if wings else (190, 120, S-190, 870)); q = max(im.size); o = Image.new('RGBA', (q, q)); o.paste(im, ((q-im.width)//2, (q-im.height)//2)); im = o
+    if front: im.alpha_composite(front, ((S-front.width)//2, (S-front.height)//2))
+    elif not guns: im = im.crop((40, 60, S-40, S-100) if wings else (190, 120, S-190, 870)); q = max(im.size); o = Image.new('RGBA', (q, q)); o.paste(im, ((q-im.width)//2, (q-im.height)//2)); im = o
     im.resize((64, 64), Image.LANCZOS).save(f'{A}/textures/item/{name}.png'); im.save(f'out/{name}.png')
 GUN = gun(); half = np.array(GUN)[..., 3] > 0
 TOP = 1 if half[:, :12].sum() < half[:, -12:].sum() else -1            # side of the picture on which the flat sight rail already faces the middle
 for wings in (0, 1):
     for guns in (0, 1): icon('gun_harness' + '_elytra'*wings + '_loaded'*guns, wings, guns)
+for name, number, g, rounds, title, look in WEAPONS: icon(f'gun_harness_{name}', 0, 0, weapon(g, *look))
 
 flat = lambda n: {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{n}'}}
 for n in ('gun_harness', 'gun_harness_elytra'):
-    w(f'{A}/models/item/{n}.json', {**flat(n), 'overrides': [{'predicate': {f'{NS}:guns': 1}, 'model': f'{NS}:item/{n}_loaded'}]}); w(f'{A}/models/item/{n}_loaded.json', flat(n+'_loaded'))
+    more = [{'predicate': {f'{NS}:guns': k}, 'model': f'{NS}:item/{n}_{name}'} for name, k, *_ in sorted(WEAPONS, key=lambda q: q[1])] if n == 'gun_harness' else []     # the last one that fits counts
+    w(f'{A}/models/item/{n}.json', {**flat(n), 'overrides': [{'predicate': {f'{NS}:guns': 1}, 'model': f'{NS}:item/{n}_loaded'}]+more}); w(f'{A}/models/item/{n}_loaded.json', flat(n+'_loaded'))
 
-pair = lambda g: {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': f'm250:{g}'}}
+for name, *_ in WEAPONS: w(f'{A}/models/item/gun_harness_{name}.json', flat(f'gun_harness_{name}'))
+
+pair = lambda g: {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': g if ':' in g else f'm250:{g}'}}
 PAIRS = [pair('m250_akimbo'), pair('m250_creative_akimbo')]; it = lambda i: {'item': i}
 shown = {'Guns': {'id': 'tacz:modern_kinetic_gun', 'Count': 1, 'tag': {'GunId': 'm250:m250_akimbo', 'GunCurrentAmmoCount': 200, 'GunFireMode': 'AUTO'}}}
 w(f'{D}/recipes/gun_harness.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': ['L L', 'ICI', 'L L'], 'key': {'L': {'tag': 'forge:leather'}, 'I': {'tag': 'forge:ingots/iron'}, 'C': it('minecraft:chain')}, 'result': it(f'{NS}:gun_harness')})
 for name, parts, res in (('gun_jetpack', [it(f'{NS}:gun_harness'), PAIRS], {'item': f'{NS}:gun_harness', 'nbt': shown}), ('gun_jetpack_elytra', [it(f'{NS}:gun_harness_elytra'), PAIRS], {'item': f'{NS}:gun_harness_elytra', 'nbt': shown}),
                          ('gun_harness_elytra', [it(f'{NS}:gun_harness'), it('minecraft:elytra')], it(f'{NS}:gun_harness_elytra'))):
     w(f'{D}/recipes/{name}.json', {'type': f'{NS}:attach_to_harness', 'category': 'equipment', 'group': 'gun_harness', 'ingredients': parts, 'result': res})
+for name, number, g, rounds, title, look in WEAPONS:
+    w(f'{D}/recipes/harness_{name}.json', {'type': f'{NS}:attach_to_harness', 'category': 'equipment', 'group': 'gun_harness', 'ingredients': [it(f'{NS}:gun_harness'), pair(g)], 'result': {'item': f'{NS}:gun_harness', 'nbt': {'Guns': {'id': 'tacz:modern_kinetic_gun', 'Count': 1, 'tag': {'GunId': g, 'GunCurrentAmmoCount': rounds, 'GunFireMode': 'BURST'}}}}})
 w(f'{D}/recipes/detach_from_harness.json', {'type': f'{NS}:detach_from_harness', 'category': 'equipment'})
 
-T = 'stonesarsenal.jetpack'
+T = 'stonesarsenal.jetpack'; H = 'stonesarsenal.harness'
 w(f'{A}/lang/en_us.json', {f'itemGroup.{NS}.jetpack': "Stone's Arsenal: Gun-Jetpack",
   f'item.{NS}.gun_harness': 'Gun-Jetpack Harness', f'item.{NS}.gun_harness.loaded': 'M250 Gun-Jetpack', f'item.{NS}.gun_harness_elytra': 'Winged Gun-Jetpack Harness', f'item.{NS}.gun_harness_elytra.loaded': 'Winged M250 Gun-Jetpack',
-  f'{T}.tip.attach': 'Craft it with Akimbo SIG M250s to attach them.', f'{T}.tip.elytra': 'Craft it with an elytra to glide as well.', f'{T}.tip.detach': 'Put it in a crafting grid alone to take it apart.',
+  f'{T}.tip.attach': 'Craft it with Akimbo SIG M250s to fly' + (', or with another gun that fits.' if WEAPONS else '.'), f'{T}.tip.elytra': 'Craft it with an elytra to glide as well.', f'{T}.tip.detach': 'Put it in a crafting grid alone to take it apart.',
   f'{T}.tip.rounds': '%s: %s / %s rounds', f'{T}.tip.boost': 'With an empty hand, hold %s in the air to boost, and %s as well to hover.', f'{T}.tip.reload': '%s reloads, even in flight. The rounds that are left keep firing meanwhile.',
-  f'{T}.no_ammo': 'No 6.8x51mm Fury rounds left', f'{T}.hud.reload': '%s to reload', f'{T}.hud.hand': 'Empty your hand to boost'})
+  f'{T}.no_ammo': 'No %s left', f'{T}.hud.reload': '%s to reload', f'{T}.hud.hand': 'Empty your hand to boost',
+  **{f'item.{NS}.gun_harness.{name}': title for name, number, g, rounds, title, look in WEAPONS}, f'key.{NS}.harness_fire': 'Fire Harness Weapon', f'{H}.hud.fire': '%s to fire', f'{H}.no_room': 'No room above you to fire',
+  f'{H}.tip.fire': '%s fires it, whatever you hold. Hold the key to keep firing.', f'{H}.tip.reload': '%s reloads it when there is no gun in your hand. You cannot fly with this one.'})
 print('files', sum(len(f) for _, _, f in os.walk(A))+sum(len(f) for _, _, f in os.walk(D)))
