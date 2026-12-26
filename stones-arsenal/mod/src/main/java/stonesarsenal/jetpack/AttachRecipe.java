@@ -12,6 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
+import stonesarsenal.harness.HarnessWeapons;
 
 /** Harness plus guns, or harness plus elytra. Written like a shapeless recipe, but the parts keep their ammo, attachments, wear and enchantments. */
 public final class AttachRecipe extends ShapelessRecipe {
@@ -21,7 +22,17 @@ public final class AttachRecipe extends ShapelessRecipe {
 
     @Override
     public boolean matches(CraftingContainer grid, Level level) {
-        return super.matches(grid, level) && !(JetpackItem.hasGuns(find(grid, Part.HARNESS)) && !find(grid, Part.GUNS).isEmpty());
+        if (!super.matches(grid, level)) {
+            return false;
+        }
+        ItemStack pack = find(grid, Part.HARNESS);
+        ItemStack guns = find(grid, Part.GUNS);
+        if (JetpackItem.hasGuns(pack) && !guns.isEmpty()) {
+            return false;
+        }
+        // nobody flies with a weapon that is not the jetpack
+        boolean wings = ((JetpackItem) pack.getItem()).isWinged() || !find(grid, Part.ELYTRA).isEmpty();
+        return !wings || HarnessWeapons.on(pack) == null && HarnessWeapons.of(guns) == null;
     }
 
     @Override
@@ -60,7 +71,7 @@ public final class AttachRecipe extends ShapelessRecipe {
             ItemStack stack = grid.getItem(i);
             if (switch (part) {
                 case HARNESS -> stack.getItem() instanceof JetpackItem;
-                case GUNS -> Jetpack.fits(stack);
+                case GUNS -> Jetpack.fits(stack) || HarnessWeapons.of(stack) != null;
                 case ELYTRA -> stack.is(Items.ELYTRA);
             }) {
                 return stack;

@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "stonesarsenal.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["m250.SlotAdapterHelperMixin", "m250.AttachmentDataUtilsMixin", "m250.GunScriptApiMixin", "m202.RocketRadius"],
+  "mixins": ["m250.SlotAdapterHelperMixin", "m250.AttachmentDataUtilsMixin", "m250.GunScriptApiMixin", "m202.RocketRadius", "burstgl.MortarFlight"],
   "client": ["jetpack.CapeLayerMixin", "m150.BedrockGunModelMixin", "m150.EntityMixin", "m150.ExternalGunItemVboRendererMixin", "m150.ScopeLensConfigMixin", "m202.EntityBulletRendererMixin",
     "m250.BedrockGunModelMixin", "m250.ExternalGunItemVboRendererMixin", "m250.LocalPlayerShootMixin",
     "m500.ItemInHandLayerMixin",

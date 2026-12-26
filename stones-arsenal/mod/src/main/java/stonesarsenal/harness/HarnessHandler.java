@@ -1,0 +1,124 @@
+package stonesarsenal.harness;
+
+import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.resource.pojo.data.gun.GunData;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.LogicalSide;
+import stonesarsenal.jetpack.JetpackItem;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+/** Server side: runs the cycle of the weapon on the harness. */
+public final class HarnessHandler {
+    /** Players who hold the fire key. */
+    private static final Set<UUID> FIRING = new HashSet<>();
+
+    private HarnessHandler() {
+    }
+
+    public static void setFiring(ServerPlayer player, boolean on) {
+        if (!on) {
+            FIRING.remove(player.getUUID());
+            return;
+        }
+        FIRING.add(player.getUUID());
+        // now and not in the next tick, or a short tap could be over before anybody looks
+        ItemStack pack = JetpackItem.worn(player);
+        HarnessWeapon weapon = HarnessWeapons.on(pack);
+        if (weapon != null) {
+            start(player, pack, weapon, true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.side != LogicalSide.SERVER || !(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack pack = JetpackItem.worn(player);
+        HarnessWeapon weapon = HarnessWeapons.on(pack);
+        if (weapon == null) {
+            return;
+        }
+        HarnessCycle cycle = HarnessCycle.of(pack, weapon, player.level(), 0);
+        if (cycle == null) {
+            if (FIRING.contains(player.getUUID())) {
+                start(player, pack, weapon, false);
+            }
+            return;
+        }
+        if (weapon.lowerTicks() > 0 && cycle.isLowering()) {
+            sound(player, SoundEvents.PISTON_CONTRACT);
+        }
+        int shot = cycle.due();
+        if (shot >= 0) {
+            if (canFire(player) && weapon.refusal(player) == null) {
+                fire(player, pack, weapon, shot);
+            } else {
+                HarnessCycle.cut(pack, shot);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        FIRING.remove(event.getEntity().getUUID());
+    }
+
+    private static boolean canFire(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && !player.isSleeping();
+    }
+
+    private static void start(ServerPlayer player, ItemStack pack, HarnessWeapon weapon, boolean tell) {
+        if (!canFire(player) || HarnessCycle.of(pack, weapon, player.level(), 0) != null || JetpackItem.reloadTicksLeft(pack, player.level()) > 0) {
+            return;
+        }
+        int rounds = JetpackItem.rounds(pack);
+        if (rounds == 0) {
+            if (tell) {
+                sound(player, SoundEvents.DISPENSER_FAIL);
+            }
+            return;
+        }
+        Component refusal = weapon.refusal(player);
+        if (refusal != null) {
+            if (tell) {
+                player.displayClientMessage(refusal, true);
+            }
+            return;
+        }
+        HarnessCycle.start(pack, player.level(), Math.min(rounds, weapon.burst()));
+        if (weapon.riseTicks() > 0) {
+            sound(player, SoundEvents.PISTON_EXTEND);
+        }
+    }
+
+    private static void sound(ServerPlayer player, SoundEvent sound) {
+        player.level().playSound(null, player.getX(), player.getY() + 1.5, player.getZ(), sound, SoundSource.PLAYERS, 0.35F, 1.5F);
+    }
+
+    private static void fire(ServerPlayer player, ItemStack pack, HarnessWeapon weapon, int shot) {
+        ItemStack gun = JetpackItem.guns(pack);
+        IGun item = IGun.getIGunOrNull(gun);
+        GunData data = TimelessAPI.getCommonGunIndex(item.getGunId(gun)).map(index -> index.getGunData()).orElse(null);
+        int rounds = item.getCurrentAmmoCount(gun);
+        if (data == null || rounds <= 0) {
+            HarnessCycle.cut(pack, shot);
+            return;
+        }
+        item.setCurrentAmmoCount(gun, rounds - 1);
+        JetpackItem.setGuns(pack, gun);
+        weapon.fire(new HarnessShot(player, gun, data, shot));
+    }
+}

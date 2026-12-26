@@ -17,9 +17,11 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import stonesarsenal.StonesArsenal;
+import stonesarsenal.harness.HarnessWeapon;
+import stonesarsenal.harness.HarnessWeapons;
 import stonesarsenal.m250.M250;
 
-/** The gun-jetpack: a harness for the back that carries a pair of akimbo M250s, with or without an elytra. */
+/** The gun-jetpack: a harness for the back that carries a pair of akimbo M250s, with or without an elytra. Without one it also takes the weapons of stonesarsenal.harness. */
 public final class Jetpack {
     private static final DeferredRegister<net.minecraft.world.item.Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, StonesArsenal.ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, StonesArsenal.ID);
@@ -38,6 +40,11 @@ public final class Jetpack {
                     output.accept(loaded(item, "m250_akimbo", 200));
                     output.accept(loaded(item, "m250_creative_akimbo", 200));
                 }
+                for (HarnessWeapon weapon : HarnessWeapons.all()) {
+                    ItemStack pack = new ItemStack(HARNESS.get());
+                    JetpackItem.setGuns(pack, weapon.sample());
+                    output.accept(pack);
+                }
             }).build());
 
     private Jetpack() {
@@ -53,7 +60,7 @@ public final class Jetpack {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> stonesarsenal.jetpack.client.JetpackClient::setup);
     }
 
-    /** Only the akimbo pairs fit, the normal and the creative one. */
+    /** The guns that fly: only the akimbo pairs, the normal and the creative one. Everything else that fits is in HarnessWeapons. */
     public static boolean fits(ItemStack stack) {
         String variant = M250.variant(stack);
         return variant != null && M250.isAkimbo(variant);

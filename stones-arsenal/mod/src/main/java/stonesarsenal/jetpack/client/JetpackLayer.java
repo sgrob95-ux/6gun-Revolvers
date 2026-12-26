@@ -28,6 +28,9 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import stonesarsenal.StonesArsenal;
+import stonesarsenal.harness.HarnessWeapon;
+import stonesarsenal.harness.HarnessWeapons;
+import stonesarsenal.harness.client.HarnessClient;
 import stonesarsenal.jetpack.JetpackItem;
 import stonesarsenal.m250.M250;
 
@@ -85,7 +88,11 @@ public final class JetpackLayer<T extends LivingEntity, M extends HumanoidModel<
         (winged ? this.winged : this.plain).render(pose, buffers.getBuffer(RenderType.armorCutoutNoCull(TEXTURE)), light, OverlayTexture.NO_OVERLAY);
         ItemStack guns = JetpackItem.guns(pack);
         String variant = M250.variant(guns);
-        if (variant != null) {
+        HarnessWeapon weapon = HarnessWeapons.of(guns);
+        if (weapon != null) {
+            float bodyPitch = this.getParentModel().body.xRot * 180 / (float) Math.PI;
+            HarnessClient.render(pose, buffers, light, wearer, pack, guns, weapon, partialTick, headYaw, headPitch, bodyPitch);
+        } else if (variant != null) {
             // the pair is one item; on the back it is drawn as two single guns, which carry the same attachments
             IGun.getIGunOrNull(guns).setGunId(guns, new ResourceLocation(M250.ID, M250.isCreative(variant) ? "m250_creative" : "m250"));
             JetpackClient.Track track = JetpackClient.track(wearer);
