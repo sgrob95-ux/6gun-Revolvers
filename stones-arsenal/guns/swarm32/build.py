@@ -69,7 +69,7 @@ rec('ammo/micro_missile', [mat('forge:ingots/iron', 8), mat('forge:ingots/copper
 rec('attachments/'+SEEKER, [item('minecraft:ender_eye', 8), mat('forge:dusts/redstone', 32), mat('forge:glass', 8), mat('forge:ingots/gold', 8)], {'type': 'attachment', 'id': f'{NS}:{SEEKER}'})
 rec('attachments/'+BREACH, [item('minecraft:tnt', 16), mat('forge:ingots/iron', 16), mat('forge:rods/blaze', 8)], {'type': 'attachment', 'id': f'{NS}:{BREACH}'})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('Swarm-32 Launcher'), f'pack.{NS}.desc': 'A launcher with 32 small missiles for the shoulder or the harness, and its missiles.',
-  f'{NS}.gun.swarm32.name': 'Swarm-32 Missile Launcher', f'{NS}.gun.swarm32.desc': '32 missiles, eight in every burst. Also fits on the Gun-Jetpack Harness, where it comes up over your head to fire.', f'{NS}.ammo.micro_missile.name': '§6Micro Missile',
+  f'{NS}.gun.swarm32.name': 'Swarm-32 Missile Launcher', f'{NS}.gun.swarm32.desc': '32 missiles, eight in every burst. Also fits on the Gun Harness, where it comes up over your head to fire.', f'{NS}.ammo.micro_missile.name': '§6Micro Missile',
   f'{NS}.attachment.{SEEKER}.name': '§6Swarm Seeker', f'{NS}.attachment.{SEEKER}.desc': 'For the Swarm-32. Its missiles home in on the target closest to your crosshair, monsters and players first.',
   f'{NS}.attachment.{BREACH}.name': '§6Breaching Warheads', f'{NS}.attachment.{BREACH}.desc': 'For the Swarm-32. Its explosions break blocks, which they do not do without these, and reach a little further.'})
 arsenal.pack_info(NS)

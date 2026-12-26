@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "stonesarsenal:item/gun_harness_elytra_loaded"
-  }
-}

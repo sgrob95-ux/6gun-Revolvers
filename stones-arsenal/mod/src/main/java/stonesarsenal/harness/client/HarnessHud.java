@@ -1,4 +1,4 @@
-package stonesarsenal.jetpack.client;
+package stonesarsenal.harness.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.tacz.guns.api.TimelessAPI;
@@ -15,14 +15,12 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 import stonesarsenal.harness.HarnessCycle;
 import stonesarsenal.harness.HarnessWeapon;
 import stonesarsenal.harness.HarnessWeapons;
-import stonesarsenal.harness.client.HarnessClient;
-import stonesarsenal.jetpack.JetpackHandler;
-import stonesarsenal.jetpack.JetpackItem;
+import stonesarsenal.harness.HarnessItem;
 
 import java.util.List;
 
 /** Ammo of the guns on the back, in the corner where TaCZ shows the gun in the hand. */
-final class JetpackHud {
+final class HarnessHud {
     private static final int WHITE = 0xFFFFFF;
     private static final int GREY = 0xAAAAAA;
     private static final int RED = 0xFF5555;
@@ -32,7 +30,7 @@ final class JetpackHud {
     private static int spareTick = -1;
     private static final int[] SPARE = new int[2];
 
-    private JetpackHud() {
+    private HarnessHud() {
     }
 
     static void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
@@ -41,15 +39,15 @@ final class JetpackHud {
         if (player == null || minecraft.options.hideGui || player.isSpectator()) {
             return;
         }
-        ItemStack pack = JetpackItem.worn(player);
+        ItemStack pack = HarnessItem.worn(player);
+        if (HarnessWeapons.on(pack) == null) {
+            return;
+        }
         if (IGun.mainHandHoldGun(player)) {
-            if (HarnessWeapons.on(pack) == null) {
-                return;
-            }
             // TaCZ shows the gun in the hand in this corner, and the weapons on the back can fire along with it
             height -= LINE;
         }
-        List<ItemStack> mounts = JetpackItem.mounts(pack);
+        List<ItemStack> mounts = HarnessItem.mounts(pack);
         boolean recount = player.tickCount / 10 != spareTick;
         spareTick = player.tickCount / 10;
         for (int i = 0; i < mounts.size(); i++) {
@@ -59,11 +57,11 @@ final class JetpackHud {
     }
 
     private static void render(Minecraft minecraft, LocalPlayer player, GuiGraphics graphics, ItemStack pack, int mount, boolean recount, float partialTick, int width, int height) {
-        ItemStack guns = JetpackItem.guns(pack);
+        ItemStack guns = HarnessItem.guns(pack);
         HarnessWeapon weapon = HarnessWeapons.of(guns);
         IGun gun = IGun.getIGunOrNull(guns);
         int rounds = gun.getCurrentAmmoCount(guns);
-        int capacity = JetpackItem.capacity(guns);
+        int capacity = HarnessItem.capacity(guns);
         if (recount) {
             SPARE[mount] = ClientAmmoCount.get(player, guns, gun);
         }
@@ -88,24 +86,19 @@ final class JetpackHud {
             graphics.blit(display.getHUDTexture(), width - 117, height - 44, 0, 0, 39, 13, 39, 13);
             RenderSystem.setShaderColor(1, 1, 1, 1);
         });
-        int left = JetpackItem.reloadTicksLeft(pack, player.level());
+        int left = HarnessItem.reloadTicksLeft(pack, player.level());
         if (left > 0) {
-            float done = 1 - (left - partialTick) / JetpackItem.reloadTicks(guns);
+            float done = 1 - (left - partialTick) / HarnessItem.reloadTicks(guns);
             bar(graphics, done, WHITE, width, height);
-        } else if (weapon != null) {
+        } else {
             HarnessCycle cycle = HarnessCycle.of(pack, weapon, player.level(), partialTick);
             if (cycle != null) {
                 bar(graphics, cycle.recovered(), ORANGE, width, height);
             } else if (rounds > 0) {
                 hint(graphics, font, Component.translatable("stonesarsenal.harness.hud.fire", HarnessClient.key(mount).getTranslatedKeyMessage()), GREY, width, height);
             } else {
-                hint(graphics, font, Component.translatable("stonesarsenal.jetpack.hud.reload", ReloadKey.RELOAD_KEY.getTranslatedKeyMessage()), RED, width, height);
+                hint(graphics, font, Component.translatable("stonesarsenal.harness.hud.reload", ReloadKey.RELOAD_KEY.getTranslatedKeyMessage()), RED, width, height);
             }
-        } else if (rounds == 0 || spare > 0 && !player.onGround() && rounds < JetpackHandler.RELOAD_TICKS + 20 * JetpackHandler.power(player, guns)) {
-            // in the air it already shows while there are just enough rounds left to stay up for the whole reload
-            hint(graphics, font, Component.translatable("stonesarsenal.jetpack.hud.reload", ReloadKey.RELOAD_KEY.getTranslatedKeyMessage()), RED, width, height);
-        } else if (!player.getMainHandItem().isEmpty()) {
-            hint(graphics, font, Component.translatable("stonesarsenal.jetpack.hud.hand"), GREY, width, height);
         }
     }
 

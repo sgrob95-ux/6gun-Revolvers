@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A gun that fights from the harness instead of flying with it. Each press of the fire key runs one cycle: come up, fire a burst, go down, rest.
+ * A gun that fights from the harness. Each press of the fire key runs one cycle: come up, fire a burst, go down, rest.
  * Holding the key repeats it. The harness keeps the gun, takes its rounds, reloads it and shows its ammo; the weapon says when and how it fires.
  * Register it with {@link HarnessWeapons#add} in the gun's setup(), and its looks with HarnessClient.add on the client.
  */
@@ -17,7 +17,7 @@ public interface HarnessWeapon {
     /** Short name in language keys (item.stonesarsenal.gun_harness.NAME), recipes and icons. */
     String name();
 
-    /** Which picture the harness item shows with this gun. Every weapon needs a number of its own, from 2 to 99; 1 is the jetpack. Of two weapons on one harness, the lower number gets the first fire key. */
+    /** Which picture the harness item shows with this gun. Every weapon needs a number of its own, from 1 to 99. Of two weapons on one harness, the lower number gets the first fire key. */
     int icon();
 
     boolean fits(ItemStack gun);

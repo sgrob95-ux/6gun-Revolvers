@@ -3,8 +3,8 @@ package stonesarsenal;
 import net.minecraftforge.fml.common.Mod;
 import stonesarsenal.blast.Blast;
 import stonesarsenal.burstgl.BurstLauncher;
+import stonesarsenal.harness.Harness;
 import stonesarsenal.harness.HarnessWeapons;
-import stonesarsenal.jetpack.Jetpack;
 import stonesarsenal.m150.M150;
 import stonesarsenal.m202.M202;
 import stonesarsenal.m250.M250;
@@ -22,7 +22,7 @@ public final class StonesArsenal {
         ArsenalConfig.register();
         Blast.setup();
         BurstLauncher.setup();
-        Jetpack.setup();
+        Harness.setup();
         HarnessWeapons.setup();
         M150.setup();
         M202.setup();

@@ -1,4 +1,4 @@
-package stonesarsenal.jetpack;
+package stonesarsenal.harness;
 
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
@@ -8,61 +8,43 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
-import stonesarsenal.harness.HarnessCycle;
-import stonesarsenal.harness.HarnessWeapon;
-import stonesarsenal.harness.HarnessWeapons;
-import stonesarsenal.m250.M250;
 
 import java.util.List;
 
-/**
- * Worn like a chestplate. The attached guns are kept whole inside its NBT, with their attachments and ammo, so taking them off
- * gives the very same guns back. The winged one wears out, is repaired and is enchanted like the elytra it was made with.
- */
-public final class JetpackItem extends Item implements Equipable {
+/** Worn like a chestplate. The attached guns are kept whole inside its NBT, with their attachments and ammo, so taking them off gives the very same guns back. */
+public final class HarnessItem extends Item implements Equipable {
     static final String GUNS = "Guns";
     static final String RELOAD_UNTIL = "ReloadUntil";
     /** A second weapon beside the first, with everything about it: the same keys as a harness that carries only that one. */
     private static final String SECOND = "Second";
-    private final boolean winged;
 
-    JetpackItem(boolean winged) {
-        super(winged ? new Properties().durability(432) : new Properties().stacksTo(1));
-        this.winged = winged;
-    }
-
-    public boolean isWinged() {
-        return this.winged;
+    HarnessItem() {
+        super(new Properties().stacksTo(1));
     }
 
     /** The harness on somebody's back, or an empty stack. */
     public static ItemStack worn(LivingEntity entity) {
         ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-        return chest.getItem() instanceof JetpackItem ? chest : ItemStack.EMPTY;
+        return chest.getItem() instanceof HarnessItem ? chest : ItemStack.EMPTY;
     }
 
     public static boolean hasGuns(ItemStack pack) {
-        return pack.getItem() instanceof JetpackItem && pack.getTag() != null && pack.getTag().contains(GUNS, Tag.TAG_COMPOUND);
-    }
-
-    /** Does it fly, or does it carry a weapon from stonesarsenal.harness? */
-    public static boolean isJetpack(ItemStack pack) {
-        return hasGuns(pack) && Jetpack.fits(guns(pack));
+        return pack.getItem() instanceof HarnessItem && pack.getTag() != null && pack.getTag().contains(GUNS, Tag.TAG_COMPOUND);
     }
 
     /** A copy of the attached guns. Changes to it only count after {@link #setGuns}. */
@@ -97,12 +79,12 @@ public final class JetpackItem extends Item implements Equipable {
         if (!isDouble(pack)) {
             return List.of(pack);
         }
-        ItemStack second = new ItemStack(Jetpack.HARNESS.get());
+        ItemStack second = new ItemStack(Harness.HARNESS.get());
         second.setTag(pack.getTag().getCompound(SECOND));
         return List.of(pack, second);
     }
 
-    /** Can this gun go on this harness as it is? Two different weapons can share one, but nobody flies with a weapon. */
+    /** Can this gun go on this harness as it is? Two different weapons can share one. */
     static boolean canAdd(ItemStack pack, ItemStack gun) {
         if (!hasGuns(pack)) {
             return true;
@@ -150,7 +132,7 @@ public final class JetpackItem extends Item implements Equipable {
     /** How long the attached guns take to reload. */
     public static int reloadTicks(ItemStack guns) {
         HarnessWeapon weapon = HarnessWeapons.of(guns);
-        return weapon == null ? JetpackHandler.RELOAD_TICKS : weapon.reloadTicks();
+        return weapon == null ? 0 : weapon.reloadTicks();
     }
 
     static Component ammoName(ItemStack guns) {
@@ -170,19 +152,19 @@ public final class JetpackItem extends Item implements Equipable {
     @Override
     public Component getName(ItemStack stack) {
         HarnessWeapon weapon = HarnessWeapons.on(stack);
-        return Component.translatable(this.getDescriptionId() + (isDouble(stack) ? ".double" : weapon != null ? "." + weapon.name() : hasGuns(stack) ? ".loaded" : ""));
+        return Component.translatable(this.getDescriptionId() + (isDouble(stack) ? ".double" : weapon != null ? "." + weapon.name() : ""));
     }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
         ItemStack guns = guns(stack);
         if (guns.isEmpty()) {
-            lines.add(Component.translatable("stonesarsenal.jetpack.tip.attach").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("stonesarsenal.harness.tip.attach").withStyle(ChatFormatting.GRAY));
         } else if (HarnessWeapons.of(guns) != null) {
             String key = "key.stonesarsenal.harness_fire";
             for (ItemStack mount : mounts(stack)) {
                 ItemStack gun = guns(mount);
-                lines.add(Component.translatable("stonesarsenal.jetpack.tip.rounds", gun.getHoverName(), rounds(mount), capacity(gun)).withStyle(ChatFormatting.GOLD));
+                lines.add(Component.translatable("stonesarsenal.harness.tip.rounds", gun.getHoverName(), rounds(mount), capacity(gun)).withStyle(ChatFormatting.GOLD));
                 lines.add(Component.translatable("stonesarsenal.harness.tip.fire", Component.keybind(key)).withStyle(ChatFormatting.GRAY));
                 key = "key.stonesarsenal.harness_fire_second";
             }
@@ -191,17 +173,10 @@ public final class JetpackItem extends Item implements Equipable {
                 lines.add(Component.translatable("stonesarsenal.harness.tip.second").withStyle(ChatFormatting.GRAY));
             }
         } else {
-            String variant = M250.variant(guns);
-            lines.add(Component.translatable("stonesarsenal.jetpack.tip.rounds", Component.translatable("m250.gun." + variant + ".name"), rounds(stack), capacity(guns))
-                    .withStyle(ChatFormatting.GOLD));
-            lines.add(Component.translatable("stonesarsenal.jetpack.tip.boost", Component.keybind("key.jump"), Component.keybind("key.sneak")).withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("stonesarsenal.jetpack.tip.reload", Component.keybind("key.tacz.reload.desc")).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("stonesarsenal.harness.old_jetpack.tip").withStyle(ChatFormatting.GRAY));
         }
-        if (!this.winged && HarnessWeapons.of(guns) == null) {
-            lines.add(Component.translatable("stonesarsenal.jetpack.tip.elytra").withStyle(ChatFormatting.GRAY));
-        }
-        if (this.winged || !guns.isEmpty()) {
-            lines.add(Component.translatable("stonesarsenal.jetpack.tip.detach").withStyle(ChatFormatting.DARK_GRAY));
+        if (!guns.isEmpty()) {
+            lines.add(Component.translatable("stonesarsenal.harness.tip.detach").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 
@@ -217,21 +192,16 @@ public final class JetpackItem extends Item implements Equipable {
 
     @Override
     public SoundEvent getEquipSound() {
-        return this.winged ? SoundEvents.ARMOR_EQUIP_ELYTRA : SoundEvents.ARMOR_EQUIP_LEATHER;
+        return SoundEvents.ARMOR_EQUIP_LEATHER;
     }
 
+    /** The M250 pair of the old gun-jetpack does nothing on the harness any more, so whoever has one gets the guns back. */
     @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack material) {
-        return this.winged && material.is(Items.PHANTOM_MEMBRANE);
-    }
-
-    @Override
-    public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-        return this.winged && ElytraItem.isFlyEnabled(stack);
-    }
-
-    @Override
-    public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
-        return Items.ELYTRA.elytraFlightTick(stack, entity, flightTicks);
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (entity instanceof ServerPlayer player && hasGuns(stack) && HarnessWeapons.on(stack) == null) {
+            ItemStack guns = guns(stack);
+            setGuns(stack, ItemStack.EMPTY);
+            OldWingedJetpack.giveBack(player, guns);
+        }
     }
 }

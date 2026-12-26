@@ -1,20 +1,17 @@
-package stonesarsenal.jetpack;
+package stonesarsenal.harness;
 
 import com.google.gson.JsonObject;
 import com.tacz.guns.api.item.IGun;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
-import stonesarsenal.harness.HarnessWeapons;
 
-/** Harness plus guns, or harness plus elytra. Written like a shapeless recipe, but the parts keep their ammo, attachments, wear and enchantments. */
+/** Harness plus a gun. Written like a shapeless recipe, but the gun keeps its ammo and attachments. */
 public final class AttachRecipe extends ShapelessRecipe {
     private AttachRecipe(ShapelessRecipe from) {
         super(from.getId(), from.getGroup(), from.category(), from.getResultItem(RegistryAccess.EMPTY), from.getIngredients());
@@ -22,57 +19,35 @@ public final class AttachRecipe extends ShapelessRecipe {
 
     @Override
     public boolean matches(CraftingContainer grid, Level level) {
-        if (!super.matches(grid, level)) {
-            return false;
-        }
-        ItemStack pack = find(grid, Part.HARNESS);
-        ItemStack guns = find(grid, Part.GUNS);
-        if (!guns.isEmpty() && !JetpackItem.canAdd(pack, guns)) {
-            return false;
-        }
-        // nobody flies with a weapon that is not the jetpack
-        boolean wings = ((JetpackItem) pack.getItem()).isWinged() || !find(grid, Part.ELYTRA).isEmpty();
-        return !wings || HarnessWeapons.on(pack) == null && HarnessWeapons.of(guns) == null;
+        return super.matches(grid, level) && HarnessItem.canAdd(find(grid, Part.HARNESS), find(grid, Part.GUN));
     }
 
     @Override
     public ItemStack assemble(CraftingContainer grid, RegistryAccess registries) {
         ItemStack pack = find(grid, Part.HARNESS).copyWithCount(1);
-        ItemStack elytra = find(grid, Part.ELYTRA);
-        ItemStack guns = find(grid, Part.GUNS).copy();
-        if (!elytra.isEmpty()) {
-            CompoundTag tag = elytra.hasTag() ? elytra.getTag().copy() : new CompoundTag();
-            if (pack.hasTag()) {
-                tag.merge(pack.getTag());
-            }
-            pack = new ItemStack(Jetpack.WINGED_HARNESS.get());
-            pack.setTag(tag.isEmpty() ? null : tag);
+        ItemStack gun = find(grid, Part.GUN).copy();
+        IGun item = IGun.getIGunOrNull(gun);
+        if (item.hasHeatData(gun)) {
+            item.setHeatAmount(gun, 0);
+            item.setOverheatLocked(gun, false);
         }
-        if (!guns.isEmpty()) {
-            IGun gun = IGun.getIGunOrNull(guns);
-            if (gun.hasHeatData(guns)) {
-                gun.setHeatAmount(guns, 0);
-                gun.setOverheatLocked(guns, false);
-            }
-            JetpackItem.add(pack, guns);
-        }
+        HarnessItem.add(pack, gun);
         return pack;
     }
 
     @Override
     public RecipeSerializer<?> getSerializer() {
-        return Jetpack.ATTACH.get();
+        return Harness.ATTACH.get();
     }
 
-    private enum Part { HARNESS, GUNS, ELYTRA }
+    private enum Part { HARNESS, GUN }
 
     private static ItemStack find(CraftingContainer grid, Part part) {
         for (int i = 0; i < grid.getContainerSize(); i++) {
             ItemStack stack = grid.getItem(i);
             if (switch (part) {
-                case HARNESS -> stack.getItem() instanceof JetpackItem;
-                case GUNS -> Jetpack.fits(stack) || HarnessWeapons.of(stack) != null;
-                case ELYTRA -> stack.is(Items.ELYTRA);
+                case HARNESS -> stack.getItem() instanceof HarnessItem;
+                case GUN -> HarnessWeapons.of(stack) != null;
             }) {
                 return stack;
             }

@@ -1,7 +1,9 @@
 package stonesarsenal.harness;
 
 import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,18 +11,18 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
-import stonesarsenal.jetpack.JetpackItem;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Server side: runs the cycles of the weapons on the harness. */
+/** Server side: runs the cycles and the reloads of the weapons on the harness. */
 public final class HarnessHandler {
     /** Players who hold the fire key of the first and of the second weapon. */
     private static final List<Set<UUID>> FIRING = List.of(new HashSet<>(), new HashSet<>());
@@ -35,7 +37,7 @@ public final class HarnessHandler {
         }
         FIRING.get(mount).add(player.getUUID());
         // now and not in the next tick, or a short tap could be over before anybody looks
-        List<ItemStack> mounts = JetpackItem.mounts(JetpackItem.worn(player));
+        List<ItemStack> mounts = HarnessItem.mounts(HarnessItem.worn(player));
         HarnessWeapon weapon = mount < mounts.size() ? HarnessWeapons.on(mounts.get(mount)) : null;
         if (weapon != null) {
             start(player, mounts.get(mount), weapon, true);
@@ -47,10 +49,11 @@ public final class HarnessHandler {
         if (event.phase != TickEvent.Phase.END || event.side != LogicalSide.SERVER || !(event.player instanceof ServerPlayer player)) {
             return;
         }
-        List<ItemStack> mounts = JetpackItem.mounts(JetpackItem.worn(player));
+        List<ItemStack> mounts = HarnessItem.mounts(HarnessItem.worn(player));
         for (int i = 0; i < mounts.size(); i++) {
             HarnessWeapon weapon = HarnessWeapons.on(mounts.get(i));
             if (weapon != null) {
+                finishReload(player, mounts.get(i));
                 run(player, mounts.get(i), weapon, FIRING.get(i).contains(player.getUUID()));
             }
         }
@@ -82,15 +85,60 @@ public final class HarnessHandler {
         FIRING.forEach(players -> players.remove(event.getEntity().getUUID()));
     }
 
+    static void startReload(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || IGun.mainHandHoldGun(player)) {
+            return;
+        }
+        // two weapons reload side by side, each as long as it takes
+        boolean reloading = false;
+        ItemStack missing = ItemStack.EMPTY;
+        for (ItemStack pack : HarnessItem.mounts(HarnessItem.worn(player))) {
+            ItemStack gun = HarnessItem.guns(pack);
+            HarnessWeapon weapon = HarnessWeapons.of(gun);
+            if (weapon == null) {
+                continue;
+            }
+            HarnessCycle cycle = HarnessCycle.of(pack, weapon, player.level(), 0);
+            if (HarnessItem.reloadTicksLeft(pack, player.level()) > 0) {
+                reloading = true;
+            } else if (cycle != null && cycle.isBusy() || HarnessItem.rounds(pack) >= HarnessItem.capacity(gun)) {
+                continue;
+            } else if (IGunOperator.fromLivingEntity(player).needCheckAmmo() && !((AbstractGunItem) gun.getItem()).canReload(player, gun)) {
+                missing = missing.isEmpty() ? gun : missing;
+            } else {
+                pack.getOrCreateTag().putLong(HarnessItem.RELOAD_UNTIL, player.level().getGameTime() + weapon.reloadTicks());
+                reloading = true;
+            }
+        }
+        if (!reloading && !missing.isEmpty()) {
+            player.displayClientMessage(Component.translatable("stonesarsenal.harness.no_ammo", HarnessItem.ammoName(missing)), true);
+        }
+    }
+
+    private static void finishReload(ServerPlayer player, ItemStack pack) {
+        if (!pack.getTag().contains(HarnessItem.RELOAD_UNTIL) || HarnessItem.reloadTicksLeft(pack, player.level()) > 0) {
+            return;
+        }
+        ItemStack stack = HarnessItem.guns(pack);
+        AbstractGunItem gun = (AbstractGunItem) stack.getItem();
+        int room = Math.max(0, HarnessItem.capacity(stack) - gun.getCurrentAmmoCount(stack));
+        int found = !IGunOperator.fromLivingEntity(player).needCheckAmmo() ? room
+                : gun.useDummyAmmo(stack) ? gun.findAndExtractDummyAmmo(stack, room)
+                : player.getCapability(ForgeCapabilities.ITEM_HANDLER, null).map(items -> gun.findAndExtractInventoryAmmo(items, stack, room)).orElse(0);
+        gun.setCurrentAmmoCount(stack, gun.getCurrentAmmoCount(stack) + found);
+        pack.removeTagKey(HarnessItem.RELOAD_UNTIL);
+        HarnessItem.setGuns(pack, stack);
+    }
+
     private static boolean canFire(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && !player.isSleeping();
     }
 
     private static void start(ServerPlayer player, ItemStack pack, HarnessWeapon weapon, boolean tell) {
-        if (!canFire(player) || HarnessCycle.of(pack, weapon, player.level(), 0) != null || JetpackItem.reloadTicksLeft(pack, player.level()) > 0) {
+        if (!canFire(player) || HarnessCycle.of(pack, weapon, player.level(), 0) != null || HarnessItem.reloadTicksLeft(pack, player.level()) > 0) {
             return;
         }
-        int rounds = JetpackItem.rounds(pack);
+        int rounds = HarnessItem.rounds(pack);
         if (rounds == 0) {
             if (tell) {
                 sound(player, SoundEvents.DISPENSER_FAIL);
@@ -115,7 +163,7 @@ public final class HarnessHandler {
     }
 
     private static void fire(ServerPlayer player, ItemStack pack, HarnessWeapon weapon, int shot) {
-        ItemStack gun = JetpackItem.guns(pack);
+        ItemStack gun = HarnessItem.guns(pack);
         IGun item = IGun.getIGunOrNull(gun);
         GunData data = TimelessAPI.getCommonGunIndex(item.getGunId(gun)).map(index -> index.getGunData()).orElse(null);
         int rounds = item.getCurrentAmmoCount(gun);
@@ -124,7 +172,7 @@ public final class HarnessHandler {
             return;
         }
         item.setCurrentAmmoCount(gun, rounds - 1);
-        JetpackItem.setGuns(pack, gun);
+        HarnessItem.setGuns(pack, gun);
         weapon.fire(new HarnessShot(player, gun, data, shot));
     }
 }

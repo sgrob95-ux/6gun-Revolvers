@@ -12,7 +12,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import stonesarsenal.jetpack.Jetpack;
+import stonesarsenal.harness.Harness;
 import stonesarsenal.m500.client.MountClient;
 
 /** The tripod of the M500. The code calls it a mount, because "tripod" is already what the rifle is made to shoot at. */
@@ -32,7 +32,7 @@ public final class Mount {
         ITEMS.register(bus);
         ENTITIES.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.COMBAT || event.getTabKey().equals(Jetpack.TAB.getKey())) {
+            if (event.getTabKey() == CreativeModeTabs.COMBAT || event.getTabKey().equals(Harness.TAB.getKey())) {
                 event.accept(ITEM);
             }
         });

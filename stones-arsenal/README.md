@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.11.2.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.12.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -93,7 +93,7 @@ Green and grey, with the magazine and a handle sticking out to the left. Both ar
 - **On the harness:** put the Gun Harness and the launcher in a crafting grid together and wear it. The launcher keeps its attachments and missiles, and both attachments work there as well.
   - Press X, or hold it to keep firing, whatever you have in your hand. The launcher comes up, fires its 8 missiles over your head at what you look at, and goes down again. It stays down for 2 seconds before it can come up for the next burst.
   - R reloads it from your inventory while there is no gun in your hand.
-  - You cannot fly with it, and it does not fit on the harness with wings. It needs room above your head.
+  - It needs room above your head.
   - X can be changed under Controls. Put the harness in a crafting grid alone to get the launcher back.
 - The launcher is made at the gun smith table, its attachments at the attachment workbench and 16 Micro Missiles at a time at the ammo workbench.
 
@@ -104,7 +104,7 @@ Green and grey, with the magazine and a handle sticking out to the left. Both ar
 - It takes TaCZ's scopes and sights.
 - The launcher is made at the gun smith table from 96 iron, 12 gold, 4 diamonds and 24 redstone, the drum at the attachment workbench from 48 iron, 8 gold and 8 redstone.
 
-**As a mortar:** put the launcher and a Gun Harness together at a crafting table and wear it. You cannot fly with it.
+**As a mortar:** put the launcher and a Gun Harness together at a crafting table and wear it.
 
 - Look at a target and press **X** (can be changed under Controls), or hold it for more bursts. Your hands stay free for another gun. The 3 grenades climb about 50 blocks and come down on that spot from above after 2.7 seconds.
 - They go where the target was when you fired. Something that runs has time to get away.
@@ -120,26 +120,10 @@ Put a harness that already carries the Swarm-32 or the BGL-3 in a crafting grid 
 - R reloads both side by side, with no gun in your hand.
 - Alone in the crafting grid, the harness first gives the BGL-3 back, then the Swarm-32.
 
-### Gun-Jetpack
-A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launcher), the [BGL-3](#bgl-3-burst-grenade-launcher), [both of them](#both-launchers-on-one-harness), or a pair of Akimbo SIG M250s (normal or Creative) that point at the ground and lift you. Everything is made at a normal crafting table:
+### Gun Harness
+A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launcher), the [BGL-3](#bgl-3-burst-grenade-launcher) or [both of them](#both-launchers-on-one-harness). It is made at a normal crafting table from 4 leather in the corners, 2 iron ingots left and right and a chain in the middle. It gives no armor.
 
-| Make | From |
-| --- | --- |
-| Gun Harness | 4 leather in the corners, 2 iron ingots left and right, a chain in the middle |
-| Gun-Jetpack | Gun Harness + Akimbo SIG M250s, which keep their attachments and rounds |
-| the same with wings | Gun Harness, with or without guns, + elytra, which keeps its damage and enchantments |
-| taking it apart | put it in the grid alone: first the guns come back, then the elytra |
-
-- **Boost:** with an empty main hand, hold Jump, from the ground or in the air. Let go to fall. A tap in the air gives a short burst. The movement keys steer. If a jump does not boost, a line above the hotbar says why until the first boost.
-- **Hover:** hold Sneak as well.
-- **In creative:** as long as your main hand is empty and there are rounds left, Jump belongs to the jetpack, so a double tap does not start normal flying. Hold any item to fly the normal way.
-- **Glide (with wings):** tap Jump again in the air to open the wings, then hold Jump to boost to where you look.
-- **Reload:** TaCZ's reload key (R) with no gun in your hand, also in flight. It takes 4.25 seconds and uses 6.8x51mm Fury from your inventory. The rounds that are left keep firing meanwhile, so reload when "R to reload" shows up, not when you are empty.
-- 200 rounds last 10 seconds. The big magazines last longer, and the Creative pair needs ammo as well unless you are in creative mode. The guns do not overheat on your back.
-- **Triple Barrel:** on the guns, it makes the jetpack climb, steer and glide three times faster, and burn rounds three times faster. Hovering stays at the normal rate, so there is still time to reload.
-- The bullets are real and hurt whatever is below you, or behind you while gliding.
-- A boost before you land softens the fall. Without one, a fall hurts as always. The harness gives no armor.
-- The winged harness wears out like an elytra and is repaired with phantom membranes.
+**The gun-jetpack is gone since 1.12.0.** If you still have one, take it into your inventory: the harness, the M250s with their attachments and rounds, and the elytra come back as separate items.
 
 Third-person arms of the akimbo pairs need the optional Player Animator mod. The sounds are TaCZ's own.
 
