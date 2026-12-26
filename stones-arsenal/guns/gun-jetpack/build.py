@@ -101,8 +101,8 @@ T = 'stonesarsenal.jetpack'; H = 'stonesarsenal.harness'
 w(f'{A}/lang/en_us.json', {f'itemGroup.{NS}.jetpack': "Stone's Arsenal: Gear",
   f'item.{NS}.gun_harness': 'Gun-Jetpack Harness', f'item.{NS}.gun_harness.loaded': 'M250 Gun-Jetpack', f'item.{NS}.gun_harness_elytra': 'Winged Gun-Jetpack Harness', f'item.{NS}.gun_harness_elytra.loaded': 'Winged M250 Gun-Jetpack',
   f'{T}.tip.attach': 'Craft it with Akimbo SIG M250s to fly' + (', or with another gun that fits.' if WEAPONS else '.'), f'{T}.tip.elytra': 'Craft it with an elytra to glide as well.', f'{T}.tip.detach': 'Put it in a crafting grid alone to take it apart.',
-  f'{T}.tip.rounds': '%s: %s / %s rounds', f'{T}.tip.boost': 'With an empty hand, hold %s in the air to boost, and %s as well to hover.', f'{T}.tip.reload': '%s reloads, even in flight. The rounds that are left keep firing meanwhile.',
-  f'{T}.no_ammo': 'No %s left', f'{T}.hud.reload': '%s to reload', f'{T}.hud.hand': 'Empty your hand to boost',
+  f'{T}.tip.rounds': '%s: %s / %s rounds', f'{T}.tip.boost': 'With an empty hand, hold %s to boost, and %s as well to hover.', f'{T}.tip.reload': '%s reloads, even in flight. The rounds that are left keep firing meanwhile.',
+  f'{T}.no_ammo': 'No %s left', f'{T}.hud.reload': '%s to reload', f'{T}.hud.hand': 'Empty your hand to boost', f'{T}.hud.hold': 'Hold %s to boost',
   **{f'item.{NS}.gun_harness.{name}': title for name, number, g, rounds, title, look in WEAPONS}, f'item.{NS}.gun_harness.double': 'Double Weapon Harness', f'key.{NS}.harness_fire': 'Fire Harness Weapon', f'key.{NS}.harness_fire_second': 'Fire Second Harness Weapon', f'{H}.hud.fire': '%s to fire', f'{H}.no_room': 'No room above you to fire',
   f'{H}.tip.fire': '%s fires it, whatever you hold. Hold the key to keep firing.', f'{H}.tip.reload': '%s reloads it when there is no gun in your hand. You cannot fly with this one.', f'{H}.tip.second': 'Another weapon fits next to it.'})
 print('files', sum(len(f) for _, _, f in os.walk(A))+sum(len(f) for _, _, f in os.walk(D)))

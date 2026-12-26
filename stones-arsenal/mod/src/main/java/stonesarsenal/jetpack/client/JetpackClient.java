@@ -7,6 +7,7 @@ import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.sound.SoundManager;
 import com.tacz.guns.util.InputExtraCheck;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
@@ -34,6 +35,7 @@ import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
 import stonesarsenal.StonesArsenal;
 import stonesarsenal.harness.HarnessCycle;
 import stonesarsenal.harness.HarnessWeapon;
@@ -51,6 +53,7 @@ import java.util.WeakHashMap;
 
 /** The player's side of the jetpack: the keys, the thrust, and what everybody nearby sees and hears of it. */
 public final class JetpackClient {
+    private static final Logger LOGGER = LogUtils.getLogger();
     /** Blocks per tick. Upwards this is 11 blocks a second. */
     private static final double CLIMB = 0.55;
     private static final double THRUST = 0.17;
@@ -61,13 +64,25 @@ public final class JetpackClient {
     private static final double GLIDE_SPEED = 1.75;
     private static final double GLIDE_PULL = 0.18;
     /** Ticks the jump key has to be held, so that a plain jump or opening the wings does not waste rounds. */
-    private static final int AFTER_JUMP = 6;
+    private static final int AFTER_JUMP = 3;
     private static final int BEFORE_GLIDE = 4;
+    /** Ticks that a tap in the air boosts for at least. Shorter than this it is over before anybody sees it. */
+    private static final int BURST = 5;
+    /** How often in one game the player is told why a jump did not boost, and how often the log is. */
+    private static final int MAX_HINTS = 5;
+    private static final int MAX_LOG_LINES = 40;
 
     private static int held;
     private static boolean pressedOnGround;
+    private static boolean pressedForWings;
     private static boolean wasOnGround;
+    private static boolean wasGliding;
     private static boolean boosting;
+    private static int burst;
+    private static boolean pressBoosted;
+    private static boolean everBoosted;
+    private static int hints;
+    private static int logLines;
     private static final Map<Player, Track[]> TRACKS = new WeakHashMap<>();
 
     /** What was last seen of the guns on one mount of a player's harness. Every round that disappears from them is a shot. */
@@ -170,25 +185,62 @@ public final class JetpackClient {
         }
         ItemStack pack = JetpackItem.worn(player);
         if (!player.input.jumping) {
+            if (held > 0 && !pressBoosted && JetpackItem.isJetpack(pack)) {
+                explain(player, pack);
+            }
             held = 0;
         } else if (held++ == 0) {
             pressedOnGround = wasOnGround || player.onGround();
+            pressedForWings = pack.getItem() instanceof JetpackItem item && item.isWinged() && !wasGliding;
+            pressBoosted = false;
         }
+        // the press that opens the wings is only seen here when they are open already
+        wasGliding = player.isFallFlying();
         wasOnGround = player.onGround();
         if (JetpackHandler.canBoostWhenNotFlying(player, pack)) {
             boostInsteadOfFlying(player);
         } else if (held == 1 && !pressedOnGround && !player.getAbilities().mayfly && !player.getMainHandItem().isEmpty() && JetpackItem.isJetpack(pack)) {
             player.displayClientMessage(Component.translatable("stonesarsenal.jetpack.hud.hand"), true);
         }
-        boolean winged = pack.getItem() instanceof JetpackItem item && item.isWinged();
-        int wait = pressedOnGround ? AFTER_JUMP : winged && !player.isFallFlying() ? BEFORE_GLIDE : 1;
-        boolean boost = held >= wait && !player.onGround() && JetpackHandler.canBoost(player, pack);
+        int wait = pressedOnGround ? AFTER_JUMP : pressedForWings ? BEFORE_GLIDE : 1;
+        boolean pressed = held >= wait;
+        if (pressed && !pressedOnGround && !pressBoosted) {
+            burst = BURST;
+        }
+        boolean boost = (pressed || burst > 0) && !player.onGround() && JetpackHandler.canBoost(player, pack);
+        burst = boost ? Math.max(0, burst - 1) : 0;
+        if (boost && !pressBoosted) {
+            pressBoosted = true;
+            log(player, pack, everBoosted ? null : "first boost");
+            everBoosted = true;
+        }
         if (boost != boosting) {
             boosting = boost;
             JetpackNetwork.sendBoost(boost);
         }
         if (boost) {
             push(player, JetpackHandler.power(player, JetpackItem.guns(pack)));
+        }
+    }
+
+    /** Jump was let go without a boost: say why, until the player has seen it often enough. */
+    private static void explain(LocalPlayer player, ItemStack pack) {
+        log(player, pack, "no boost");
+        if (everBoosted || hints >= MAX_HINTS || player.getAbilities().flying) {
+            return;
+        }
+        hints++;
+        Component jump = Minecraft.getInstance().options.keyJump.getTranslatedKeyMessage();
+        player.displayClientMessage(!player.getMainHandItem().isEmpty() ? Component.translatable("stonesarsenal.jetpack.hud.hand")
+                : JetpackItem.rounds(pack) == 0 ? Component.translatable("stonesarsenal.jetpack.hud.reload", ReloadKey.RELOAD_KEY.getTranslatedKeyMessage())
+                : Component.translatable("stonesarsenal.jetpack.hud.hold", jump), true);
+    }
+
+    /** What a boost depends on, for the log of somebody whose jetpack does not start. */
+    private static void log(LocalPlayer player, ItemStack pack, String what) {
+        if (what != null && logLines++ < MAX_LOG_LINES) {
+            LOGGER.info("Gun-jetpack, {}: held={} fromGround={} ground={} hand={} rounds={} flying={} spectator={} passenger={}", what, held, pressedOnGround, player.onGround(),
+                    player.getMainHandItem(), JetpackItem.rounds(pack), player.getAbilities().flying, player.isSpectator(), player.isPassenger());
         }
     }
 
@@ -231,6 +283,7 @@ public final class JetpackClient {
             // a new world starts with the boost off on the server as well
             boosting = false;
             held = 0;
+            burst = 0;
             return;
         }
         for (Player player : minecraft.level.players()) {
