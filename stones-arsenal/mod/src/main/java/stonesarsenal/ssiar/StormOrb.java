@@ -46,7 +46,7 @@ public final class StormOrb extends Projectile {
     private static final int LIFE = 400;
     /** Lightning: how far it reaches, how many targets at once, how often, and its damage. */
     public static final double REACH = 20;
-    private static final int TARGETS = 4;
+    private static final int TARGETS = 40;
     private static final int ZAP_EVERY = 5;
     private static final float ZAP = 12;
     /** The burst does all of this to what the orb touches, and less to others the farther away they are. */
@@ -59,6 +59,9 @@ public final class StormOrb extends Projectile {
     /** 3 has the orb's own chunk and those next to it running, and two more around them loaded. */
     private static final int TICKET_DISTANCE = 3;
     private static final int TICKET_EVERY = 10;
+
+    private List<LivingEntity> targets = List.of();
+    private int targetsTick = -1;
 
     public StormOrb(EntityType<? extends StormOrb> type, Level level) {
         super(type, level);
@@ -144,6 +147,15 @@ public final class StormOrb extends Projectile {
 
     /** What the lightning goes for right now, the closest first. The renderer asks the same, so the bolts are seen where the damage is. */
     public List<LivingEntity> targets() {
+        // once a tick is enough, as looking for a line of sight to a whole crowd in every frame would be slow
+        if (this.targetsTick != this.tickCount) {
+            this.targetsTick = this.tickCount;
+            this.targets = this.findTargets();
+        }
+        return this.targets;
+    }
+
+    private List<LivingEntity> findTargets() {
         Vec3 center = this.center();
         return this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(REACH), entity -> (entity instanceof Enemy || entity instanceof Player player && !player.isCreative())
                         && entity.isAlive() && !entity.isSpectator() && !(entity instanceof ArmorStand) && !this.isFriend(entity)

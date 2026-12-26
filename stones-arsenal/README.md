@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.14.2.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.14.3.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -88,7 +88,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 
 - **Automatic fire:** 750 rounds a minute, 9 damage up to 40 blocks and less beyond, 1.5 times as much to the head. The rounds do not drop. The fire mode key switches to single shots.
 - **Charged shot:** press B. After 0.8 seconds a storm orb leaves the rifle. It takes 10 of the 60 rounds, so a full cell is good for six.
-  - It flies slowly, up to 300 blocks in 20 seconds. On its way, lightning strikes up to 4 monsters or players within 20 blocks, 12 damage four times a second.
+  - It flies slowly, up to 300 blocks in 20 seconds. On its way, lightning strikes up to 40 monsters or players within 20 blocks, 12 damage four times a second.
   - It bursts at the first thing it touches: 80 damage there, less for others up to 17.5 blocks away.
   - It never hurts you, your pets or your team, and it leaves blocks whole. The burst does hurt animals and villagers.
   - Changing to another item while it charges calls it off, and no rounds are lost.
