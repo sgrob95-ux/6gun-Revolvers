@@ -40,7 +40,7 @@
       "scale": 0.8,
       "align": "center",
       "shadow": false,
-      "color": "#E9B8FF",
+      "color": "#9FD4FF",
       "light": 15,
       "text": "%ammo_count%"
     }

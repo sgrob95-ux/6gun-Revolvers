@@ -20,8 +20,8 @@ import java.util.Random;
 /** Draws a storm orb out of light alone: soft discs that face the camera, bolts that dance around it and bolts to whatever it strikes. */
 public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
     private static final int SIDES = 20;
-    private static final float[] WHITE = {1, 0.92F, 1};
-    private static final float[] VIOLET = {0.72F, 0.32F, 1};
+    private static final float[] WHITE = {0.88F, 0.96F, 1};
+    private static final float[] BLUE = {0.16F, 0.5F, 1};
     /** Ticks from one shape of the lightning to the next. */
     private static final int FLICKER = 2;
 
@@ -54,8 +54,8 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         }
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
         Matrix4f facing = pose.last().pose();
-        disc(out, facing, 0.95F * size, VIOLET, 0.42F, 0.00F);
-        disc(out, facing, 0.55F * size, VIOLET, 0.75F, 0.02F);
+        disc(out, facing, 0.95F * size, BLUE, 0.42F, 0.00F);
+        disc(out, facing, 0.55F * size, BLUE, 0.75F, 0.02F);
         disc(out, facing, 0.34F * size, WHITE, 1.0F, 0.04F);
         pose.popPose();
     }
@@ -82,7 +82,7 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         }
     }
 
-    /** A jagged line of light from a to b, once wide and violet and once thin and white. */
+    /** A jagged line of light from a to b, once wide and blue and once thin and white. */
     private static void bolt(VertexConsumer out, Matrix4f matrix, Vec3 a, Vec3 b, Vec3 eye, float width, int parts, double jag, Random random) {
         Vec3 from = a;
         for (int i = 1; i <= parts; i++) {
@@ -90,7 +90,7 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
             if (i < parts) {
                 to = to.add(direction(random).scale(jag * random.nextDouble()));
             }
-            ribbon(out, matrix, from, to, eye, width * 2.6F, VIOLET, 0.5F);
+            ribbon(out, matrix, from, to, eye, width * 2.6F, BLUE, 0.5F);
             ribbon(out, matrix, from, to, eye, width, WHITE, 0.95F);
             from = to;
         }

@@ -29,22 +29,22 @@ w(f'{D}/tacz_tags/attachments/allow_attachments/{G}.json', ['m150:scope_1_48x', 
 back = {'pos': [-4.5, 21, 5], 'rotate': [-90, -5, -90], 'scale': [.5]*3}; s = lambda n: f'{NS}:{n}'
 w(f'{A}/display/guns/{G}_display.json', {'ads_preset': 'tacz:renew', 'model': f'{NS}:gun/{G}_geo', 'texture': f'{NS}:gun/uv/{G}', 'hud': f'{NS}:gun/hud/{G}', 'slot': f'{NS}:gun/slot/{G}', 'animation': f'{NS}:{G}', 'use_default_animation': 'rifle', 'third_person_animation': 'default',
   'state_machine': f'{NS}:{G}_state_machine', 'player_animator_3rd': 'tacz:rifle_default.player_animation', 'transform': {'scale': {'thirdperson': [.75]*3, 'ground': [.7]*3, 'fixed': [1.1]*3}}, 'iron_zoom': 1.3, 'model_fov': 60, 'zoom_model_fov': 45,
-  'muzzle_flash': {'texture': f'{NS}:flash/pulse', 'scale': .8}, 'text_show': {'ammo_text': {'scale': .8, 'align': 'center', 'shadow': False, 'color': '#E9B8FF', 'light': 15, 'text': '%ammo_count%'}},
+  'muzzle_flash': {'texture': f'{NS}:flash/pulse', 'scale': .8}, 'text_show': {'ammo_text': {'scale': .8, 'align': 'center', 'shadow': False, 'color': '#9FD4FF', 'light': 15, 'text': '%ammo_count%'}},
   'sounds': {'shoot': s('shoot'), 'shoot_3p': s('shoot_3p'), 'dry_fire': s('dry_fire'), 'melee_push': 'tacz:melee_stock/melee_stock_02'},
   'offhand_show': {**back, 'pos': [6, 21, 5]}, 'hotbar_show': {'0': back}, 'controllable': {'auto': {'low_frequency': .2, 'high_frequency': .4, 'time': 60}, 'semi': {'low_frequency': .2, 'high_frequency': .4, 'time': 60}}})
 sounds.write(f'{A}/tacz_sounds', sounds.GUN)
-# the violet star at the tips of the fork
+# the blue star at the tips of the fork
 N = 304; y, x = np.mgrid[0:N, 0:N]; x = (x-N/2+.5)/(N/2); y = (y-N/2+.5)/(N/2); r = np.hypot(x, y); a = np.arctan2(y, x)
-ray = .34+.3*np.abs(np.cos(2*a))**14+.2*np.abs(np.cos(3*a+.7))**20; v = np.clip(1-r/ray, 0, 1); core = np.clip(1-r/.2, 0, 1)**.7; f = np.zeros((N, N, 4)); f[..., :3] = np.array([190, 90, 255])+(np.array([255, 240, 255])-np.array([190, 90, 255]))*np.clip(core+v**3, 0, 1)[..., None]; f[..., 3] = 255*np.clip(v**.8*1.2+core, 0, 1); Image.fromarray(f.astype(np.uint8)).save(f'{A}/textures/flash/pulse.png')
+ray = .34+.3*np.abs(np.cos(2*a))**14+.2*np.abs(np.cos(3*a+.7))**20; v = np.clip(1-r/ray, 0, 1); core = np.clip(1-r/.2, 0, 1)**.7; f = np.zeros((N, N, 4)); f[..., :3] = np.array([40, 130, 255])+(np.array([235, 247, 255])-np.array([40, 130, 255]))*np.clip(core+v**3, 0, 1)[..., None]; f[..., 3] = 255*np.clip(v**.8*1.2+core, 0, 1); Image.fromarray(f.astype(np.uint8)).save(f'{A}/textures/flash/pulse.png')
 
 # ---- its ammo: a glass rod between two copper caps
 def rod(name):
     m = Model(name, dict(guns.MATS), 256); m.bone('root'); m.bone('rod', 'root', (0, 0, 0)); m.bone('rod_illuminated', 'rod', (0, 0, 0)); m.cyl('rod_illuminated', 0, 0, .55, -1.7, 1.7, 'glow', 8); m.cyl('rod_illuminated', 0, 0, .3, -1.75, 1.75, 'core', 8)
     for z in (-2.3, 1.5): m.cyl('rod', 0, 0, .78, z, z+.8, 'copper', 8)
-    m.cyl('rod', 0, 0, .64, -.25, .25, 'copper2', 8); m.cyl('rod', 0, 0, .45, -2.6, 2.6, 'plum', 8); return m
+    m.cyl('rod', 0, 0, .64, -.25, .25, 'copper2', 8); m.cyl('rod', 0, 0, .45, -2.6, 2.6, 'frame', 8); return m
 m = rod('ammo_pulse_charge'); m.bone('positioning'); m.bone('ground', 'positioning', (0, -1.0, 0)); m.bone('fixed', 'positioning', (0, 0, 0), (0, 90, 0)); m.bone('thirdperson_hand', 'positioning', (0, 0, 0)); g, t = f'{A}/geo_models/ammo/pulse_charge.json', f'{A}/textures/ammo/uv/pulse_charge.png'; m.save(g, t)
 im = Scene(g, t).render([], eye=((0, 0, 0), (0, 90, 0)), size=(700, 700), hands=False, bg=(0, 0, 0), ortho=90); crop(im.crop(im.getbbox()).rotate(40, expand=True, resample=Image.BICUBIC), (32, 32), 0).save(f'{A}/textures/ammo/slot/pulse_charge.png')
-w(f'{A}/display/ammo/pulse_charge_display.json', {'model': f'{NS}:ammo/pulse_charge', 'texture': f'{NS}:ammo/uv/pulse_charge', 'slot': f'{NS}:ammo/slot/pulse_charge', 'tracer_color': '#C46BFF', 'transform': {'scale': {'thirdperson': [.7]*3, 'ground': [.8]*3, 'fixed': [1.4]*3}}})
+w(f'{A}/display/ammo/pulse_charge_display.json', {'model': f'{NS}:ammo/pulse_charge', 'texture': f'{NS}:ammo/uv/pulse_charge', 'slot': f'{NS}:ammo/slot/pulse_charge', 'tracer_color': '#4AA3FF', 'transform': {'scale': {'thirdperson': [.7]*3, 'ground': [.8]*3, 'fixed': [1.4]*3}}})
 w(f'{D}/index/ammo/pulse_charge.json', {'name': f'{NS}.ammo.pulse_charge.name', 'display': f'{NS}:pulse_charge_display', 'stack_size': 60, 'sort': 10})
 
 # ---- sounds and damage of the charged shot, which is an entity of the mod and not a TaCZ bullet
@@ -60,5 +60,5 @@ w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('SSIAR'), f'pack.{NS
   f'{NS}.ammo.pulse_charge.name': 'Pulse Charge', f'entity.{NS}.storm_orb': 'Storm Orb', f'key.{NS}.charge': 'SSIAR: charged shot', f'{NS}.charge.empty': f'The charged shot needs {COST} rounds',
   f'subtitles.{NS}.charge': 'SSIAR charges up', f'subtitles.{NS}.orb_launch': 'Storm orb launches', f'subtitles.{NS}.orb_zap': 'Storm orb crackles', f'subtitles.{NS}.orb_burst': 'Storm orb bursts',
   f'death.attack.{NS}.storm_orb': '%1$s was struck by a storm orb', f'death.attack.{NS}.storm_orb.player': '%1$s was struck by a storm orb from %2$s'})
-arsenal.pack_info(NS); L = Image.new('RGBA', (128, 128), (36, 30, 46, 255)); c = crop(side, (122, 60)); L.paste(c, (3, 12), c); im = Image.open(f'{A}/textures/ammo/slot/pulse_charge.png').resize((48, 48), Image.LANCZOS); L.paste(im, (40, 72), im); L.save(f'{A}/textures/pack.png')
+arsenal.pack_info(NS); L = Image.new('RGBA', (128, 128), (150, 158, 170, 255)); c = crop(side, (122, 60)); L.paste(c, (3, 12), c); im = Image.open(f'{A}/textures/ammo/slot/pulse_charge.png').resize((48, 48), Image.LANCZOS); L.paste(im, (40, 72), im); L.save(f'{A}/textures/pack.png')
 print('files', sum(len(f) for p in (A, D) for _, _, f in os.walk(p)))

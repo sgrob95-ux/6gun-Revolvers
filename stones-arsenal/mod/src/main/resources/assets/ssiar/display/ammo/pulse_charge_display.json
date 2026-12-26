@@ -2,7 +2,7 @@
   "model": "ssiar:ammo/pulse_charge",
   "texture": "ssiar:ammo/uv/pulse_charge",
   "slot": "ssiar:ammo/slot/pulse_charge",
-  "tracer_color": "#C46BFF",
+  "tracer_color": "#4AA3FF",
   "transform": {
     "scale": {
       "thirdperson": [

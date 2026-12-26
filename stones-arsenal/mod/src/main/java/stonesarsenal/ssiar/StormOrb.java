@@ -1,5 +1,6 @@
 package stonesarsenal.ssiar;
 
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.Packet;
@@ -25,6 +26,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
+import org.joml.Vector3f;
 
 import java.util.Comparator;
 import java.util.List;
@@ -35,6 +37,7 @@ import java.util.List;
  */
 public final class StormOrb extends Projectile {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "storm_orb"));
+    private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.2F, 0.55F, 1), 1.4F);
     /** Blocks per tick, and ticks until it bursts by itself: 60 blocks. */
     private static final double SPEED = 0.75;
     private static final int LIFE = 80;
@@ -158,7 +161,7 @@ public final class StormOrb extends Projectile {
         }
         level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 70, 0.4, 0.4, 0.4, 1.6);
-        level.sendParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 24, 1.1, 1.1, 1.1, 0.4);
+        level.sendParticles(GLOW, at.x, at.y, at.z, 24, 1.1, 1.1, 1.1, 0.4);
         level.playSound(null, at.x, at.y, at.z, Ssiar.BURST.get(), SoundSource.PLAYERS, 1, 1);
         this.discard();
     }
