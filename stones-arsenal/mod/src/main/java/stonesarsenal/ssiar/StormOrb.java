@@ -1,13 +1,15 @@
 package stonesarsenal.ssiar;
 
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -20,12 +22,13 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
 import org.joml.Vector3f;
 
 import java.util.Comparator;
@@ -37,21 +40,25 @@ import java.util.List;
  */
 public final class StormOrb extends Projectile {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "storm_orb"));
-    private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.2F, 0.55F, 1), 1.4F);
-    /** Blocks per tick, and ticks until it bursts by itself: 60 blocks. */
+    private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.2F, 0.55F, 1), 3);
+    /** Blocks per tick, and ticks until it bursts by itself: 300 blocks. */
     private static final double SPEED = 0.75;
-    private static final int LIFE = 80;
+    private static final int LIFE = 400;
     /** Lightning: how far it reaches, how many targets at once, how often, and its damage. */
-    public static final double REACH = 5;
+    public static final double REACH = 20;
     private static final int TARGETS = 4;
     private static final int ZAP_EVERY = 5;
     private static final float ZAP = 12;
     /** The burst does all of this to what the orb touches, and less to others the farther away they are. */
     private static final float BURST = 80;
-    private static final double BURST_RADIUS = 5;
+    private static final double BURST_RADIUS = 17.5;
     /** Where it starts, seen from the eyes. */
     private static final double FORWARD = 1.4, RIGHT = 0.3, DOWN = 0.3;
-    private static final double AIM_RANGE = 60;
+    /** Keeps the land around the orb loaded, as it flies farther than the game runs around a player. It lapses by itself after 5 seconds. */
+    private static final TicketType<ChunkPos> TICKET = TicketType.create(Ssiar.ID + ":storm_orb", Comparator.comparingLong(ChunkPos::toLong), 100);
+    /** 3 has the orb's own chunk and those next to it running, and two more around them loaded. */
+    private static final int TICKET_DISTANCE = 3;
+    private static final int TICKET_EVERY = 10;
 
     public StormOrb(EntityType<? extends StormOrb> type, Level level) {
         super(type, level);
@@ -69,7 +76,10 @@ public final class StormOrb extends Projectile {
         if (shooter.level().clip(new ClipContext(eye, start, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter)).getType() != HitResult.Type.MISS) {
             start = eye;
         }
-        Vec3 aim = shooter.level().clip(new ClipContext(eye, eye.add(look.scale(AIM_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter)).getLocation();
+        // only as far as the land is loaded for the shooter, or the game would stop to load the rest
+        double range = Math.min(SPEED * LIFE, 16 * (shooter.getServer().getPlayerList().getViewDistance() - 1));
+        HitResult seen = shooter.level().clip(new ClipContext(eye, eye.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
+        Vec3 aim = seen.getType() == HitResult.Type.MISS ? eye.add(look.scale(SPEED * LIFE)) : seen.getLocation();
         Vec3 way = aim.distanceTo(eye) < 3 ? look : aim.subtract(start).normalize();
         orb.setPos(start.x, start.y - orb.getBbHeight() / 2, start.z);
         orb.setDeltaMovement(way.scale(SPEED));
@@ -90,6 +100,14 @@ public final class StormOrb extends Projectile {
         Vec3 from = this.center();
         Vec3 step = this.getDeltaMovement();
         if (this.level() instanceof ServerLevel level) {
+            if (this.getOwner() == null) {
+                // the shooter left, and without them it can't tell friends from enemies
+                this.discard();
+                return;
+            }
+            if (this.tickCount % TICKET_EVERY == 1) {
+                level.getChunkSource().addRegionTicket(TICKET, this.chunkPosition(), TICKET_DISTANCE, this.chunkPosition());
+            }
             HitResult hit = level.clip(new ClipContext(from, from.add(step), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             Vec3 to = hit.getLocation();
             EntityHitResult touched = ProjectileUtil.getEntityHitResult(level, this, from, to, this.getBoundingBox().expandTowards(step).inflate(1), this::canTouch, 0.45F);
@@ -129,8 +147,8 @@ public final class StormOrb extends Projectile {
         Vec3 center = this.center();
         return this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(REACH), entity -> (entity instanceof Enemy || entity instanceof Player player && !player.isCreative())
                         && entity.isAlive() && !entity.isSpectator() && !(entity instanceof ArmorStand) && !this.isFriend(entity)
-                        && entity.getBoundingBox().getCenter().distanceTo(center) < REACH + entity.getBbWidth() / 2 && this.sees(center, entity))
-                .stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(this))).limit(TARGETS).toList();
+                        && entity.getBoundingBox().getCenter().distanceTo(center) < REACH + entity.getBbWidth() / 2)
+                .stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(this))).filter(entity -> this.sees(center, entity)).limit(TARGETS).toList();
     }
 
     private boolean sees(Vec3 from, Entity entity) {
@@ -159,11 +177,21 @@ public final class StormOrb extends Projectile {
         if (touched != null && !(touched instanceof LivingEntity)) {
             this.strike(level, touched, BURST);
         }
-        level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 70, 0.4, 0.4, 0.4, 1.6);
-        level.sendParticles(GLOW, at.x, at.y, at.z, 24, 1.1, 1.1, 1.1, 0.4);
+        // most of a normal spread falls within two and a half times its size, so this fills the radius
+        double spread = BURST_RADIUS / 2.5;
+        for (ServerPlayer player : level.players()) {
+            show(level, player, ParticleTypes.FLASH, at, 1, 0, 0);
+            show(level, player, ParticleTypes.ELECTRIC_SPARK, at, 120, 0.4, 3);
+            show(level, player, ParticleTypes.ELECTRIC_SPARK, at, 200, spread, 0.6);
+            show(level, player, GLOW, at, 160, spread, 0);
+        }
         level.playSound(null, at.x, at.y, at.z, Ssiar.BURST.get(), SoundSource.PLAYERS, 1, 1);
         this.discard();
+    }
+
+    /** Seen from afar too, where the game leaves particles out otherwise. */
+    private static void show(ServerLevel level, ServerPlayer player, ParticleOptions particle, Vec3 at, int count, double spread, double speed) {
+        level.sendParticles(player, particle, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
     private void strike(ServerLevel level, Entity target, float damage) {
@@ -180,11 +208,19 @@ public final class StormOrb extends Projectile {
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        return distance < 128 * 128;
+        return distance < 320 * 320;
     }
 
+    /** With the lightning, which can be in view while the orb itself is not. */
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(REACH);
+    }
+
+    /** The game's own packet names the owner. Without it the players' games would draw lightning to the shooter and their friends. */
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
     }
 }

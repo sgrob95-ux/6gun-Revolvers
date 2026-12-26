@@ -4,7 +4,7 @@ import os, sys; sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(
 import guns, anims, sounds
 from geo import *
 from view import Scene
-NS = G = 'ssiar'; A, D = arsenal.start(NS); w = arsenal.w; COST = 20                    # rounds per charged shot, see Ssiar.COST
+NS = G = 'ssiar'; A, D = arsenal.start(NS); w = arsenal.w; COST = 10                    # rounds per charged shot, see Ssiar.COST
 for d in ('geo_models/gun', 'geo_models/ammo', 'textures/gun/uv', 'textures/gun/hud', 'textures/gun/slot', 'textures/ammo/uv', 'textures/ammo/slot', 'textures/flash', 'animations'): os.makedirs(f'{A}/{d}', exist_ok=True)
 def crop(im, size, pad=1):
     im = im.crop(im.getbbox()); W, H = size; k = min((W-2*pad)/im.width, (H-2*pad)/im.height); im = im.resize((max(1, round(im.width*k)), max(1, round(im.height*k))), Image.LANCZOS)

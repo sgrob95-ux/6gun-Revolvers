@@ -48,8 +48,9 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         }
         for (LivingEntity target : orb.targets()) {
             Vec3 to = target.getPosition(partialTick).add(0, target.getBbHeight() * 0.55, 0).subtract(center);
+            int parts = Math.max(8, (int) (to.length() * 1.5));
             for (int i = 0; i < 2; i++) {
-                bolt(out, matrix, to.normalize().scale(0.25), to, eye, 0.035F, 8, 0.28, random);
+                bolt(out, matrix, to.normalize().scale(0.25), to, eye, 0.035F, parts, 0.28, random);
             }
         }
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());

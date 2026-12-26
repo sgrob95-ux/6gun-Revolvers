@@ -36,7 +36,7 @@ public final class Ssiar {
     public static final String ID = "ssiar";
     public static final ResourceLocation RIFLE = new ResourceLocation(ID, "ssiar");
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
-    public static final int COST = 20;
+    public static final int COST = 10;
     /** From the key to the launch, the same as RELEASE in guns/ssiar/anims.py, and until the rifle can do something else again. */
     public static final int CHARGE_TICKS = 16;
     public static final int TOTAL_TICKS = 30;
@@ -44,7 +44,7 @@ public final class Ssiar {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ID);
     public static final RegistryObject<EntityType<StormOrb>> ORB = ENTITIES.register("storm_orb", () -> EntityType.Builder.<StormOrb>of(StormOrb::new, MobCategory.MISC)
-            .sized(0.9F, 0.9F).fireImmune().noSave().clientTrackingRange(8).updateInterval(5).build(ID + ":storm_orb"));
+            .sized(0.9F, 0.9F).fireImmune().noSave().clientTrackingRange(20).updateInterval(5).build(ID + ":storm_orb"));
     static final RegistryObject<SoundEvent> CHARGE = sound("charge");
     static final RegistryObject<SoundEvent> LAUNCH = sound("orb_launch");
     static final RegistryObject<SoundEvent> ZAP = sound("orb_zap");
