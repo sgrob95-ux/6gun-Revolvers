@@ -66,9 +66,9 @@ public record HarnessCycle(HarnessWeapon weapon, int shots, float elapsed) {
         return this.elapsed == this.fired();
     }
 
-    /** The round that is due in exactly this tick, counted from 0, or -1. */
+    /** The round that is due in exactly this tick, counted from 0, or -1. The first one is a tick late, because a cycle is only looked at in the tick after its start. */
     int due() {
-        int since = (int) this.elapsed - this.weapon.riseTicks();
+        int since = (int) this.elapsed - this.weapon.riseTicks() - 1;
         return since >= 0 && this.isBusy() && since % this.weapon.roundTicks() == 0 ? since / this.weapon.roundTicks() : -1;
     }
 

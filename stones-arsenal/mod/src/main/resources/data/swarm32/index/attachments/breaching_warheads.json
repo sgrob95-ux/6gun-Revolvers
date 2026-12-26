@@ -1,0 +1,8 @@
+{
+  "name": "swarm32.attachment.breaching_warheads.name",
+  "tooltip": "swarm32.attachment.breaching_warheads.desc",
+  "display": "swarm32:breaching_warheads_display",
+  "data": "swarm32:breaching_warheads_data",
+  "type": "extended_mag",
+  "sort": 1011
+}

@@ -9,6 +9,12 @@
         "stonesarsenal:guns": 1
       },
       "model": "stonesarsenal:item/gun_harness_loaded"
+    },
+    {
+      "predicate": {
+        "stonesarsenal:guns": 2
+      },
+      "model": "stonesarsenal:item/gun_harness_swarm32"
     }
   ]
 }

@@ -11,9 +11,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import stonesarsenal.m202.M202;
+import stonesarsenal.blast.Blast;
+import stonesarsenal.harness.client.HarnessClient;
 
-/** A bullet starts between the shooter's eyes, where a rocket would fill the whole screen. The shooter sees it leave the tubes instead. */
+/** A bullet starts between the shooter's eyes, where a rocket would fill the whole screen. The shooter sees it leave the tubes instead. Rounds from the harness really start there. */
 @Mixin(value = EntityBulletRenderer.class, remap = false)
 public abstract class EntityBulletRendererMixin {
     /** Blocks from the eye to the muzzles, how far they lie to the right and below, and where the rocket is back on its real path. */
@@ -23,7 +24,7 @@ public abstract class EntityBulletRendererMixin {
             at = @At("HEAD"), cancellable = true, remap = false)
     private void m202$fromTheTube(EntityKineticBullet bullet, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo info) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!M202.LAUNCHER.equals(bullet.getGunId()) || bullet.getOwner() != minecraft.player || !minecraft.options.getCameraType().isFirstPerson()) {
+        if (!Blast.isOurs(bullet.getGunId()) || bullet.getOwner() != minecraft.player || !minecraft.options.getCameraType().isFirstPerson() || HarnessClient.isFiring(bullet.getGunId())) {
             return;
         }
         Camera camera = minecraft.gameRenderer.getMainCamera();

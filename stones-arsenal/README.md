@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.7.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.9.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -27,6 +27,7 @@ If an old jar is still in `mods`, the game stops on an error screen that names i
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
+| Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
 
 Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Triple Barrel. The M250 also takes every other attachment.
 
@@ -75,8 +76,21 @@ Green and grey, with the magazine and a handle sticking out to the left. Both ar
 - **Reload:** the whole pack of rockets is pulled out at the rear and a new one pushed in, 4.3 seconds. Rockets that were still in it are kept.
 - It takes TaCZ's scopes and sights, on the rail on its left. The launcher is made at the gun smith table, the 66mm Rockets at the ammo workbench.
 
+### Swarm-32 Missile Launcher
+- **Firing:** every pull of the trigger sends 8 missiles in less than a second. 32 missiles make four bursts, and a reload takes 4.3 seconds.
+- **Damage:** 90 for the missile that hits and up to 60 from its explosion, which reaches 3.5 blocks. Your own explosions hurt you too.
+- **Blocks:** its explosions leave them whole.
+- **Swarm Seeker:** an attachment for the laser slot. The missiles home in on the target closest to your crosshair, monsters and players first, up to 128 blocks away. If one missile group is more than a target needs, the rest look for other targets near it.
+- **Breaching Warheads:** an attachment for the ammo slot. The explosions break blocks and reach 30% further. TaCZ's setting `ExplosiveAmmoDestroysBlock` has to be on for it, which it is unless you changed it.
+- **On the harness:** put the Gun Harness and the launcher in a crafting grid together and wear it. The launcher keeps its attachments and missiles, and both attachments work there as well.
+  - Press X, or hold it to keep firing, whatever you have in your hand. The launcher comes up, fires its 8 missiles over your head at what you look at, and goes down again. It stays down for 2 seconds before it can come up for the next burst.
+  - R reloads it from your inventory while there is no gun in your hand.
+  - You cannot fly with it, and it does not fit on the harness with wings. It needs room above your head.
+  - X can be changed under Controls. Put the harness in a crafting grid alone to get the launcher back.
+- The launcher is made at the gun smith table, its attachments at the attachment workbench and 16 Micro Missiles at a time at the ammo workbench.
+
 ### Gun-Jetpack
-A harness for the chest slot that carries a pair of Akimbo SIG M250s (normal or Creative) on your back, pointing at the ground. Everything is made at a normal crafting table:
+A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launcher), or a pair of Akimbo SIG M250s (normal or Creative) that point at the ground and lift you. Everything is made at a normal crafting table:
 
 | Make | From |
 | --- | --- |

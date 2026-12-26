@@ -2,11 +2,13 @@ package stonesarsenal.harness.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.tacz.guns.api.item.IGun;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +33,7 @@ public final class HarnessClient {
     public static final KeyMapping FIRE_KEY = new KeyMapping("key.stonesarsenal.harness_fire", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.stonesarsenal");
     private static final Map<HarnessWeapon, HarnessModel> MODELS = new HashMap<>();
     private static boolean firing;
+    private static boolean rendering;
 
     private HarnessClient() {
     }
@@ -46,6 +49,20 @@ public final class HarnessClient {
 
     public static HarnessModel model(HarnessWeapon weapon) {
         return MODELS.get(weapon);
+    }
+
+    /** Is a gun being drawn on a harness right now? Its model can leave out what only makes sense in the hands. */
+    public static boolean isRendering() {
+        return rendering;
+    }
+
+    /** Has the player's own harness just fired this gun, so that its rounds in the air come from there? */
+    public static boolean isFiring(ResourceLocation gunId) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        ItemStack pack = player == null ? ItemStack.EMPTY : JetpackItem.worn(player);
+        ItemStack gun = JetpackItem.guns(pack);
+        HarnessWeapon weapon = HarnessWeapons.of(gun);
+        return weapon != null && gunId.equals(IGun.getIGunOrNull(gun).getGunId(gun)) && HarnessCycle.of(pack, weapon, player.level(), 0) != null;
     }
 
     @SubscribeEvent
@@ -80,7 +97,12 @@ public final class HarnessClient {
         model.drawHolder(pose, buffers, light, state);
         pose.pushPose();
         model.place(pose, state);
-        Minecraft.getInstance().getItemRenderer().renderStatic(wearer, gun, ItemDisplayContext.NONE, false, pose, buffers, wearer.level(), light, OverlayTexture.NO_OVERLAY, wearer.getId());
+        rendering = true;
+        try {
+            Minecraft.getInstance().getItemRenderer().renderStatic(wearer, gun, ItemDisplayContext.NONE, false, pose, buffers, wearer.level(), light, OverlayTexture.NO_OVERLAY, wearer.getId());
+        } finally {
+            rendering = false;
+        }
         pose.popPose();
     }
 }

@@ -1,0 +1,8 @@
+{
+  "name": "swarm32.attachment.seeker.name",
+  "tooltip": "swarm32.attachment.seeker.desc",
+  "display": "swarm32:seeker_display",
+  "data": "swarm32:seeker_data",
+  "type": "laser",
+  "sort": 1010
+}

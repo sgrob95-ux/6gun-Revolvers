@@ -9,6 +9,7 @@ from view import Scene
 # Weapons that fight from the harness instead of flying with it (stonesarsenal.harness.HarnessWeapon), one line per gun:
 #   name in Java and in the files, icon number in Java, gun id, rounds shown in the recipe, name of the harness with it, picture of the gun for the icon: (yaw it is seen from, turn of the finished picture)
 WEAPONS = [
+    ('swarm32', 2, 'swarm32:swarm32', 32, 'Swarm-32 Missile Harness', (90, 0)),
 ]
 NS = 'stonesarsenal'; A, D = arsenal.start(NS); w = arsenal.w
 for d in ('textures/entity', 'textures/item'): os.makedirs(f'{A}/{d}', exist_ok=True)

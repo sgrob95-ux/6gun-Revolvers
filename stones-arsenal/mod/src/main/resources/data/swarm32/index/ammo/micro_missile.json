@@ -1,0 +1,6 @@
+{
+  "name": "swarm32.ammo.micro_missile.name",
+  "display": "swarm32:micro_missile_display",
+  "stack_size": 32,
+  "sort": 8
+}

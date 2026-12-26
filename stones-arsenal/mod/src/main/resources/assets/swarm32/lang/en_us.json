@@ -1,0 +1,11 @@
+{
+  "pack.swarm32.name": "Swarm-32 Launcher (Stone's Arsenal)",
+  "pack.swarm32.desc": "A launcher with 32 small missiles for the shoulder or the harness, and its missiles.",
+  "swarm32.gun.swarm32.name": "Swarm-32 Missile Launcher",
+  "swarm32.gun.swarm32.desc": "32 missiles, eight in every burst. Also fits on the Gun-Jetpack Harness, where it comes up over your head to fire.",
+  "swarm32.ammo.micro_missile.name": "§6Micro Missile",
+  "swarm32.attachment.seeker.name": "§6Swarm Seeker",
+  "swarm32.attachment.seeker.desc": "For the Swarm-32. Its missiles home in on the target closest to your crosshair, monsters and players first.",
+  "swarm32.attachment.breaching_warheads.name": "§6Breaching Warheads",
+  "swarm32.attachment.breaching_warheads.desc": "For the Swarm-32. Its explosions break blocks, which they do not do without these, and reach a little further."
+}

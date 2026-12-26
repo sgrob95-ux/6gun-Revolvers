@@ -28,7 +28,7 @@ public interface HarnessWeapon {
     /** Rounds per press of the key. */
     int burst();
 
-    /** Ticks from one round of a burst to the next, at least 1. */
+    /** Ticks from one round of a burst to the next, at least 2. */
     int roundTicks();
 
     /** Ticks to come up before the first round, 0 for a weapon that does not move. */

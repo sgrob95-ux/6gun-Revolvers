@@ -1,0 +1,8 @@
+{
+  "name": "swarm32.gun.swarm32.name",
+  "display": "swarm32:swarm32_display",
+  "data": "swarm32:swarm32_data",
+  "tooltip": "swarm32.gun.swarm32.desc",
+  "type": "rpg",
+  "sort": 51
+}

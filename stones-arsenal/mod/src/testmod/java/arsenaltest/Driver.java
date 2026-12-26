@@ -30,7 +30,7 @@ import java.util.*;
 @Mod("arsenaltest")
 public class Driver {
     static volatile long ticks; static volatile boolean fire, aim; static int cShots, sShots; static long firstShot, lastShot;
-    static List<Double> spread;
+    static List<Double> spread; static volatile int booms, boomBlocks;
     static final Path CMD = Paths.get("cmd.txt"), LOG = Paths.get("cmd.log");
     public Driver() {
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
@@ -44,6 +44,8 @@ public class Driver {
         MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, true, com.tacz.guns.api.event.common.EntityHurtByGunEvent.Pre.class, e -> { if (e.getLogicalSide().isServer()) log("bullet meets " + e.getHurtEntity().getClass().getSimpleName() + " " + e.getHurtEntity().getBoundingBox() + " t=" + e.getBullet().tickCount); });
         MinecraftForge.EVENT_BUS.addListener((com.tacz.guns.api.event.server.AmmoHitBlockEvent e) -> log("bullet hits block " + e.getHitResult().getLocation()));
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityLeaveLevelEvent e) -> { if (!e.getLevel().isClientSide && e.getEntity() instanceof com.tacz.guns.entity.EntityKineticBullet b) log("bullet gone at " + b.position() + " t=" + b.tickCount); });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.ExplosionEvent.Detonate e) -> { if (!e.getLevel().isClientSide) { booms++; boomBlocks += e.getExplosion().getToBlow().size(); var v = e.getExplosion().getPosition(); log(String.format("boom %.1f,%.1f,%.1f blocks=%d t=%d", v.x, v.y, v.z, e.getExplosion().getToBlow().size(), e.getLevel().getGameTime())); } });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent e) -> { if (!e.getLevel().isClientSide && e.getEntity() instanceof com.tacz.guns.entity.EntityKineticBullet b) log(String.format("launch %.2f,%.2f,%.2f t=%d", b.getX(), b.getY(), b.getZ(), e.getLevel().getGameTime())); });
         Thread t = new Thread(this::loop, "driver"); t.setDaemon(true); t.start();
     }
     static void log(String s) { try { Files.writeString(LOG, s + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND); } catch (Exception e) { } }
@@ -66,7 +68,7 @@ public class Driver {
             case "mode" -> srv.submit(() -> IGun.getIGunOrNull(sp().getMainHandItem()).setFireMode(sp().getMainHandItem(), FireMode.valueOf(a[1]))).join();
             case "leave" -> { mc.submit(() -> { mc.level.disconnect(); mc.clearLevel(); mc.setScreen(new TitleScreen()); }).join(); while (mc.getSingleplayerServer() != null) Thread.sleep(100); }
             case "inv" -> srv.submit(() -> { for (int i = 0; i < 36; i++) { ItemStack g = sp().getInventory().getItem(i); if (!g.isEmpty()) log("inv " + i + " " + g.getCount() + " " + g.getHoverName().getString() + " " + g.getTag()); } }).join();
-            case "all" -> srv.submit(() -> { for (String ns : new String[]{"sixgun", "win1887", "mossberg590", "m250", "m150", "m202", "m500", "modularrifle"}) {
+            case "all" -> srv.submit(() -> { for (String ns : new String[]{"sixgun", "win1887", "mossberg590", "m250", "m150", "m202", "swarm32", "m500", "modularrifle"}) {
                     for (var e : TimelessAPI.getAllCommonGunIndex()) if (e.getKey().getNamespace().equals(ns)) log("gun " + e.getKey() + " display=" + TimelessAPI.getClientGunIndex(e.getKey()).isPresent());
                     for (var e : TimelessAPI.getAllCommonAmmoIndex()) if (e.getKey().getNamespace().equals(ns)) log("ammo " + e.getKey() + " display=" + TimelessAPI.getClientAmmoIndex(e.getKey()).isPresent());
                     for (var e : TimelessAPI.getAllCommonAttachmentIndex()) if (e.getKey().getNamespace().equals(ns)) log("attachment " + e.getKey() + " display=" + TimelessAPI.getClientAttachmentIndex(e.getKey()).isPresent());
@@ -75,7 +77,7 @@ public class Driver {
             case "click" -> mc.submit(() -> mc.screen.mouseClicked(Double.parseDouble(a[1]), Double.parseDouble(a[2]), 0)).join();
             case "wait" -> sleep(Integer.parseInt(a[1]));
             case "cmd" -> { srv.submit(() -> srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withEntity(sp()).withPosition(sp().position()).withRotation(sp().getRotationVector()).withPermission(4), line.substring(4))).join(); sleep(2); }
-            case "gun" -> { srv.submit(() -> { ItemStack g = GunItemBuilder.create().setId(new ResourceLocation(a[1])).setAmmoCount(Integer.parseInt(a[2])).setFireMode(FireMode.AUTO).build(); IGun ig = IGun.getIGunOrNull(g);
+            case "gun" -> { srv.submit(() -> { ItemStack g = GunItemBuilder.create().setId(new ResourceLocation(a[1])).setAmmoCount(Integer.parseInt(a[2])).setFireMode(FireMode.AUTO).build(); IGun ig = IGun.getIGunOrNull(g); var modes = TimelessAPI.getCommonGunIndex(ig.getGunId(g)).get().getGunData().getFireModeSet(); if (!modes.contains(FireMode.AUTO)) ig.setFireMode(g, modes.get(0));
                     for (int i = 3; i < a.length; i++) { ItemStack at = AttachmentItemBuilder.create().setId(new ResourceLocation(a[i])).build(); boolean ok = ig.allowAttachment(g, at); if (ok) ig.installAttachment(g, at); else log("REFUSED " + a[i]); }
                     if (Integer.parseInt(a[2]) < 0) ig.setCurrentAmmoCount(g, com.tacz.guns.util.AttachmentDataUtils.getAmmoCountWithAttachment(g, TimelessAPI.getCommonGunIndex(ig.getGunId(g)).get().getGunData()));
                     sp().setItemInHand(InteractionHand.MAIN_HAND, g); return null; }).join(); sleep(40); }
@@ -131,6 +133,18 @@ public class Driver {
                     menu.slotsChanged(menu.getSlot(1).container); var out = menu.getSlot(0); ItemStack r = out.getItem().copy(); log("craft " + line + " => " + r + " " + r.getTag());
                     if (!r.isEmpty()) { out.onTake(sp(), out.getItem()); for (int i = 1; i <= 9; i++) if (!menu.getSlot(i).getItem().isEmpty()) log("   left in grid " + menu.getSlot(i).getItem() + " " + menu.getSlot(i).getItem().getTag()); if (r.getItem() instanceof stonesarsenal.jetpack.JetpackItem) sp().setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, r); }
                     menu.getSlot(1).container.clearContent(); return null; }).join();
+            // weapons on the harness: put one on, hold the fire key, report. Every launch and explosion is logged
+            case "mount" -> { srv.submit(() -> { ItemStack g = GunItemBuilder.create().setId(new ResourceLocation(a[1])).setAmmoCount(Integer.parseInt(a[2])).setFireMode(FireMode.BURST).build();
+                    for (int i = 3; i < a.length; i++) { ItemStack at = AttachmentItemBuilder.create().setId(new ResourceLocation(a[i])).build(); if (IGun.getIGunOrNull(g).allowAttachment(g, at)) IGun.getIGunOrNull(g).installAttachment(g, at); else log("REFUSED " + a[i]); }
+                    ItemStack h = new ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new ResourceLocation("stonesarsenal:gun_harness"))); stonesarsenal.jetpack.JetpackItem.setGuns(h, g); sp().setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, h); log("mounted " + h.getHoverName().getString()); return null; }).join(); sleep(10); }
+            case "hfire" -> mc.submit(() -> { stonesarsenal.harness.client.HarnessClient.FIRE_KEY.setDown(a[1].equals("on")); }).join();
+            case "htap" -> mc.submit(() -> KeyMapping.click(stonesarsenal.harness.client.HarnessClient.FIRE_KEY.getKey())).join();
+            case "hstate" -> log(srv.submit(() -> { ItemStack k = stonesarsenal.jetpack.JetpackItem.worn(sp()); var w = stonesarsenal.harness.HarnessWeapons.on(k); var c = stonesarsenal.harness.HarnessCycle.of(k, w, sp().level(), 0); int n = 0; for (var e : srv.overworld().getAllEntities()) if (e instanceof com.tacz.guns.entity.EntityKineticBullet) n++;
+                    return String.format("hstate %s t=%d raised=%s ammo=%d reload=%d inAir=%d hp=%.1f", a.length > 1 ? a[1] : "", srv.overworld().getGameTime(), c == null ? "ready" : String.format("%.2f busy=%s", c.raised(), c.isBusy()), stonesarsenal.jetpack.JetpackItem.rounds(k), stonesarsenal.jetpack.JetpackItem.reloadTicksLeft(k, sp().level()), n, sp().getHealth()); }).join());
+            case "booms" -> { log(String.format("booms %s n=%d blocks=%d", a.length > 1 ? a[1] : "", booms, boomBlocks)); booms = boomBlocks = 0; }
+            // count block x0 y0 z0 x1 y1 z1
+            case "count" -> log(srv.submit(() -> { int n = 0; for (var q : net.minecraft.core.BlockPos.betweenClosed(Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]), Integer.parseInt(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]))) if (srv.overworld().getBlockState(q).is(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new ResourceLocation(a[1])))) n++; return line + " = " + n; }).join());
+            case "mobs" -> srv.submit(() -> { StringBuilder b = new StringBuilder("mobs"); for (var e : srv.overworld().getAllEntities()) if (e instanceof net.minecraft.world.entity.Mob m && m.isAlive()) b.append(String.format(" %s@%.0f,%.0f,%.0f hp=%.0f", m.getType().toShortString(), m.getX(), m.getY(), m.getZ(), m.getHealth())); log(b.toString()); }).join();
             case "quit" -> mc.stop();
             default -> log("? " + line);
         }

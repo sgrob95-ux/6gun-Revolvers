@@ -1,0 +1,39 @@
+{
+  "model": "swarm32:ammo/micro_missile",
+  "texture": "swarm32:ammo/uv/micro_missile",
+  "slot": "swarm32:ammo/slot/micro_missile",
+  "entity": {
+    "model": "swarm32:ammo_entity/micro_missile",
+    "texture": "swarm32:ammo_entity/micro_missile"
+  },
+  "particle": {
+    "name": "campfire_cosy_smoke",
+    "delta": [
+      0.02,
+      0.02,
+      0.02
+    ],
+    "speed": 0.003,
+    "life_time": 14,
+    "count": 2
+  },
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "ground": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  }
+}
