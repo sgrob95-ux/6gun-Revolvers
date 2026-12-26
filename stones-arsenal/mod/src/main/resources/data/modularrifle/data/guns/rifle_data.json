@@ -40,8 +40,8 @@
   "reload": {
     "type": "magazine",
     "feed": {
-      "empty": 2.05,
-      "tactical": 1.5
+      "empty": 2.25,
+      "tactical": 1.76
     },
     "cooldown": {
       "empty": 2.7,

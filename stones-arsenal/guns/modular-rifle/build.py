@@ -24,7 +24,7 @@ COMMON = {'bolt': 'open_bolt', 'fire_mode': ['semi'], 'draw_time': .55, 'put_awa
 DATA = {
  'rifle': {'ammo': 'tacz:308', 'ammo_amount': 20, 'extended_mag_ammo_amount': [20, 20, 20], 'rpm': 450,
     'bullet': {'life': 1, 'bullet_amount': 1, 'damage': 15, 'tracer_count_interval': 0, 'extra_damage': {'armor_ignore': .5, 'head_shot_multiplier': 1.6, 'damage_adjust': dmg(0, (45, 15), (90, 12), ('infinite', 10))}, 'speed': 340, 'gravity': .15, 'knockback': 0, 'friction': .02, 'ignite': False, 'pierce': 2},
-    'reload': {'type': 'magazine', 'feed': {'empty': 2.05, 'tactical': 1.5}, 'cooldown': {'empty': 2.7, 'tactical': 2.1}},
+    'reload': {'type': 'magazine', 'feed': {'empty': 2.25, 'tactical': 1.76}, 'cooldown': {'empty': 2.7, 'tactical': 2.1}},
     'recoil': {'pitch': T((0, (.95, 1.05)), (.15, (.9, 1.0)), (.35, (-.15, -.15)), (.5, (0, 0))), 'yaw': T((0, (-.25, .25)), (.25, (-.15, .15)), (.4, (0, 0)))}, 'inaccuracy': {'stand': 4.6, 'move': 5.4, 'sneak': 2.4, 'lie': 1.5, 'aim': .07}},
  'rifle_shotgun': {'ammo': 'tacz:12g', 'ammo_amount': 4, 'extended_mag_ammo_amount': [4, 4, 4], 'rpm': 70,
     'bullet': {'life': .6, 'bullet_amount': 9, 'damage': 32, 'tracer_count_interval': 0, 'extra_damage': {'armor_ignore': .25, 'head_shot_multiplier': 1.33, 'damage_adjust': dmg(0, (16, 32), (28, 24), ('infinite', 15))}, 'speed': 150, 'gravity': .15, 'knockback': .15, 'friction': .05, 'ignite': False, 'pierce': 1},

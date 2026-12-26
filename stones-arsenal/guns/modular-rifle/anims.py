@@ -36,24 +36,26 @@ def pumphand(p): return hand('l', (.95, 4.75, UZ-1.7+p), (.36, -.5, 1), 0, LONG)
 LHS = {'rifle': hand('l', (4.3, 5.0, -10.0), (.32, -.55, 1), 0, S8), 'shotgun': pumphand(0), 'launcher': hand('l', (1.1, 4.6, UZ-1.5), (.36, -.5, 1), 0, LONG)}
 AWAY = hand('l', (10, -6, 6), (.6, -.7, 1), 0, S8)
 
-# ---- the rifle's own magazine: pulled out to the side
+# ---- the rifle's own magazine: pulled out to the side, taken down to the belt, and a full one comes up from there
 TILT = ((-6, 9, -13), (-.6, 1.2, -4.5))              # muzzle to the left and the magazine side lifted towards the eye
+WAIST = np.array([7.5, -8.5, 6.])
 def magreload(empty):
     L = 3.0 if empty else 2.4; n = lambda *o: near(TILT, o)[0]; q = lambda *o: near(TILT, pos=o)[1]; LH = LHS['rifle']; d = (.55, -.65, .75)
-    out = {0: Z3, .42: Z3, .5: (1.2, 0, 0), .62: (6.5, -.6, .4), .78: (15, -9, 8), .98: (15, -9, 8), 1.16: (7.5, -.8, .5), 1.26: (5.2, 0, 0), 1.42: (.9, 0, 0), 1.48: Z3, L: Z3}; f = track(out)
-    grip = lambda t: held(np.array([9.6, MY-.4, MZ+.3])+f(t), d, 1.5)
-    h = {0: LH, .08: LH, .22: hand('l', (9.5, 6.0, -7), (.45, -.6, 1), 0, S7), .34: grip(0), .42: grip(0)}
-    for t in np.arange(.46, 1.5, .04): h[float(t)] = grip(t)
-    h[1.56] = held((10.6, MY-.4, MZ+.4), d, 1.5); b = {}
-    root = {0: Z3, .12: (2, 2, -3), .34: TILT[0], .5: n(1.5, 2, 4), .62: n(-2, -1, -3), 1.1: n(-1, 1, -1), 1.42: n(-1, 0, 0), 1.48: n(1, -3, -4), 1.58: n(-.5, 1, 1)}
-    pos = {0: Z3, .12: (0, -.3, .2), .34: TILT[1], .5: q(.4, 0, 0), .62: q(-.2, .1, 0), 1.1: q(-.1, .2, .1), 1.42: q(0, 0, 0), 1.48: q(-.7, .1, 0), 1.58: q(.1, 0, 0)}
-    snd = {0: S+'reload_raise', .38: S+'reload_ubgl_magout', 1.12: S+'branched_reload_magin'}
+    pivot = np.array([MX, MY, MZ]); belt = inv(TILT, WAIST)-pivot-(2, 0, 0); SEAT = 1.74
+    move, T = glide({0: Z3, .42: Z3, .56: (6.0, -.2, .2), .68: (8.0, -2.6, 1.8), .98: belt, 1.13: belt, 1.42: (7.8, -2.2, 1.4), 1.54: (5.6, 0, 0), 1.68: (.9, 0, 0), SEAT: Z3, L: Z3})
+    turn, _ = glide({0: Z3, .54: Z3, .68: (4, 6, -14), .98: (12, 18, -52), 1.13: (12, 18, -52), 1.42: (4, 6, -12), 1.54: Z3, L: Z3})
+    grip = lambda t: held(carried((9.6, MY-.4, MZ+.3), pivot, move(t), turn(t)), d, 1.5)
+    h = {0: LH, .08: LH, .22: hand('l', (9.5, 6.0, -7), (.45, -.6, 1), 0, S7), .34: grip(0), .42: grip(0), **{t: grip(t) for t in T if .42 < t <= SEAT}}
+    h[1.82] = held((10.6, MY-.4, MZ+.4), d, 1.5); b = {}
+    root = {0: Z3, .12: (2, 2, -3), .34: TILT[0], .5: n(1.5, 2, 4), .62: n(-2, -1, -3), 1.36: n(-1, 1, -1), 1.68: n(-1, 0, 0), 1.74: n(1, -3, -4), 1.84: n(-.5, 1, 1)}
+    pos = {0: Z3, .12: (0, -.3, .2), .34: TILT[1], .5: q(.4, 0, 0), .62: q(-.2, .1, 0), 1.36: q(-.1, .2, .1), 1.68: q(0, 0, 0), 1.74: q(-.7, .1, 0), 1.84: q(.1, 0, 0)}
+    snd = {0: S+'reload_raise', .38: S+'reload_ubgl_magout', 1.38: S+'branched_reload_magin'}
     if empty:                     # the lever behind the magazine lets the bolt go forward
-        e = (.6, -.5, .75); T = np.array([2.7, 10.5, -.4]); h.update({1.76: held(T+(1.4, .6, .5), e, 1.6), 1.9: held(T+(.15, 0, .2), e, 1.6), 2.0: held(T+(.1, -.5, -1.3), e, 1.6), 2.14: held(T+(2, -.8, -.8), e, 1.6), 2.5: LH, L: LH})
-        root.update({1.88: n(-1, 1, 0), 2.0: n(1.6, -2.5, -3), 2.12: n(0, 1, 1), 2.55: (1, .5, 1.5), L: Z3}); pos.update({1.88: q(0, 0, .1), 2.0: q(-.3, 0, -.5), 2.12: q(0, 0, .1), 2.55: (0, -.15, .1), L: Z3}); snd.update({1.62: S+'reload_empty_charge', 2.25: S+'reload_empty_end'})
-        b['bolt'] = {'position': keys({0: (0, 0, BACK), 1.97: (0, 0, BACK), 2.03: Z3, L: Z3}, False)}; b['lever'] = {'rotation': keys({0: (-32, 0, 0), 1.88: (-32, 0, 0), 2.0: (22, 0, 0), 2.12: Z3, L: Z3}, False)}
-    else: h.update({2.02: LH, L: LH}); root.update({1.98: (1, .5, 1.5), L: Z3}); pos.update({1.98: (0, -.15, .1), L: Z3}); snd[1.55] = S+'reload_end'
-    b.update({'root': {'rotation': keys(root), 'position': keys(pos)}, 'lefthand': hands(h), 'righthand': RH, 'magazine': {'position': keys(out, False), 'rotation': keys({0: Z3, .5: Z3, .78: (0, 25, -30), .98: (0, 25, -30), 1.2: Z3, L: Z3}, False)}, 'mag_catch': {'position': keys({0: Z3, .36: Z3, .42: (0, 0, -.18), .55: Z3, L: Z3}, False)}})
+        e = (.6, -.5, .75); K = np.array([2.7, 10.5, -.4]); h.update({1.98: held(K+(1.4, .6, .5), e, 1.6), 2.1: held(K+(.15, 0, .2), e, 1.6), 2.2: held(K+(.1, -.5, -1.3), e, 1.6), 2.34: held(K+(2, -.8, -.8), e, 1.6), 2.66: LH, L: LH})
+        root.update({2.08: n(-1, 1, 0), 2.2: n(1.6, -2.5, -3), 2.32: n(0, 1, 1), 2.7: (1, .5, 1.5), L: Z3}); pos.update({2.08: q(0, 0, .1), 2.2: q(-.3, 0, -.5), 2.32: q(0, 0, .1), 2.7: (0, -.15, .1), L: Z3}); snd.update({1.82: S+'reload_empty_charge', 2.4: S+'reload_empty_end'})
+        b['bolt'] = {'position': keys({0: (0, 0, BACK), 2.17: (0, 0, BACK), 2.23: Z3, L: Z3}, False)}; b['lever'] = {'rotation': keys({0: (-32, 0, 0), 2.08: (-32, 0, 0), 2.2: (22, 0, 0), 2.32: Z3, L: Z3}, False)}
+    else: h.update({2.16: LH, L: LH}); root.update({2.12: (1, .5, 1.5), L: Z3}); pos.update({2.12: (0, -.15, .1), L: Z3}); snd[1.78] = S+'reload_end'
+    b.update({'root': {'rotation': keys(root), 'position': keys(pos)}, 'lefthand': hands(h), 'righthand': RH, 'magazine': {'position': keys({t: move(t) for t in T}, False), 'rotation': keys({t: turn(t) for t in T}, False)}, 'mag_rounds': {'scale': step({0: 0 if empty else 1, 1.05: 1, L: 1})}, 'mag_catch': {'position': keys({0: Z3, .36: Z3, .42: (0, 0, -.18), .55: Z3, L: Z3}, False)}})
     return {'animation_length': L, 'bones': b, 'sound_effects': SND(snd)}
 
 # ---- the under-barrel weapons sit far out, so the muzzle comes up and the gun is drawn back
