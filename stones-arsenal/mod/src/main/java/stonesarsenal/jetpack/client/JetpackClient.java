@@ -33,6 +33,11 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.lwjgl.glfw.GLFW;
 import stonesarsenal.StonesArsenal;
+import stonesarsenal.harness.HarnessCycle;
+import stonesarsenal.harness.HarnessWeapon;
+import stonesarsenal.harness.HarnessWeapons;
+import stonesarsenal.harness.client.HarnessClient;
+import stonesarsenal.harness.client.HarnessModel;
 import stonesarsenal.jetpack.Jetpack;
 import stonesarsenal.jetpack.JetpackHandler;
 import stonesarsenal.jetpack.JetpackItem;
@@ -89,9 +94,14 @@ public final class JetpackClient {
     private static void onSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             for (JetpackItem item : new JetpackItem[]{Jetpack.HARNESS.get(), Jetpack.WINGED_HARNESS.get()}) {
-                ItemProperties.register(item, new ResourceLocation(StonesArsenal.ID, "guns"), (stack, level, entity, seed) -> JetpackItem.hasGuns(stack) ? 1 : 0);
+                ItemProperties.register(item, new ResourceLocation(StonesArsenal.ID, "guns"), (stack, level, entity, seed) -> icon(stack));
             }
         });
+    }
+
+    private static float icon(ItemStack pack) {
+        HarnessWeapon weapon = HarnessWeapons.on(pack);
+        return weapon != null ? weapon.icon() : JetpackItem.hasGuns(pack) ? 1 : 0;
     }
 
     private static void onOverlays(RegisterGuiOverlaysEvent event) {
@@ -209,23 +219,31 @@ public final class JetpackClient {
         }
         Track track = TRACKS.computeIfAbsent(player, key -> new Track());
         int rounds = JetpackItem.rounds(pack);
+        HarnessWeapon weapon = HarnessWeapons.on(pack);
+        HarnessModel model = weapon == null ? null : HarnessClient.model(weapon);
         // a few rounds may go in one step when the connection stutters; a big step means other guns
         if (rounds < track.rounds && track.rounds - rounds <= 30) {
-            shot(minecraft, player, pack, track);
+            if (model != null) {
+                HarnessCycle cycle = HarnessCycle.of(pack, weapon, player.level(), 0);
+                int shot = cycle == null ? 0 : (int) (cycle.elapsed() - weapon.riseTicks()) / weapon.roundTicks();
+                model.onShot(player, JetpackItem.guns(pack), weapon, Math.max(0, Math.min(shot, weapon.burst() - 1)));
+            } else {
+                shot(minecraft, player, pack, track);
+            }
         }
         track.rounds = rounds;
         boolean reloading = JetpackItem.reloadTicksLeft(pack, player.level()) > 0;
         track.reloadAge = reloading ? track.reloading ? track.reloadAge + 1 : 0 : -1;
         track.reloading = reloading;
-        String sound = switch (track.reloadAge) {
-            case 2 -> "reload_cover_open";
-            case 16 -> "reload_magout";
-            case 44 -> "reload_magin_load_belt";
-            case 74 -> "reload_empty_cover_close";
+        String sound = model != null ? track.reloading ? model.reloadSound(track.reloadAge) : null : switch (track.reloadAge) {
+            case 2 -> "m249/m249_reload_cover_open";
+            case 16 -> "m249/m249_reload_magout";
+            case 44 -> "m249/m249_reload_magin_load_belt";
+            case 74 -> "m249/m249_reload_empty_cover_close";
             default -> null;
         };
         if (sound != null) {
-            SoundPlayManager.playClientSound(player, new ResourceLocation("tacz", "m249/m249_" + sound), 1, 1, 16);
+            SoundPlayManager.playClientSound(player, new ResourceLocation("tacz", sound), 1, 1, 16);
         }
     }
 

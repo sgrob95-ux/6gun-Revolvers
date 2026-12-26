@@ -20,6 +20,8 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import stonesarsenal.harness.HarnessCycle;
+import stonesarsenal.harness.HarnessWeapons;
 import stonesarsenal.m250.M250;
 
 import java.util.HashMap;
@@ -50,7 +52,7 @@ public final class JetpackHandler {
      * A reload does not stop it: the rounds that are left keep firing until the fresh drums are in, or no reload in flight would be survivable without wings.
      */
     public static boolean canBoost(Player player, ItemStack pack) {
-        return JetpackItem.hasGuns(pack) && player.getMainHandItem().isEmpty() && player.isAlive() && !player.isSpectator() && !player.isPassenger()
+        return JetpackItem.isJetpack(pack) && player.getMainHandItem().isEmpty() && player.isAlive() && !player.isSpectator() && !player.isPassenger()
                 && !player.isSleeping() && !player.getAbilities().flying && JetpackItem.rounds(pack) > 0;
     }
 
@@ -72,15 +74,20 @@ public final class JetpackHandler {
     static void startReload(ServerPlayer player) {
         ItemStack pack = JetpackItem.worn(player);
         ItemStack guns = JetpackItem.guns(pack);
-        if (guns.isEmpty() || !player.isAlive() || player.isSpectator() || IGun.mainHandHoldGun(player) || JetpackItem.reloadTicksLeft(pack, player.level()) > 0
+        if (guns.isEmpty() || !player.isAlive() || player.isSpectator() || IGun.mainHandHoldGun(player) || JetpackItem.reloadTicksLeft(pack, player.level()) > 0 || isFiring(player, pack)
                 || JetpackItem.rounds(pack) >= JetpackItem.capacity(guns)) {
             return;
         }
         if (IGunOperator.fromLivingEntity(player).needCheckAmmo() && !((AbstractGunItem) guns.getItem()).canReload(player, guns)) {
-            player.displayClientMessage(Component.translatable("stonesarsenal.jetpack.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("stonesarsenal.jetpack.no_ammo", JetpackItem.ammoName(guns)), true);
             return;
         }
-        pack.getOrCreateTag().putLong(JetpackItem.RELOAD_UNTIL, player.level().getGameTime() + RELOAD_TICKS);
+        pack.getOrCreateTag().putLong(JetpackItem.RELOAD_UNTIL, player.level().getGameTime() + JetpackItem.reloadTicks(guns));
+    }
+
+    private static boolean isFiring(ServerPlayer player, ItemStack pack) {
+        HarnessCycle cycle = HarnessCycle.of(pack, HarnessWeapons.on(pack), player.level(), 0);
+        return cycle != null && cycle.isBusy();
     }
 
     @SubscribeEvent
