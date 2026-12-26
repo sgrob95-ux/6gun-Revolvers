@@ -26,25 +26,38 @@ import stonesarsenal.jetpack.JetpackItem;
 import stonesarsenal.jetpack.JetpackNetwork;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-/** The fire key of the weapons on the harness, and their looks. */
+/** The fire keys of the weapons on the harness, and their looks. */
 public final class HarnessClient {
     public static final KeyMapping FIRE_KEY = new KeyMapping("key.stonesarsenal.harness_fire", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.stonesarsenal");
+    /** For the second weapon, when the harness carries two. */
+    public static final KeyMapping SECOND_FIRE_KEY = new KeyMapping("key.stonesarsenal.harness_fire_second", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, "key.categories.stonesarsenal");
+    private static final KeyMapping[] KEYS = {FIRE_KEY, SECOND_FIRE_KEY};
     private static final Map<HarnessWeapon, HarnessModel> MODELS = new HashMap<>();
-    private static boolean firing;
+    private static final boolean[] FIRING = new boolean[KEYS.length];
     private static boolean rendering;
 
     private HarnessClient() {
     }
 
     public static void setup() {
-        FMLJavaModLoadingContext.get().getModEventBus().addListener((RegisterKeyMappingsEvent event) -> event.register(FIRE_KEY));
+        FMLJavaModLoadingContext.get().getModEventBus().addListener((RegisterKeyMappingsEvent event) -> {
+            for (KeyMapping key : KEYS) {
+                event.register(key);
+            }
+        });
         MinecraftForge.EVENT_BUS.register(HarnessClient.class);
     }
 
     public static void add(HarnessWeapon weapon, HarnessModel model) {
         MODELS.put(weapon, model);
+    }
+
+    /** The fire key of weapon number mount on the harness, 0 or 1. */
+    public static KeyMapping key(int mount) {
+        return KEYS[mount];
     }
 
     public static HarnessModel model(HarnessWeapon weapon) {
@@ -59,10 +72,14 @@ public final class HarnessClient {
     /** Has the player's own harness just fired this gun, so that its rounds in the air come from there? */
     public static boolean isFiring(ResourceLocation gunId) {
         LocalPlayer player = Minecraft.getInstance().player;
-        ItemStack pack = player == null ? ItemStack.EMPTY : JetpackItem.worn(player);
-        ItemStack gun = JetpackItem.guns(pack);
-        HarnessWeapon weapon = HarnessWeapons.of(gun);
-        return weapon != null && gunId.equals(IGun.getIGunOrNull(gun).getGunId(gun)) && HarnessCycle.of(pack, weapon, player.level(), 0) != null;
+        for (ItemStack pack : player == null ? List.<ItemStack>of() : JetpackItem.mounts(JetpackItem.worn(player))) {
+            ItemStack gun = JetpackItem.guns(pack);
+            HarnessWeapon weapon = HarnessWeapons.of(gun);
+            if (weapon != null && gunId.equals(IGun.getIGunOrNull(gun).getGunId(gun)) && HarnessCycle.of(pack, weapon, player.level(), 0) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @SubscribeEvent
@@ -71,29 +88,30 @@ public final class HarnessClient {
             return;
         }
         LocalPlayer player = Minecraft.getInstance().player;
-        boolean pressed = FIRE_KEY.isDown();
-        while (FIRE_KEY.consumeClick()) {
-            pressed = true;
-        }
-        if (player == null) {
-            firing = false;
-            return;
-        }
-        boolean fire = pressed && HarnessWeapons.on(JetpackItem.worn(player)) != null;
-        if (fire != firing) {
-            firing = fire;
-            JetpackNetwork.sendFire(fire);
+        List<ItemStack> mounts = player == null ? List.of() : JetpackItem.mounts(JetpackItem.worn(player));
+        for (int i = 0; i < KEYS.length; i++) {
+            boolean pressed = KEYS[i].isDown();
+            while (KEYS[i].consumeClick()) {
+                pressed = true;
+            }
+            boolean fire = pressed && i < mounts.size() && HarnessWeapons.on(mounts.get(i)) != null;
+            if (fire != FIRING[i]) {
+                FIRING[i] = fire;
+                if (player != null) {
+                    JetpackNetwork.sendFire(i, fire);
+                }
+            }
         }
     }
 
-    /** Draws the gun on the harness. The pose is the one of the wearer's body. */
-    public static void render(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity wearer, ItemStack pack, ItemStack gun, HarnessWeapon weapon, float partialTick, float headYaw, float headPitch, float bodyPitch) {
+    /** Draws one gun on the harness. pack is the one of JetpackItem.mounts it belongs to, shared tells if there are two. The pose is the one of the wearer's body. */
+    public static void render(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity wearer, ItemStack pack, ItemStack gun, HarnessWeapon weapon, boolean shared, float partialTick, float headYaw, float headPitch, float bodyPitch) {
         HarnessModel model = model(weapon);
         if (model == null) {
             return;
         }
         HarnessCycle cycle = HarnessCycle.of(pack, weapon, wearer.level(), partialTick);
-        HarnessModel.State state = new HarnessModel.State(wearer, cycle == null ? 0 : cycle.raised(), headYaw, headPitch, bodyPitch);
+        HarnessModel.State state = new HarnessModel.State(wearer, cycle == null ? 0 : cycle.raised(), headYaw, headPitch, bodyPitch, shared);
         model.drawHolder(pose, buffers, light, state);
         pose.pushPose();
         model.place(pose, state);

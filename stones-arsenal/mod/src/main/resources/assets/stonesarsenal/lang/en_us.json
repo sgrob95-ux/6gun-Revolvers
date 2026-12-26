@@ -15,9 +15,12 @@
   "stonesarsenal.jetpack.hud.hand": "Empty your hand to boost",
   "item.stonesarsenal.gun_harness.swarm32": "Swarm-32 Missile Harness",
   "item.stonesarsenal.gun_harness.mortar": "Harness Grenade Mortar",
+  "item.stonesarsenal.gun_harness.double": "Double Weapon Harness",
   "key.stonesarsenal.harness_fire": "Fire Harness Weapon",
+  "key.stonesarsenal.harness_fire_second": "Fire Second Harness Weapon",
   "stonesarsenal.harness.hud.fire": "%s to fire",
   "stonesarsenal.harness.no_room": "No room above you to fire",
   "stonesarsenal.harness.tip.fire": "%s fires it, whatever you hold. Hold the key to keep firing.",
-  "stonesarsenal.harness.tip.reload": "%s reloads it when there is no gun in your hand. You cannot fly with this one."
+  "stonesarsenal.harness.tip.reload": "%s reloads it when there is no gun in your hand. You cannot fly with this one.",
+  "stonesarsenal.harness.tip.second": "Another weapon fits next to it."
 }

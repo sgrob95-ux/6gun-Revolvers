@@ -16,8 +16,8 @@ import stonesarsenal.harness.HarnessWeapon;
 
 /** How a weapon on the harness looks and sounds. */
 public interface HarnessModel {
-    /** What the wearer is doing. raised is 0 when the weapon is down and 1 when it is up, headYaw is relative to the body, and bodyPitch is how far the body leans, all in degrees. */
-    record State(LivingEntity wearer, float raised, float headYaw, float headPitch, float bodyPitch) {
+    /** What the wearer is doing. raised is 0 when the weapon is down and 1 when it is up, headYaw is relative to the body, and bodyPitch is how far the body leans, all in degrees. shared means that there is another weapon next to it. */
+    record State(LivingEntity wearer, float raised, float headYaw, float headPitch, float bodyPitch, boolean shared) {
     }
 
     /**

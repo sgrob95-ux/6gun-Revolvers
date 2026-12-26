@@ -71,13 +71,20 @@ TOP = 1 if half[:, :12].sum() < half[:, -12:].sum() else -1            # side of
 for wings in (0, 1):
     for guns in (0, 1): icon('gun_harness' + '_elytra'*wings + '_loaded'*guns, wings, guns)
 for name, number, g, rounds, title, look in WEAPONS: icon(f'gun_harness_{name}', 0, 0, weapon(g, *look))
+def double():
+    """Two weapons, one above the other."""
+    im = Image.new('RGBA', (980, 980)); y = 20
+    for name, number, g, rounds, title, look in WEAPONS[:2]: p = weapon(g, look[0], 0); k = min(940/p.width, 450/p.height); p = p.resize((round(p.width*k), round(p.height*k)), Image.LANCZOS); im.alpha_composite(p, ((980-p.width)//2, y+(450-p.height)//2)); y += 490
+    return im
+DOUBLE = 100        # JetpackClient.java has the same
+icon('gun_harness_double', 0, 0, double())
 
 flat = lambda n: {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{n}'}}
 for n in ('gun_harness', 'gun_harness_elytra'):
-    more = [{'predicate': {f'{NS}:guns': k}, 'model': f'{NS}:item/{n}_{name}'} for name, k, *_ in sorted(WEAPONS, key=lambda q: q[1])] if n == 'gun_harness' else []     # the last one that fits counts
+    more = [{'predicate': {f'{NS}:guns': k}, 'model': f'{NS}:item/{n}_{name}'} for name, k, *_ in sorted(WEAPONS, key=lambda q: q[1])]+[{'predicate': {f'{NS}:guns': DOUBLE}, 'model': f'{NS}:item/{n}_double'}] if n == 'gun_harness' else []     # the last one that fits counts
     w(f'{A}/models/item/{n}.json', {**flat(n), 'overrides': [{'predicate': {f'{NS}:guns': 1}, 'model': f'{NS}:item/{n}_loaded'}]+more}); w(f'{A}/models/item/{n}_loaded.json', flat(n+'_loaded'))
 
-for name, *_ in WEAPONS: w(f'{A}/models/item/gun_harness_{name}.json', flat(f'gun_harness_{name}'))
+for name in [q[0] for q in WEAPONS]+['double']: w(f'{A}/models/item/gun_harness_{name}.json', flat(f'gun_harness_{name}'))
 
 pair = lambda g: {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': g if ':' in g else f'm250:{g}'}}
 PAIRS = [pair('m250_akimbo'), pair('m250_creative_akimbo')]; it = lambda i: {'item': i}
@@ -96,6 +103,6 @@ w(f'{A}/lang/en_us.json', {f'itemGroup.{NS}.jetpack': "Stone's Arsenal: Gear",
   f'{T}.tip.attach': 'Craft it with Akimbo SIG M250s to fly' + (', or with another gun that fits.' if WEAPONS else '.'), f'{T}.tip.elytra': 'Craft it with an elytra to glide as well.', f'{T}.tip.detach': 'Put it in a crafting grid alone to take it apart.',
   f'{T}.tip.rounds': '%s: %s / %s rounds', f'{T}.tip.boost': 'With an empty hand, hold %s in the air to boost, and %s as well to hover.', f'{T}.tip.reload': '%s reloads, even in flight. The rounds that are left keep firing meanwhile.',
   f'{T}.no_ammo': 'No %s left', f'{T}.hud.reload': '%s to reload', f'{T}.hud.hand': 'Empty your hand to boost',
-  **{f'item.{NS}.gun_harness.{name}': title for name, number, g, rounds, title, look in WEAPONS}, f'key.{NS}.harness_fire': 'Fire Harness Weapon', f'{H}.hud.fire': '%s to fire', f'{H}.no_room': 'No room above you to fire',
-  f'{H}.tip.fire': '%s fires it, whatever you hold. Hold the key to keep firing.', f'{H}.tip.reload': '%s reloads it when there is no gun in your hand. You cannot fly with this one.'})
+  **{f'item.{NS}.gun_harness.{name}': title for name, number, g, rounds, title, look in WEAPONS}, f'item.{NS}.gun_harness.double': 'Double Weapon Harness', f'key.{NS}.harness_fire': 'Fire Harness Weapon', f'key.{NS}.harness_fire_second': 'Fire Second Harness Weapon', f'{H}.hud.fire': '%s to fire', f'{H}.no_room': 'No room above you to fire',
+  f'{H}.tip.fire': '%s fires it, whatever you hold. Hold the key to keep firing.', f'{H}.tip.reload': '%s reloads it when there is no gun in your hand. You cannot fly with this one.', f'{H}.tip.second': 'Another weapon fits next to it.'})
 print('files', sum(len(f) for _, _, f in os.walk(A))+sum(len(f) for _, _, f in os.walk(D)))

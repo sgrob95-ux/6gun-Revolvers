@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.10.1.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.11.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -85,6 +85,7 @@ Green and grey, with the magazine and a handle sticking out to the left. Both ar
 
 ### Swarm-32 Missile Launcher
 - **Firing:** every pull of the trigger sends 8 missiles in less than a second. 32 missiles make four bursts, and a reload takes 4.3 seconds.
+- **Flight:** the missiles fly straight and do not drop.
 - **Damage:** 90 for the missile that hits and up to 60 from its explosion, which reaches 3.5 blocks. Your own explosions hurt you too.
 - **Blocks:** its explosions leave them whole.
 - **Swarm Seeker:** an attachment for the laser slot. The missiles home in on the target closest to your crosshair, monsters and players first, up to 128 blocks away. If one missile group is more than a target needs, the rest look for other targets near it.
@@ -111,8 +112,16 @@ Green and grey, with the magazine and a handle sticking out to the left. Both ar
 - R reloads with no gun in your hand, from the 40mm grenades in your inventory. The drum works here too.
 - Alone in the crafting grid, the harness gives the launcher back.
 
+### Both launchers on one harness
+Put a harness that already carries the Swarm-32 or the BGL-3 in a crafting grid with the other one. It does not matter which was first.
+
+- **X** fires the missiles and **Y** the mortar, also both at the same time. A harness with only one launcher fires it with X, whichever it is. Both keys can be changed under Controls.
+- Each launcher keeps its own ammo, attachments and pause between bursts, and the corner of the screen shows both.
+- R reloads both side by side, with no gun in your hand.
+- Alone in the crafting grid, the harness first gives the BGL-3 back, then the Swarm-32.
+
 ### Gun-Jetpack
-A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launcher), the [BGL-3](#bgl-3-burst-grenade-launcher), or a pair of Akimbo SIG M250s (normal or Creative) that point at the ground and lift you. Everything is made at a normal crafting table:
+A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launcher), the [BGL-3](#bgl-3-burst-grenade-launcher), [both of them](#both-launchers-on-one-harness), or a pair of Akimbo SIG M250s (normal or Creative) that point at the ground and lift you. Everything is made at a normal crafting table:
 
 | Make | From |
 | --- | --- |

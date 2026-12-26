@@ -21,7 +21,7 @@ import stonesarsenal.harness.HarnessWeapon;
 import stonesarsenal.harness.HarnessWeapons;
 import stonesarsenal.m250.M250;
 
-/** The gun-jetpack: a harness for the back that carries a pair of akimbo M250s, with or without an elytra. Without one it also takes the weapons of stonesarsenal.harness. */
+/** The gun-jetpack: a harness for the back that carries a pair of akimbo M250s, with or without an elytra. Without one it also takes one or two weapons of stonesarsenal.harness. */
 public final class Jetpack {
     private static final DeferredRegister<net.minecraft.world.item.Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, StonesArsenal.ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, StonesArsenal.ID);
@@ -43,6 +43,12 @@ public final class Jetpack {
                 for (HarnessWeapon weapon : HarnessWeapons.all()) {
                     ItemStack pack = new ItemStack(HARNESS.get());
                     JetpackItem.setGuns(pack, weapon.sample());
+                    output.accept(pack);
+                }
+                if (HarnessWeapons.all().size() > 1) {
+                    ItemStack pack = new ItemStack(HARNESS.get());
+                    JetpackItem.add(pack, HarnessWeapons.all().get(0).sample());
+                    JetpackItem.add(pack, HarnessWeapons.all().get(1).sample());
                     output.accept(pack);
                 }
             }).build());

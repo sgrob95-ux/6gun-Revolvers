@@ -27,7 +27,7 @@ public final class AttachRecipe extends ShapelessRecipe {
         }
         ItemStack pack = find(grid, Part.HARNESS);
         ItemStack guns = find(grid, Part.GUNS);
-        if (JetpackItem.hasGuns(pack) && !guns.isEmpty()) {
+        if (!guns.isEmpty() && !JetpackItem.canAdd(pack, guns)) {
             return false;
         }
         // nobody flies with a weapon that is not the jetpack
@@ -54,7 +54,7 @@ public final class AttachRecipe extends ShapelessRecipe {
                 gun.setHeatAmount(guns, 0);
                 gun.setOverheatLocked(guns, false);
             }
-            JetpackItem.setGuns(pack, guns);
+            JetpackItem.add(pack, guns);
         }
         return pack;
     }

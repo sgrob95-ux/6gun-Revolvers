@@ -37,6 +37,8 @@ import java.util.List;
 public final class JetpackItem extends Item implements Equipable {
     static final String GUNS = "Guns";
     static final String RELOAD_UNTIL = "ReloadUntil";
+    /** A second weapon beside the first, with everything about it: the same keys as a harness that carries only that one. */
+    private static final String SECOND = "Second";
     private final boolean winged;
 
     JetpackItem(boolean winged) {
@@ -72,9 +74,65 @@ public final class JetpackItem extends Item implements Equipable {
         if (guns.isEmpty()) {
             pack.removeTagKey(GUNS);
             pack.removeTagKey(RELOAD_UNTIL);
+            pack.removeTagKey(SECOND);
             HarnessCycle.clear(pack);
         } else {
             pack.getOrCreateTag().put(GUNS, guns.save(new CompoundTag()));
+        }
+    }
+
+    /** Does it carry two weapons from stonesarsenal.harness? */
+    public static boolean isDouble(ItemStack pack) {
+        return hasGuns(pack) && pack.getTag().contains(SECOND, Tag.TAG_COMPOUND);
+    }
+
+    /**
+     * The harness once for each gun on it, in the order of the fire keys. Everything that takes a harness works on these too, and what is changed
+     * in one of them is changed in the harness: the second shares the part of the harness's NBT that belongs to the second weapon.
+     */
+    public static List<ItemStack> mounts(ItemStack pack) {
+        if (!hasGuns(pack)) {
+            return List.of();
+        }
+        if (!isDouble(pack)) {
+            return List.of(pack);
+        }
+        ItemStack second = new ItemStack(Jetpack.HARNESS.get());
+        second.setTag(pack.getTag().getCompound(SECOND));
+        return List.of(pack, second);
+    }
+
+    /** Can this gun go on this harness as it is? Two different weapons can share one, but nobody flies with a weapon. */
+    static boolean canAdd(ItemStack pack, ItemStack gun) {
+        if (!hasGuns(pack)) {
+            return true;
+        }
+        HarnessWeapon first = HarnessWeapons.on(pack);
+        HarnessWeapon other = HarnessWeapons.of(gun);
+        return first != null && other != null && first != other && !isDouble(pack);
+    }
+
+    /** Puts the gun on, next to the one that may be there. The weapon with the lower number is always the first, however they were put on. */
+    static void add(ItemStack pack, ItemStack gun) {
+        if (!hasGuns(pack)) {
+            setGuns(pack, gun);
+            return;
+        }
+        ItemStack there = guns(pack);
+        boolean before = HarnessWeapons.of(gun).icon() < HarnessWeapons.of(there).icon();
+        setGuns(pack, ItemStack.EMPTY);
+        setGuns(pack, before ? gun : there);
+        CompoundTag second = new CompoundTag();
+        second.put(GUNS, (before ? there : gun).save(new CompoundTag()));
+        pack.getOrCreateTag().put(SECOND, second);
+    }
+
+    /** Takes off the gun that detaching gives back: the second if there is one. */
+    static void removeLast(ItemStack pack) {
+        if (isDouble(pack)) {
+            pack.removeTagKey(SECOND);
+        } else {
+            setGuns(pack, ItemStack.EMPTY);
         }
     }
 
@@ -112,7 +170,7 @@ public final class JetpackItem extends Item implements Equipable {
     @Override
     public Component getName(ItemStack stack) {
         HarnessWeapon weapon = HarnessWeapons.on(stack);
-        return Component.translatable(this.getDescriptionId() + (weapon != null ? "." + weapon.name() : hasGuns(stack) ? ".loaded" : ""));
+        return Component.translatable(this.getDescriptionId() + (isDouble(stack) ? ".double" : weapon != null ? "." + weapon.name() : hasGuns(stack) ? ".loaded" : ""));
     }
 
     @Override
@@ -121,9 +179,17 @@ public final class JetpackItem extends Item implements Equipable {
         if (guns.isEmpty()) {
             lines.add(Component.translatable("stonesarsenal.jetpack.tip.attach").withStyle(ChatFormatting.GRAY));
         } else if (HarnessWeapons.of(guns) != null) {
-            lines.add(Component.translatable("stonesarsenal.jetpack.tip.rounds", guns.getHoverName(), rounds(stack), capacity(guns)).withStyle(ChatFormatting.GOLD));
-            lines.add(Component.translatable("stonesarsenal.harness.tip.fire", Component.keybind("key.stonesarsenal.harness_fire")).withStyle(ChatFormatting.GRAY));
+            String key = "key.stonesarsenal.harness_fire";
+            for (ItemStack mount : mounts(stack)) {
+                ItemStack gun = guns(mount);
+                lines.add(Component.translatable("stonesarsenal.jetpack.tip.rounds", gun.getHoverName(), rounds(mount), capacity(gun)).withStyle(ChatFormatting.GOLD));
+                lines.add(Component.translatable("stonesarsenal.harness.tip.fire", Component.keybind(key)).withStyle(ChatFormatting.GRAY));
+                key = "key.stonesarsenal.harness_fire_second";
+            }
             lines.add(Component.translatable("stonesarsenal.harness.tip.reload", Component.keybind("key.tacz.reload.desc")).withStyle(ChatFormatting.GRAY));
+            if (!isDouble(stack)) {
+                lines.add(Component.translatable("stonesarsenal.harness.tip.second").withStyle(ChatFormatting.GRAY));
+            }
         } else {
             String variant = M250.variant(guns);
             lines.add(Component.translatable("stonesarsenal.jetpack.tip.rounds", Component.translatable("m250.gun." + variant + ".name"), rounds(stack), capacity(guns))

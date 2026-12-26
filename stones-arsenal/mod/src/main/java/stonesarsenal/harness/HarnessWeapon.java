@@ -17,7 +17,7 @@ public interface HarnessWeapon {
     /** Short name in language keys (item.stonesarsenal.gun_harness.NAME), recipes and icons. */
     String name();
 
-    /** Which picture the harness item shows with this gun. Every weapon needs a number of its own, from 2 up; 1 is the jetpack. */
+    /** Which picture the harness item shows with this gun. Every weapon needs a number of its own, from 2 to 99; 1 is the jetpack. Of two weapons on one harness, the lower number gets the first fire key. */
     int icon();
 
     boolean fits(ItemStack gun);

@@ -23,7 +23,7 @@
     "damage": 90,
     "tracer_count_interval": -1,
     "speed": 44,
-    "gravity": 0.006,
+    "gravity": 0,
     "knockback": 0.1,
     "friction": 0.002,
     "ignite": false,

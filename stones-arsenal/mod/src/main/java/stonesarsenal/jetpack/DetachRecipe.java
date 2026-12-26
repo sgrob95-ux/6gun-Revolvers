@@ -12,7 +12,9 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
-/** A harness alone in the grid gives back its guns, and without guns its elytra. The rest of it stays in the grid. */
+import java.util.List;
+
+/** A harness alone in the grid gives back its guns, one weapon at a time, and without guns its elytra. The rest of it stays in the grid. */
 public final class DetachRecipe extends CustomRecipe {
     DetachRecipe(ResourceLocation id, CraftingBookCategory category) {
         super(id, category);
@@ -31,7 +33,8 @@ public final class DetachRecipe extends CustomRecipe {
         }
         ItemStack pack = grid.getItem(slot);
         if (JetpackItem.hasGuns(pack)) {
-            return JetpackItem.guns(pack);
+            List<ItemStack> mounts = JetpackItem.mounts(pack);
+            return JetpackItem.guns(mounts.get(mounts.size() - 1));
         }
         if (!((JetpackItem) pack.getItem()).isWinged()) {
             return ItemStack.EMPTY;
@@ -50,7 +53,7 @@ public final class DetachRecipe extends CustomRecipe {
             ItemStack pack = grid.getItem(slot);
             if (JetpackItem.hasGuns(pack)) {
                 ItemStack bare = pack.copyWithCount(1);
-                JetpackItem.setGuns(bare, ItemStack.EMPTY);
+                JetpackItem.removeLast(bare);
                 left.set(slot, bare);
             } else {
                 left.set(slot, new ItemStack(Jetpack.HARNESS.get()));

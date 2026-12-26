@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import stonesarsenal.harness.HarnessShot;
 import stonesarsenal.harness.HarnessWeapon;
+import stonesarsenal.jetpack.JetpackItem;
 import stonesarsenal.mixin.burstgl.MortarFlight;
 
 import java.util.Map;
@@ -92,7 +93,7 @@ public final class Mortar implements HarnessWeapon {
     /** Above and behind the right shoulder, see MortarModel. */
     @Override
     public Vec3 muzzle(Player player, int shot) {
-        Vec3 right = Vec3.directionFromRotation(0, player.yBodyRot + 90).scale(0.18);
+        Vec3 right = Vec3.directionFromRotation(0, player.yBodyRot + 90).scale(JetpackItem.isDouble(JetpackItem.worn(player)) ? 0.33 : 0.18);
         Vec3 back = Vec3.directionFromRotation(0, player.yBodyRot).scale(player.isCrouching() ? -0.6 : -0.42);
         return player.position().add(right).add(back).add(0, player.isCrouching() ? 1.8 : 2.1, 0);
     }

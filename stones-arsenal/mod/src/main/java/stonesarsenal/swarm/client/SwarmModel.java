@@ -26,6 +26,8 @@ public final class SwarmModel implements HarnessModel {
     /** All in pixels of the wearer's model: the middle of the box when it is down and when it is up, and the mast. */
     private static final float DOWN_Y = 6, DOWN_Z = 6.6F;
     private static final float UP_Y = -13;
+    /** With another weapon at the right shoulder, box and mast sit this far to the left until the box is up. */
+    private static final float ASIDE = 1.6F;
     private static final float MAST_Z = 3.5F;
     private static final float MAST_BOTTOM = 9;
     private static final float HALF_HEIGHT = 1.8F;
@@ -60,7 +62,7 @@ public final class SwarmModel implements HarnessModel {
     @Override
     public void place(PoseStack pose, State state) {
         float swing = swing(state);
-        pose.translate(0, Mth.lerp(lift(state), DOWN_Y, UP_Y) / 16, Mth.lerp(swing, DOWN_Z, 0) / 16);
+        pose.translate(state.shared() ? ASIDE * (1 - swing) / 16 : 0, Mth.lerp(lift(state), DOWN_Y, UP_Y) / 16, Mth.lerp(swing, DOWN_Z, 0) / 16);
         pose.mulPose(Axis.XP.rotationDegrees(-state.bodyPitch() * swing));
         pose.mulPose(Axis.YP.rotationDegrees(state.headYaw() * swing));
         pose.mulPose(Axis.XP.rotationDegrees(Mth.clamp(state.headPitch(), -MOST_UP, MOST_DOWN) * swing));
@@ -75,7 +77,7 @@ public final class SwarmModel implements HarnessModel {
         float top = Mth.lerp(lift(state), DOWN_Y, UP_Y) + HALF_HEIGHT;
         for (int side = -1; side <= 1; side += 2) {
             pose.pushPose();
-            pose.translate(side * 1.6F / 16, top / 16, MAST_Z / 16);
+            pose.translate((side * 1.6F + (state.shared() ? ASIDE * (1 - swing(state)) : 0)) / 16, top / 16, MAST_Z / 16);
             pose.scale(1, MAST_BOTTOM - top, 1);
             this.mast.render(pose, buffers.getBuffer(RenderType.armorCutoutNoCull(TEXTURE)), light, OverlayTexture.NO_OVERLAY);
             pose.popPose();

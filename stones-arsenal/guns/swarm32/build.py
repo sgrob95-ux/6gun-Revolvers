@@ -21,7 +21,7 @@ w(f'{D}/data/guns/swarm32_data.json', {
     'ammo': f'{NS}:micro_missile', 'ammo_amount': 32, 'extended_mag_ammo_amount': [32, 32, 32], 'bolt': 'open_bolt', 'rpm': 600, 'fire_mode': ['burst'],
     'burst_data': {'continuous_shoot': False, 'count': 8, 'bpm': 600, 'min_interval': 1.9},
     # 90 for the missile that hits and 60 from the explosion, which stonesarsenal.blast.Blast hands out
-    'bullet': {'life': 8, 'bullet_amount': 1, 'damage': 90, 'tracer_count_interval': -1, 'speed': 44, 'gravity': .006, 'knockback': .1, 'friction': .002, 'ignite': False, 'pierce': 1,
+    'bullet': {'life': 8, 'bullet_amount': 1, 'damage': 90, 'tracer_count_interval': -1, 'speed': 44, 'gravity': 0, 'knockback': .1, 'friction': .002, 'ignite': False, 'pierce': 1,
         'extra_damage': {'armor_ignore': .5, 'head_shot_multiplier': 1.0, 'damage_adjust': [{'distance': 'infinite', 'damage': 90}]},
         'explosion': {'explode': True, 'damage': 60, 'radius': 3.5, 'knockback': False, 'destroy_block': False, 'delay': 30}},
     'reload': {'type': 'magazine', 'feed': {'empty': 1.75, 'tactical': 1.75}, 'cooldown': {'empty': 4.3, 'tactical': 4.3}},

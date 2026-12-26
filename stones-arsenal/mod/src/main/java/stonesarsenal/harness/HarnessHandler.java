@@ -16,28 +16,29 @@ import net.minecraftforge.fml.LogicalSide;
 import stonesarsenal.jetpack.JetpackItem;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Server side: runs the cycle of the weapon on the harness. */
+/** Server side: runs the cycles of the weapons on the harness. */
 public final class HarnessHandler {
-    /** Players who hold the fire key. */
-    private static final Set<UUID> FIRING = new HashSet<>();
+    /** Players who hold the fire key of the first and of the second weapon. */
+    private static final List<Set<UUID>> FIRING = List.of(new HashSet<>(), new HashSet<>());
 
     private HarnessHandler() {
     }
 
-    public static void setFiring(ServerPlayer player, boolean on) {
+    public static void setFiring(ServerPlayer player, int mount, boolean on) {
         if (!on) {
-            FIRING.remove(player.getUUID());
+            FIRING.get(mount).remove(player.getUUID());
             return;
         }
-        FIRING.add(player.getUUID());
+        FIRING.get(mount).add(player.getUUID());
         // now and not in the next tick, or a short tap could be over before anybody looks
-        ItemStack pack = JetpackItem.worn(player);
-        HarnessWeapon weapon = HarnessWeapons.on(pack);
+        List<ItemStack> mounts = JetpackItem.mounts(JetpackItem.worn(player));
+        HarnessWeapon weapon = mount < mounts.size() ? HarnessWeapons.on(mounts.get(mount)) : null;
         if (weapon != null) {
-            start(player, pack, weapon, true);
+            start(player, mounts.get(mount), weapon, true);
         }
     }
 
@@ -46,14 +47,19 @@ public final class HarnessHandler {
         if (event.phase != TickEvent.Phase.END || event.side != LogicalSide.SERVER || !(event.player instanceof ServerPlayer player)) {
             return;
         }
-        ItemStack pack = JetpackItem.worn(player);
-        HarnessWeapon weapon = HarnessWeapons.on(pack);
-        if (weapon == null) {
-            return;
+        List<ItemStack> mounts = JetpackItem.mounts(JetpackItem.worn(player));
+        for (int i = 0; i < mounts.size(); i++) {
+            HarnessWeapon weapon = HarnessWeapons.on(mounts.get(i));
+            if (weapon != null) {
+                run(player, mounts.get(i), weapon, FIRING.get(i).contains(player.getUUID()));
+            }
         }
+    }
+
+    private static void run(ServerPlayer player, ItemStack pack, HarnessWeapon weapon, boolean firing) {
         HarnessCycle cycle = HarnessCycle.of(pack, weapon, player.level(), 0);
         if (cycle == null) {
-            if (FIRING.contains(player.getUUID())) {
+            if (firing) {
                 start(player, pack, weapon, false);
             }
             return;
@@ -73,7 +79,7 @@ public final class HarnessHandler {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        FIRING.remove(event.getEntity().getUUID());
+        FIRING.forEach(players -> players.remove(event.getEntity().getUUID()));
     }
 
     private static boolean canFire(ServerPlayer player) {

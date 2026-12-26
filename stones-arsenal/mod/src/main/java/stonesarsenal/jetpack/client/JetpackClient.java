@@ -43,6 +43,7 @@ import stonesarsenal.jetpack.JetpackHandler;
 import stonesarsenal.jetpack.JetpackItem;
 import stonesarsenal.jetpack.JetpackNetwork;
 
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -65,9 +66,9 @@ public final class JetpackClient {
     private static boolean pressedOnGround;
     private static boolean wasOnGround;
     private static boolean boosting;
-    private static final Map<Player, Track> TRACKS = new WeakHashMap<>();
+    private static final Map<Player, Track[]> TRACKS = new WeakHashMap<>();
 
-    /** What was last seen of a player's guns. Every round that disappears from them is a shot. */
+    /** What was last seen of the guns on one mount of a player's harness. Every round that disappears from them is a shot. */
     static final class Track {
         int rounds = -1;
         boolean left;
@@ -99,7 +100,13 @@ public final class JetpackClient {
         });
     }
 
+    /** The picture of a harness with two weapons, the same number as in guns/gun-jetpack/build.py. */
+    private static final int DOUBLE_ICON = 100;
+
     private static float icon(ItemStack pack) {
+        if (JetpackItem.isDouble(pack)) {
+            return DOUBLE_ICON;
+        }
         HarnessWeapon weapon = HarnessWeapons.on(pack);
         return weapon != null ? weapon.icon() : JetpackItem.hasGuns(pack) ? 1 : 0;
     }
@@ -125,7 +132,7 @@ public final class JetpackClient {
     }
 
     static Track track(LivingEntity wearer) {
-        return wearer instanceof Player player ? TRACKS.get(player) : null;
+        return wearer instanceof Player player ? TRACKS.containsKey(player) ? TRACKS.get(player)[0] : null : null;
     }
 
     public static boolean isBoosting() {
@@ -217,7 +224,18 @@ public final class JetpackClient {
             TRACKS.remove(player);
             return;
         }
-        Track track = TRACKS.computeIfAbsent(player, key -> new Track());
+        Track[] tracks = TRACKS.computeIfAbsent(player, key -> new Track[]{new Track(), new Track()});
+        List<ItemStack> mounts = JetpackItem.mounts(pack);
+        for (int i = 0; i < tracks.length; i++) {
+            if (i < mounts.size()) {
+                watch(minecraft, player, mounts.get(i), tracks[i]);
+            } else {
+                tracks[i] = new Track();
+            }
+        }
+    }
+
+    private static void watch(Minecraft minecraft, Player player, ItemStack pack, Track track) {
         int rounds = JetpackItem.rounds(pack);
         HarnessWeapon weapon = HarnessWeapons.on(pack);
         HarnessModel model = weapon == null ? null : HarnessClient.model(weapon);

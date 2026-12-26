@@ -12,11 +12,13 @@ public final class MortarModel implements HarnessModel {
     private static final float SHOULDER = -1.5F;
     /** In pixels of the player model: how far from the spine and from the back the bore is. */
     private static final float SIDE = 3.1F;
+    /** The same with another weapon on the back. Mortar.muzzle has to fit. */
+    private static final float SHARED_SIDE = 5.6F;
     private static final float DEPTH = 5.8F;
 
     @Override
     public void place(PoseStack pose, State state) {
-        pose.translate(-SIDE / 16, 0, DEPTH / 16);
+        pose.translate(-(state.shared() ? SHARED_SIDE : SIDE) / 16, 0, DEPTH / 16);
         pose.mulPose(Axis.ZP.rotationDegrees(180));
         pose.mulPose(Axis.XP.rotationDegrees(90));
         // the sights face the back, so that the magazine has room

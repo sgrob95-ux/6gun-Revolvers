@@ -72,17 +72,28 @@ public final class JetpackHandler {
     }
 
     static void startReload(ServerPlayer player) {
-        ItemStack pack = JetpackItem.worn(player);
-        ItemStack guns = JetpackItem.guns(pack);
-        if (guns.isEmpty() || !player.isAlive() || player.isSpectator() || IGun.mainHandHoldGun(player) || JetpackItem.reloadTicksLeft(pack, player.level()) > 0 || isFiring(player, pack)
-                || JetpackItem.rounds(pack) >= JetpackItem.capacity(guns)) {
+        if (!player.isAlive() || player.isSpectator() || IGun.mainHandHoldGun(player)) {
             return;
         }
-        if (IGunOperator.fromLivingEntity(player).needCheckAmmo() && !((AbstractGunItem) guns.getItem()).canReload(player, guns)) {
-            player.displayClientMessage(Component.translatable("stonesarsenal.jetpack.no_ammo", JetpackItem.ammoName(guns)), true);
-            return;
+        // two weapons reload side by side, each as long as it takes
+        boolean reloading = false;
+        ItemStack missing = ItemStack.EMPTY;
+        for (ItemStack pack : JetpackItem.mounts(JetpackItem.worn(player))) {
+            ItemStack guns = JetpackItem.guns(pack);
+            if (JetpackItem.reloadTicksLeft(pack, player.level()) > 0) {
+                reloading = true;
+            } else if (isFiring(player, pack) || JetpackItem.rounds(pack) >= JetpackItem.capacity(guns)) {
+                continue;
+            } else if (IGunOperator.fromLivingEntity(player).needCheckAmmo() && !((AbstractGunItem) guns.getItem()).canReload(player, guns)) {
+                missing = missing.isEmpty() ? guns : missing;
+            } else {
+                pack.getOrCreateTag().putLong(JetpackItem.RELOAD_UNTIL, player.level().getGameTime() + JetpackItem.reloadTicks(guns));
+                reloading = true;
+            }
         }
-        pack.getOrCreateTag().putLong(JetpackItem.RELOAD_UNTIL, player.level().getGameTime() + JetpackItem.reloadTicks(guns));
+        if (!reloading && !missing.isEmpty()) {
+            player.displayClientMessage(Component.translatable("stonesarsenal.jetpack.no_ammo", JetpackItem.ammoName(missing)), true);
+        }
     }
 
     private static boolean isFiring(ServerPlayer player, ItemStack pack) {
@@ -96,8 +107,10 @@ public final class JetpackHandler {
             return;
         }
         ItemStack pack = JetpackItem.worn(player);
-        if (JetpackItem.hasGuns(pack) && pack.getTag().contains(JetpackItem.RELOAD_UNTIL) && JetpackItem.reloadTicksLeft(pack, player.level()) == 0) {
-            finishReload(player, pack);
+        for (ItemStack mount : JetpackItem.mounts(pack)) {
+            if (mount.getTag().contains(JetpackItem.RELOAD_UNTIL) && JetpackItem.reloadTicksLeft(mount, player.level()) == 0) {
+                finishReload(player, mount);
+            }
         }
         Flight flight = FLIGHTS.get(player.getUUID());
         if (flight == null) {

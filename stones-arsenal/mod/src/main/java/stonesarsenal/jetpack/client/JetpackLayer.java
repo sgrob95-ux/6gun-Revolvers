@@ -91,7 +91,13 @@ public final class JetpackLayer<T extends LivingEntity, M extends HumanoidModel<
         HarnessWeapon weapon = HarnessWeapons.of(guns);
         if (weapon != null) {
             float bodyPitch = this.getParentModel().body.xRot * 180 / (float) Math.PI;
-            HarnessClient.render(pose, buffers, light, wearer, pack, guns, weapon, partialTick, headYaw, headPitch, bodyPitch);
+            for (ItemStack mount : JetpackItem.mounts(pack)) {
+                ItemStack gun = JetpackItem.guns(mount);
+                HarnessWeapon its = HarnessWeapons.of(gun);
+                if (its != null) {
+                    HarnessClient.render(pose, buffers, light, wearer, mount, gun, its, JetpackItem.isDouble(pack), partialTick, headYaw, headPitch, bodyPitch);
+                }
+            }
         } else if (variant != null) {
             // the pair is one item; on the back it is drawn as two single guns, which carry the same attachments
             IGun.getIGunOrNull(guns).setGunId(guns, new ResourceLocation(M250.ID, M250.isCreative(variant) ? "m250_creative" : "m250"));

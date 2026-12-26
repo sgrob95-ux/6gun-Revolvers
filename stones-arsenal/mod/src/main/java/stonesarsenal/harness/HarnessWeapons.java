@@ -44,7 +44,7 @@ public final class HarnessWeapons {
         return null;
     }
 
-    /** The weapon on this harness, or null. */
+    /** The weapon on this harness, or null. If there are two it is the first, see {@link JetpackItem#mounts}. */
     @Nullable
     public static HarnessWeapon on(ItemStack pack) {
         return JetpackItem.hasGuns(pack) ? of(JetpackItem.guns(pack)) : null;
