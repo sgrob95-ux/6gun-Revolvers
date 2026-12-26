@@ -1,0 +1,8 @@
+{
+  "name": "modularrifle.gun.rifle_shotgun.name",
+  "display": "modularrifle:rifle_shotgun_display",
+  "data": "modularrifle:rifle_shotgun_data",
+  "tooltip": "modularrifle.gun.rifle_shotgun.desc",
+  "type": "modularrifle_underbarrel",
+  "sort": 61
+}

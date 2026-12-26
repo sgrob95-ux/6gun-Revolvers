@@ -1,0 +1,8 @@
+{
+  "name": "modularrifle.attachment.underbarrel_launcher.name",
+  "tooltip": "modularrifle.attachment.underbarrel_launcher.desc",
+  "display": "modularrifle:underbarrel_launcher_display",
+  "data": "modularrifle:underbarrel_launcher_data",
+  "type": "grip",
+  "sort": 93
+}

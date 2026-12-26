@@ -1,0 +1,9 @@
+{
+  "slot": "modularrifle:attachment/slot/underbarrel_launcher",
+  "model": "modularrifle:attachment/underbarrel_launcher_geo",
+  "texture": "modularrifle:attachment/uv/underbarrel_launcher",
+  "sounds": {
+    "install": "tacz:attachments/attachment_general_b",
+    "uninstall": "tacz:attachments/attachment_general_uninstall"
+  }
+}

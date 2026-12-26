@@ -1,0 +1,11 @@
+{
+  "version": "1.6.0",
+  "name": "pack.modularrifle.name",
+  "desc": "pack.modularrifle.desc",
+  "license": "All rights reserved",
+  "authors": [
+    "stone"
+  ],
+  "date": "2026-12-26",
+  "logo": "modularrifle:textures/pack.png"
+}

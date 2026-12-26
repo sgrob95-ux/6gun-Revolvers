@@ -1,0 +1,8 @@
+{
+  "name": "modularrifle.attachment.flashlight.name",
+  "tooltip": "modularrifle.attachment.flashlight.desc",
+  "display": "modularrifle:flashlight_display",
+  "data": "modularrifle:flashlight_data",
+  "type": "stock",
+  "sort": 91
+}

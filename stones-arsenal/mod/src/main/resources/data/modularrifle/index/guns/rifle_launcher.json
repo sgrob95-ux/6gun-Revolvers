@@ -1,0 +1,8 @@
+{
+  "name": "modularrifle.gun.rifle_launcher.name",
+  "display": "modularrifle:rifle_launcher_display",
+  "data": "modularrifle:rifle_launcher_data",
+  "tooltip": "modularrifle.gun.rifle_launcher.desc",
+  "type": "modularrifle_underbarrel",
+  "sort": 62
+}

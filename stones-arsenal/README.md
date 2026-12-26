@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.5.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.6.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -24,6 +24,7 @@ If an old jar is still in `mods`, the game stops on an error screen that names i
 | SIG M250 Enhanced LMG (6.8x51mm) | yes | bipod on blocks or while crawling, overheats, pushes you back |
 | SIG M250 (Creative) | yes | never overheats or pushes back, no recipe |
 | M150 Sniper Rifle (150 caliber) | no | one round, then reload, or 8 with the sideways magazine; bipod on blocks or while crawling; 200 damage, 500 to the head |
+| Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 
 Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Triple Barrel. The M250 also takes every other attachment.
@@ -34,6 +35,22 @@ Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Tripl
 - **Sideways Magazine:** an attachment that sticks out of the left side and holds 8 rounds. The bolt is worked by itself after every shot, about 37 shots a minute, and you can keep aiming meanwhile. Reloading changes the whole magazine. Without it the rifle takes one round at a time as before.
 - Mobs stay visible through the scope beyond the usual 65 blocks. Minecraft itself only sends monsters to the player up to about 128 blocks away.
 - The rifle is made at the gun smith table, the scope and the magazine at the attachment workbench and the 150 caliber rounds at the ammo workbench.
+
+### Modular Rifle
+Green and grey, with the magazine and a handle sticking out to the left. Both are part of the rifle. Everything else is an attachment:
+
+| Place | Fits |
+| --- | --- |
+| On top | TaCZ's scopes and sights |
+| Front | Modular Suppressor, and TaCZ's suppressors and muzzle brakes for rifles |
+| Right side | TaCZ's lasers |
+| Below the grips | Modular Flashlight |
+| Under the barrel | Under-Barrel Shotgun or Under-Barrel Grenade Launcher. The front of the rifle gets longer for them |
+
+- **Under-barrel weapons:** press B to change between the rifle and the weapon below it. Then the trigger, R and the ammo counter belong to that weapon. The shotgun holds four 12 gauge shells, the launcher one 40 mm grenade, both TaCZ's own ammo. Each part remembers what is loaded in it. Taking the weapon off gives you its rounds back.
+- **Flashlight:** press J to turn it on and off. It lights up the world where you point it, up to 40 blocks away, and players nearby who have the mod see that too. The light is only for the eyes: it does not keep monsters from spawning.
+- B and J can be changed under Controls.
+- The rifle is made at the gun smith table, its attachments at the attachment workbench. In TaCZ's lists the flashlight is under stocks and the under-barrel weapons are under grips.
 
 ### M202 Quad Rocket Launcher
 - **Firing:** 8 rockets, two behind each other in each of the four tubes. Hold the trigger and all of them are gone in 2 seconds. The fire mode key switches to single shots.

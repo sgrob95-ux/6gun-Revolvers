@@ -1,0 +1,8 @@
+{
+  "name": "modularrifle.attachment.underbarrel_shotgun.name",
+  "tooltip": "modularrifle.attachment.underbarrel_shotgun.desc",
+  "display": "modularrifle:underbarrel_shotgun_display",
+  "data": "modularrifle:underbarrel_shotgun_data",
+  "type": "grip",
+  "sort": 92
+}

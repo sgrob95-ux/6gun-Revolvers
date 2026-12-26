@@ -1,0 +1,8 @@
+{
+  "name": "modularrifle.attachment.suppressor.name",
+  "tooltip": "modularrifle.attachment.suppressor.desc",
+  "display": "modularrifle:suppressor_display",
+  "data": "modularrifle:suppressor_data",
+  "type": "muzzle",
+  "sort": 90
+}

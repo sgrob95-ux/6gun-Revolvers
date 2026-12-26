@@ -1,0 +1,9 @@
+{
+  "slot": "modularrifle:attachment/slot/flashlight",
+  "model": "modularrifle:attachment/flashlight_geo",
+  "texture": "modularrifle:attachment/uv/flashlight",
+  "sounds": {
+    "install": "tacz:attachments/attachment_general_b",
+    "uninstall": "tacz:attachments/attachment_general_uninstall"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "modularrifle.gun.rifle.name",
+  "display": "modularrifle:rifle_display",
+  "data": "modularrifle:rifle_data",
+  "tooltip": "modularrifle.gun.rifle.desc",
+  "type": "rifle",
+  "sort": 60
+}

@@ -126,7 +126,7 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    compileOnly files('libs/tacz-1.2.0.jar', 'libs/luaj-core-3.0.8-figura.jar', 'libs/simplebedrockmodel-2.6.3-forge-mc1.20.1.jar', 'libs/mixinextras-forge-0.3.6.jar')
+    compileOnly files('libs/tacz-1.2.0.jar', 'libs/luaj-core-3.0.8-figura.jar', 'libs/simplebedrockmodel-2.6.3-forge-mc1.20.1.jar', 'libs/mae-1.1.4.jar', 'libs/mixinextras-forge-0.3.6.jar')
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

@@ -1,0 +1,9 @@
+{
+  "slot": "modularrifle:attachment/slot/underbarrel_shotgun",
+  "model": "modularrifle:attachment/underbarrel_shotgun_geo",
+  "texture": "modularrifle:attachment/uv/underbarrel_shotgun",
+  "sounds": {
+    "install": "tacz:attachments/attachment_general_b",
+    "uninstall": "tacz:attachments/attachment_general_uninstall"
+  }
+}
