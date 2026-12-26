@@ -32,21 +32,20 @@ public final class Jetpack {
     public static final RegistryObject<RecipeSerializer<AttachRecipe>> ATTACH = RECIPES.register("attach_to_harness", AttachRecipe.Serializer::new);
     public static final RegistryObject<RecipeSerializer<DetachRecipe>> DETACH = RECIPES.register("detach_from_harness", () -> new SimpleCraftingRecipeSerializer<>(DetachRecipe::new));
 
-    static {
-        TABS.register("jetpack", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.stonesarsenal.jetpack"))
-                .icon(() -> loaded(HARNESS.get(), "m250_akimbo", 200)).displayItems((parameters, output) -> {
-                    for (JetpackItem item : new JetpackItem[]{HARNESS.get(), WINGED_HARNESS.get()}) {
-                        output.accept(item);
-                        output.accept(loaded(item, "m250_akimbo", 200));
-                        output.accept(loaded(item, "m250_creative_akimbo", 200));
-                    }
-                    for (HarnessWeapon weapon : HarnessWeapons.all()) {
-                        ItemStack pack = new ItemStack(HARNESS.get());
-                        JetpackItem.setGuns(pack, weapon.sample());
-                        output.accept(pack);
-                    }
-                }).build());
-    }
+    /** Items of the mod that are not guns, the harness first. */
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("jetpack", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.stonesarsenal.jetpack"))
+            .icon(() -> loaded(HARNESS.get(), "m250_akimbo", 200)).displayItems((parameters, output) -> {
+                for (JetpackItem item : new JetpackItem[]{HARNESS.get(), WINGED_HARNESS.get()}) {
+                    output.accept(item);
+                    output.accept(loaded(item, "m250_akimbo", 200));
+                    output.accept(loaded(item, "m250_creative_akimbo", 200));
+                }
+                for (HarnessWeapon weapon : HarnessWeapons.all()) {
+                    ItemStack pack = new ItemStack(HARNESS.get());
+                    JetpackItem.setGuns(pack, weapon.sample());
+                    output.accept(pack);
+                }
+            }).build());
 
     private Jetpack() {
     }

@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import stonesarsenal.bipod.BipodHandler;
+import stonesarsenal.bipod.GunRest;
 
 /** What the player sees and hears of a bipod: the pose of the gun, the legs, a message and a sound. */
 public final class BipodClient {
@@ -33,18 +34,19 @@ public final class BipodClient {
         }
         ItemStack stack = player.getMainHandItem();
         BipodHandler.Bipod bipod = BipodHandler.of(stack);
-        boolean mounted = bipod != null && BipodHandler.isMounted(player);
+        boolean mounted = bipod != null && BipodHandler.isOnLegs(player);
+        boolean resting = bipod != null && GunRest.of(player) != null;
         if (bipod != null) {
             TimelessAPI.getGunDisplay(stack).ifPresent(display -> {
                 var machine = display.getAnimationStateMachine();
                 if (machine != null && machine.isInitialized()) {
-                    machine.trigger(bipod.namespace() + (mounted ? "_bipod_down" : "_bipod_up"));
+                    machine.trigger(bipod.namespace() + (resting ? "_rest" : mounted ? "_bipod_down" : "_bipod_up"));
                 }
             });
         }
         if (mounted != wasMounted) {
             wasMounted = mounted;
-            if (bipod != null) {
+            if (bipod != null && !resting) {
                 player.displayClientMessage(Component.translatable(bipod.namespace() + (mounted ? ".bipod.down" : ".bipod.up")), true);
                 player.playSound(SoundEvents.ARMOR_EQUIP_CHAIN, 0.8F, mounted ? 0.8F : 1.1F);
             }
@@ -65,7 +67,7 @@ public final class BipodClient {
         if (holder == null && MuzzleFlashRender.isSelf) {
             return;
         }
-        float angle = holder != null && BipodHandler.isMounted(holder) ? LEGS_DOWN : 0;
+        float angle = holder != null && BipodHandler.isOnLegs(holder) ? LEGS_DOWN : 0;
         for (BedrockPart leg : bipod.children) {
             leg.additionalQuaternion.set(Axis.XP.rotationDegrees(angle));
         }

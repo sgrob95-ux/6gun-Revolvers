@@ -36,7 +36,7 @@ import java.util.function.Predicate;
 
 /**
  * Decides when the bipod carries the gun: while crawling, or while standing or crouching still behind a block whose top
- * is within reach of the legs. Both sides run the same test, so nothing has to be sent over the network.
+ * is within reach of the legs. A {@link GunRest} carries it as well. Both sides run the same test, so nothing has to be sent over the network.
  */
 public final class BipodHandler {
     private static final int SETTLE_TICKS = 3;
@@ -50,7 +50,8 @@ public final class BipodHandler {
         private double z;
         private int settled;
         private boolean mounted;
-        private boolean patched;
+        private float spread = 1;
+        private float kick = 1;
         private AttachmentCacheProperty cache;
     }
 
@@ -92,6 +93,11 @@ public final class BipodHandler {
         return state != null && state.mounted;
     }
 
+    /** Does it stand on its own legs, and not on something the player rides? */
+    public static boolean isOnLegs(LivingEntity entity) {
+        return isMounted(entity) && GunRest.of(entity) == null;
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
@@ -111,9 +117,12 @@ public final class BipodHandler {
         state.z = player.getZ();
         boolean rest = isCrawling(player) || still && hasRest(player);
         state.settled = rest ? Math.min(state.settled + 1, SETTLE_TICKS) : 0;
-        state.mounted = state.settled == SETTLE_TICKS;
+        GunRest stand = GunRest.of(player);
+        state.mounted = stand != null || state.settled == SETTLE_TICKS;
         if (!player.level().isClientSide || player.isLocalPlayer()) {
-            steady(player, stack, bipod, state);
+            float spread = stand != null ? stand.spread() : state.mounted ? bipod.spread : 1;
+            float kick = stand != null ? stand.kick() : state.mounted ? bipod.kick : 1;
+            steady(player, stack, spread, kick, state);
         }
     }
 
@@ -155,29 +164,30 @@ public final class BipodHandler {
         return top;
     }
 
-    /** Cuts recoil, push and spread while mounted by editing TaCZ's property cache, and rebuilds it when the gun is lifted. */
-    private static void steady(Player player, ItemStack stack, Bipod bipod, State state) {
+    /** Cuts recoil and spread to these parts of the normal ones, and the push to nothing, by editing TaCZ's property cache, and rebuilds it when the gun is lifted. */
+    private static void steady(Player player, ItemStack stack, float spread, float kick, State state) {
         IGunOperator operator = IGunOperator.fromLivingEntity(player);
-        if (operator.getCacheProperty() == null || state.mounted == state.patched && operator.getCacheProperty() == state.cache) {
+        if (operator.getCacheProperty() == null || spread == state.spread && kick == state.kick && operator.getCacheProperty() == state.cache) {
             return;
         }
-        if (state.mounted || state.patched) {
+        if (spread != 1 || kick != 1 || state.spread != 1 || state.kick != 1) {
             AttachmentPropertyManager.postChangeEvent(player, stack);
         }
         AttachmentCacheProperty cache = operator.getCacheProperty();
-        if (state.mounted) {
-            Map<InaccuracyType, Float> spread = new EnumMap<>(InaccuracyType.class);
-            cache.getCache(GunProperties.INACCURACY).forEach((type, value) -> spread.put(type, value * bipod.spread));
-            cache.setCache(GunProperties.INACCURACY, spread);
+        if (spread != 1 || kick != 1) {
+            Map<InaccuracyType, Float> cone = new EnumMap<>(InaccuracyType.class);
+            cache.getCache(GunProperties.INACCURACY).forEach((type, value) -> cone.put(type, value * spread));
+            cache.setCache(GunProperties.INACCURACY, cone);
             cache.setCache(GunProperties.RECOIL_PUSH, new GunRecoilPushData());
             ParameterizedCachePair<Float, Float> recoil = cache.getCache(GunProperties.RECOIL);
             float pitch = (float) recoil.left().eval(1);
             float yaw = (float) recoil.right().eval(1);
-            cache.setCache(GunProperties.RECOIL, ParameterizedCachePair.of(List.of(times(bipod.kick * pitch)), List.of(times(bipod.kick * yaw)),
+            cache.setCache(GunProperties.RECOIL, ParameterizedCachePair.of(List.of(times(kick * pitch)), List.of(times(kick * yaw)),
                     recoil.left().getDefaultValue(), recoil.right().getDefaultValue()));
         }
         state.cache = cache;
-        state.patched = state.mounted;
+        state.spread = spread;
+        state.kick = kick;
     }
 
     private static Modifier times(float factor) {

@@ -16,7 +16,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import stonesarsenal.bipod.BipodHandler;
 
-/** The 500 caliber rifle: its bipod, the blast at its muzzle and, only with the tripod mod installed, what it does to tripods. */
+/** The 500 caliber rifle: its bipod, the tripod it can be set up on ({@link Mount}), the blast at its muzzle and, only with the tripod mod installed, what it does to tripods. */
 public final class M500 {
     /** Namespace of its resources. Guns in existing worlds are saved under this name, so it must stay. */
     public static final String ID = "m500";
@@ -34,6 +34,7 @@ public final class M500 {
     public static void setup() {
         BipodHandler.add(new BipodHandler.Bipod(ID, M500::isM500, BIPOD_SPREAD, BIPOD_KICK));
         MinecraftForge.EVENT_BUS.register(M500.class);
+        Mount.setup();
         if (ModList.get().isLoaded(TRIPOD_MOD)) {
             TripodCompat.setup();
         }

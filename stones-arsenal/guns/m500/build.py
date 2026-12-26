@@ -1,11 +1,11 @@
-"""Writes every resource of the M500 (rifle and shell) into the Forge project. It takes the M150's scope, which has its own build."""
+"""Writes every resource of the M500 (rifle, shell and tripod) into the Forge project. It takes the M150's scope, which has its own build."""
 import os, sys; sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import arsenal
-import guns, anims
+import guns, anims, tripod
 from geo import *
 from view import Scene
 from PIL import Image
 NS = 'm500'; A, D = arsenal.start(NS); w = arsenal.w
-for d in ('geo_models/gun', 'geo_models/ammo', 'textures/gun/uv', 'textures/gun/hud', 'textures/gun/slot', 'textures/ammo/uv', 'textures/ammo/slot', 'animations'): os.makedirs(f'{A}/{d}', exist_ok=True)
+for d in ('geo_models/gun', 'geo_models/ammo', 'textures/gun/uv', 'textures/gun/hud', 'textures/gun/slot', 'textures/ammo/uv', 'textures/ammo/slot', 'textures/entity', 'textures/item', 'animations'): os.makedirs(f'{A}/{d}', exist_ok=True)
 def crop(im, size, pad=1):
     im = im.crop(im.getbbox()); W, H = size; k = min((W-2*pad)/im.width, (H-2*pad)/im.height); im = im.resize((max(1, round(im.width*k)), max(1, round(im.height*k))), Image.LANCZOS)
     o = Image.new('RGBA', size); o.paste(im, ((W-im.width)//2, (H-im.height)//2)); return o
@@ -49,13 +49,22 @@ w(f'{A}/display/ammo/500cal_display.json', {'model': f'{NS}:ammo/500cal', 'textu
     'transform': {'scale': {'thirdperson': [.6]*3, 'ground': [.7]*3, 'fixed': [1.0]*3}}})
 w(f'{D}/index/ammo/500cal.json', {'name': f'{NS}.ammo.500cal.name', 'display': f'{NS}:500cal_display', 'stack_size': 4, 'sort': 1})
 
+# ---- its tripod: an entity and an item of the mod, not a TaCZ part. MountRenderer draws the model
+g, t = f'{A}/geo_models/tripod.json', f'{A}/textures/entity/tripod.png'; tripod.tripod().save(g, t)
+crop(Scene(g, t).render([], eye=((24, 24, 28), (-22, 40, 0)), size=(1600, 1600), hands=False, bg=(0, 0, 0), ortho=13), (64, 64)).save(f'{A}/textures/item/tripod.png')
+w(f'{A}/models/item/tripod.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/tripod'}})
+w(f'{D}/recipes/tripod.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': [' B ', 'III', 'I I'], 'key': {'B': {'tag': 'forge:storage_blocks/iron'}, 'I': {'tag': 'forge:ingots/iron'}}, 'result': {'item': f'{NS}:tripod'}})
+
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; item = lambda i, k: {'item': {'item': i}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
 rec('gun/m500', [mat('forge:ingots/iron', 256), mat('forge:ingots/gold', 48), mat('forge:gems/diamond', 16), item('minecraft:netherite_ingot', 2), mat('forge:leather', 12)], {'type': 'gun', 'id': f'{NS}:m500'})
 rec('ammo/500cal', [mat('forge:ingots/copper', 64), mat('forge:ingots/iron', 32), mat('forge:gunpowder', 32), mat('forge:rods/blaze', 2)], {'type': 'ammo', 'group': 'tacz:lc_specialized', 'id': f'{NS}:500cal', 'count': 2})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('M500 Sniper'), f'pack.{NS}.desc': 'A single-shot 500 caliber sniper rifle, built like a field gun, and its shell.',
-  f'{NS}.gun.m500.name': 'M500 Anti-Tripod Rifle', f'{NS}.gun.m500.desc': 'One 500 caliber shell at a time. Lie down or rest it on a block, or it throws you back. Bursts the shield of a tripod.',
-  f'{NS}.ammo.500cal.name': '§6500 Caliber', f'{NS}.bipod.down': 'Bipod down', f'{NS}.bipod.up': 'Bipod up'})
+  f'{NS}.gun.m500.name': 'M500 Anti-Tripod Rifle', f'{NS}.gun.m500.desc': 'One 500 caliber shell at a time. Lie down, rest it on a block or put it on its tripod, or it throws you back. Bursts the shield of a tripod.',
+  f'{NS}.ammo.500cal.name': '§6500 Caliber', f'{NS}.bipod.down': 'Bipod down', f'{NS}.bipod.up': 'Bipod up',
+  f'item.{NS}.tripod': 'M500 Tripod', f'entity.{NS}.tripod': 'M500 Tripod', f'{NS}.tripod.joke': 'It takes a tripod to kill a tripod.',
+  f'{NS}.tripod.tip.place': '%s + %s on the floor: set it up', f'{NS}.tripod.tip.mount': '%s on it with the M500: stand behind it', f'{NS}.tripod.tip.leave': '%s: step away, the rifle stays on it', f'{NS}.tripod.tip.take': '%s + %s on it: take the rifle, then the tripod',
+  f'{NS}.tripod.sneak': 'Hold %s to set it up on the floor', f'{NS}.tripod.floor': 'It needs a flat floor to stand on', f'{NS}.tripod.room': 'There is not enough room here', f'{NS}.tripod.empty': 'Right-click it with the M500 in your hand', f'{NS}.tripod.hand': 'You need a free place in your hotbar'})
 arsenal.pack_info(NS)
 L = Image.new('RGBA', (128, 128), (44, 38, 30, 255)); c = crop(side, (122, 60)); L.paste(c, (3, 12), c); im = Image.open(f'{A}/textures/ammo/slot/500cal.png').resize((60, 60), Image.LANCZOS); L.paste(im, (34, 64), im); L.save(f'{A}/textures/pack.png')
 print('files', sum(len(f) for p in (A, D) for _, _, f in os.walk(p)))

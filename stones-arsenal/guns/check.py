@@ -38,6 +38,7 @@ for ns in names:
                     need(not set(a['bones'])-bones, who, 'animation', n, 'moves bones the model lacks:', set(a['bones'])-bones)
     for r, _, fs in os.walk(f'{OUT}/data/{ns}/recipes'):
         for f in fs:
-            res = load(f'{r}/{f}')['result']; refer(f'recipe {ns}:{f}', 'data', 'index/'+{'gun': 'guns', 'ammo': 'ammo', 'attachment': 'attachments'}[res['type']], res['id'], '.json')
+            res = load(f'{r}/{f}')['result']
+            if 'type' in res: refer(f'recipe {ns}:{f}', 'data', 'index/'+{'gun': 'guns', 'ammo': 'ammo', 'attachment': 'attachments'}[res['type']], res['id'], '.json')
 if bad: raise SystemExit('\n'.join(bad))
 print('all references ok:', len(sorts), 'guns in', ', '.join(names))

@@ -24,7 +24,7 @@ If an old jar is still in `mods`, the game stops on an error screen that names i
 | SIG M250 Enhanced LMG (6.8x51mm) | yes | bipod on blocks or while crawling, overheats, pushes you back |
 | SIG M250 (Creative) | yes | never overheats or pushes back, no recipe |
 | M150 Sniper Rifle (150 caliber) | no | one round, then reload, or 8 with the sideways magazine; bipod on blocks or while crawling; 200 damage, 500 to the head |
-| M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
+| M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod, and a tripod to set it up on; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 | Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
@@ -46,7 +46,13 @@ A rifle for five-inch shells, made to bring down the tripods of the mod "Ground 
 - **One shot instead of two:** set `shieldLoss` to 0, see [Settings](#settings).
 - **The Colossus** can be hurt, but only that mod's own Singularity Cannon finishes it, as its maker intended.
 - **Against everything else:** 1200 damage, 2400 to the head, through any armor and through up to 20 targets in a row.
-- **Bipod:** built in and works like the M150's. Without it the rifle pushes you back. Firing from the hip misses a lot, so aim.
+- **Tripod:** an item of its own, made at a normal crafting table from an iron block above 5 iron ingots (three in the middle row, two in the corners below). It is in the creative tab "Stone's Arsenal: Gear". It takes a tripod to kill a tripod.
+  - Sneak and right-click the floor to set it up.
+  - Right-click it with the M500 in your hand to stand behind it. You turn around it in a full circle, aim, fire and reload as usual. The spread is ten times smaller, there is little recoil and nothing pushes you back.
+  - Sneak to step away. The rifle stays on the tripod, loaded as it was. Right-click with an empty hand, or with a free place in your hotbar, to get behind it again.
+  - Sneak and right-click it to take the rifle off, and once more to pick up the tripod.
+  - Enough damage breaks it, and both drop. If you die behind it, the rifle drops with your other things.
+- **Bipod:** built in and works like the M150's. Without it or the tripod the rifle pushes you back. Firing from the hip misses a lot, so aim.
 - It takes the M150's 1-48x Thermal Scope and TaCZ's scopes and sights.
 - The rifle is made at the gun smith table from 256 iron, 48 gold, 16 diamonds, 2 netherite ingots and 12 leather. Two 500 Caliber shells take 64 copper, 32 iron, 32 gunpowder and 2 blaze rods at the ammo workbench.
 

@@ -73,7 +73,7 @@ def inspect(loaded):
 def m500():
     A = {}; still = lambda: {'block': {'position': [0]*3}, 'barrel': {'position': [0]*3}, 'trigger': {'rotation': [0]*3}, 'loose_shell': ZERO, 'chamber_shell': {'position': [0]*3, 'rotation': [0]*3, 'scale': [1]*3}, 'chamber_bullet': {'scale': [1]*3}}
     pose = lambda l, a, rot=Z3, pos=Z3, con=CON: {'loop': True, 'animation_length': .5, 'bones': {'root': {'rotation': list(rot), 'position': list(pos)}, 'righthand': RH, 'lefthand': l, 'constraint': con, **still(), **legs(a)}}
-    A['static_idle'] = pose(LH, 0); A['static_bipod'] = pose(LB, LEGS, (0, -.6, 0), (1.5, .4, -1.6), STIFF)
+    A['static_idle'] = pose(LH, 0); A['static_bipod'] = pose(LB, LEGS, (0, -.6, 0), (1.5, .4, -1.6), STIFF); A['static_tripod'] = pose(LB, 0, (0, -.6, 0), (1.5, .4, -1.6), STIFF)
     def shoot(k, T):              # the barrel slams back into its sleeve, the gun follows, rises, and settles slowly
         q = lambda *v: tuple(np.array(v)*k)
         return {'animation_length': T, 'bones': {'root': {'rotation': keys({0: Z3, .03: q(-7, 1.6, -3), .09: q(-17, 2.4, -6), .22: q(-14, .6, 2.5), .46: q(-5, -1, 2.6), .74: q(2.2, -.5, .5), 1.0: q(-.6, 0, -.2), T: Z3}), 'position': keys({0: Z3, .03: q(0, .1, 4), .09: q(0, .8, 7), .22: q(0, .9, 5), .46: q(0, .2, 1.1), .74: q(0, -.35, -.5), 1.0: q(0, .05, .05), T: Z3})},
