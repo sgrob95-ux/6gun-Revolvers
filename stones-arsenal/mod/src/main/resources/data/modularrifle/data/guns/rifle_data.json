@@ -104,10 +104,10 @@
     ]
   },
   "inaccuracy": {
-    "stand": 4.6,
-    "move": 5.4,
-    "sneak": 2.4,
-    "lie": 1.5,
+    "stand": 3.22,
+    "move": 3.78,
+    "sneak": 1.68,
+    "lie": 1.05,
     "aim": 0.07
   },
   "bolt": "open_bolt",
