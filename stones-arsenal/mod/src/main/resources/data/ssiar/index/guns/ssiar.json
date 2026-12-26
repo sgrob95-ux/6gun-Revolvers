@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.gun.ssiar.name",
+  "display": "ssiar:ssiar_display",
+  "data": "ssiar:ssiar_data",
+  "tooltip": "ssiar.gun.ssiar.desc",
+  "type": "rifle",
+  "sort": 63
+}

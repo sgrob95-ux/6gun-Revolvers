@@ -1,0 +1,46 @@
+{
+  "charge": {
+    "subtitle": "subtitles.ssiar.charge",
+    "sounds": [
+      {
+        "name": "ssiar:charge",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "orb_launch": {
+    "subtitle": "subtitles.ssiar.orb_launch",
+    "sounds": [
+      {
+        "name": "ssiar:orb_launch",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "orb_zap": {
+    "subtitle": "subtitles.ssiar.orb_zap",
+    "sounds": [
+      {
+        "name": "ssiar:orb_zap_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ssiar:orb_zap_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ssiar:orb_zap_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "orb_burst": {
+    "subtitle": "subtitles.ssiar.orb_burst",
+    "sounds": [
+      {
+        "name": "ssiar:orb_burst",
+        "attenuation_distance": 80
+      }
+    ]
+  }
+}

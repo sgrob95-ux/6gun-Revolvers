@@ -11,6 +11,7 @@ import stonesarsenal.m250.M250;
 import stonesarsenal.m500.M500;
 import stonesarsenal.modular.Modular;
 import stonesarsenal.mossberg590.Mossberg590;
+import stonesarsenal.ssiar.Ssiar;
 import stonesarsenal.swarm.SwarmLauncher;
 
 /** One mod with every gun in it. Most guns are pure TaCZ resources; the ones that need code of their own are switched on here. */
@@ -30,6 +31,7 @@ public final class StonesArsenal {
         M500.setup();
         Modular.setup();
         Mossberg590.setup();
+        Ssiar.setup();
         SwarmLauncher.setup();
     }
 }

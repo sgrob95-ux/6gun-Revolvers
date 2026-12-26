@@ -1,0 +1,6 @@
+{
+  "name": "ssiar.ammo.pulse_charge.name",
+  "display": "ssiar:pulse_charge_display",
+  "stack_size": 60,
+  "sort": 10
+}

@@ -1,0 +1,88 @@
+"""Animations of the SSIAR. Everything is authored in model space; see poses.hand()."""
+import json, math
+from poses import *
+from guns import B, CELL, LEAN, ORB, NEST, SPECK
+
+Z3 = (0, 0, 0); ZERO = {'scale': [0, 0, 0]}; ROOT = np.array([0, 7, 1.]); S8 = (.8, 1.4, .8); S7 = (.7, 1.5, .7); LONG = (.75, 2.2, .75)
+def keys(d, smooth=True):
+    f = lambda v: [round(float(x), 3) for x in v]
+    return {f'{t:.4f}': ({'post': f(v), 'lerp_mode': 'catmullrom'} if smooth else f(v)) for t, v in sorted(d.items())}
+def step(d):                      # hard switch keys for show / hide
+    out = {}; prev = None
+    for t, v in sorted(d.items()): out[f'{t:.4f}'] = {'pre': [prev if prev is not None else v]*3, 'post': [v]*3}; prev = v
+    return out
+def hands(seq, smooth=True):
+    """seq: {t: hand dict}; keeps euler angles continuous between keys."""
+    pos, rot, sc = {}, {}, {}; last = None
+    for t, h in sorted(seq.items()):
+        r = np.array(h['rotation'], float)
+        if last is not None:
+            alt = np.array([r[0]+180, 180-r[1], r[2]+180]); r = min((q - 360*np.round((q-last)/360) for q in (r, alt)), key=lambda q: np.abs(q-last).sum())
+        last = r; pos[t] = h['position']; rot[t] = r; sc[t] = h['scale']
+    return {'position': keys(pos, smooth), 'rotation': keys(rot, smooth), 'scale': keys(sc, False)}
+SND = lambda d: {f'{t:.4f}': {'effect': 'ssiar:' + s} for t, s in sorted(d.items())}
+CON = {'rotation': [.15, .1, .15], 'position': [.15, .15, .15]}
+def inv(pose, v, point=True):     # from the space of the camera into the space of the tilted gun
+    rot, pos = pose; v = np.array(v, float); v = v - ROOT - np.array(pos) if point else v; v = F*(R(*rot).T @ (F*v)); return v + ROOT if point else v
+def near(p, rot=Z3, pos=Z3): return tuple(np.array(p[0])+rot), tuple(np.array(p[1])+pos)
+spin = lambda t0, t1, turns, n: {t0+(t1-t0)*i/n: (0, 0, 360*turns*(i/n)) for i in range(n+1)}
+
+RH = hand('r', (-.55, 3.5, 3.5), (-.35, -.6, 1), 0, S8); LH = hand('l', (1.0, 4.5, -8.2), (.36, -.55, 1), 0, LONG)
+AWAY = hand('l', (10, -6, 6), (.6, -.7, 1), 0, S8)
+def rh(pose): return hand('r', (-.55, 3.5, 3.5), inv(pose, (-.35, -.8, .7), False), 0, S8)
+
+# ---- the cell: down and out of the stock, a full one comes up from the belt
+UP = ((-24, 40, 34), (3.0, 11.0, -13.0))             # muzzle up and to the right, the well turned towards the eye
+AX = np.array([0, -math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))])                                          # way out of the well
+FORE = (.55, -.9, .45); BELT = np.array([6.5, -9.0, 1.0])
+def reload(empty):
+    L = 2.75 if empty else 2.3; SEAT = 1.42; q = lambda *o: near(UP, pos=o)[1]; n = lambda *o: near(UP, o)[0]; d = inv(UP, FORE, False); d = d/np.linalg.norm(d); belt = inv(UP, BELT)-CELL
+    move, T = glide({0: Z3, .42: Z3, .54: AX*3.2, .64: AX*7+np.array([.4, 0, 0]), .86: belt, .98: belt, 1.2: AX*7.5+np.array([.6, 0, 0]), 1.32: AX*3, SEAT: Z3, L: Z3})
+    grip = lambda t: hand('l', CELL+AX*5.4+move(t)+d*1.3, d, 0, S7)
+    h = {0: LH, .08: LH, .34: grip(0), .42: grip(0), **{t: grip(t) for t in T if .42 < t <= SEAT}, 1.5: grip(SEAT)}
+    root = {0: Z3, .1: (3, 3, 4), .34: UP[0], .5: n(2, 2, 3), .64: n(-1, -1, -2), 1.18: n(-.6, .4, 0), 1.4: n(0, 0, 0), 1.46: n(-4, -2, -3), 1.58: n(1, .5, 1)}
+    pos = {0: Z3, .1: (0, -.4, .2), .34: UP[1], .5: q(0, -.4, 0), .64: q(0, .2, 0), 1.18: q(0, 0, 0), 1.4: q(0, 0, 0), 1.46: q(0, .8, 0), 1.58: q(0, -.1, 0)}
+    snd = {.02: 'handle', .4: 'cell_out', 1.36: 'cell_in', SEAT+.12: 'power_up'}; b = {}
+    if empty:                     # the rotor stood still; a slap on the housing starts it again
+        P = lambda o: hand('l', np.array([2.6, 9.4, -1.0])+np.array(o, float), (.8, -.45, .7), 0, S8); MID = ((-2, 14, 10), (.4, .8, -5))
+        h.update({1.78: P((2.6, .2, 1)), 1.92: P((0, 0, 0)), 1.98: P((-.2, 0, -.3)), 2.12: P((2.0, -.6, 0)), 2.5: LH, L: LH}); root.update({1.82: MID[0], 1.92: MID[0], 1.97: near(MID, (1, -4, -4))[0], 2.12: MID[0], 2.52: (1, .5, 1.5), L: Z3}); pos.update({1.82: MID[1], 1.92: MID[1], 1.97: near(MID, pos=(-.6, 0, 0))[1], 2.12: MID[1], 2.52: (0, -.15, .1), L: Z3}); snd[1.9] = 'slap'
+    else: h.update({2.0: LH, L: LH}); root.update({1.98: (1, .5, 1.5), L: Z3}); pos.update({1.98: (0, -.15, .1), L: Z3})
+    t0 = 1.93 if empty else SEAT
+    b['rotor'] = {'rotation': keys({**({0: Z3} if empty else {**spin(0, .4, .5, 4), .7: (0, 0, 215)}), t0: Z3 if empty else (0, 0, 220), **{t: np.array(v)+(0, 0, 0 if empty else 220) for t, v in spin(t0+.04, L, 1.5 if empty else 2-220/360+1, 12).items()}}, False)}
+    b.update({'root': {'rotation': keys(root), 'position': keys(pos)}, 'lefthand': hands(h), 'righthand': hands({0: RH, .1: RH, .34: rh(UP), 1.58: rh(UP), (1.82 if empty else 1.98): RH, L: RH}), 'cell': {'position': keys({t: move(t) for t in T}, False)},
+        'cell_illuminated': {'scale': step({0: 0 if empty else 1, .92: 1, L: 1})}})
+    return {'animation_length': L, 'bones': b, 'sound_effects': SND(snd)}
+
+# ---- the charged shot. The mod launches the orb RELEASE seconds after the key was pressed, see Ssiar.CHARGE_TICKS
+RELEASE = .8
+HELD = ((-3, 13, 64), (2, 3.2, -5))            # rolled over, so that the orb shows past the side of the gun
+def charge():
+    L = 1.5; r, p, cam = {0: Z3}, {0: Z3}, {0: Z3}; sg = 1
+    for i in range(1, 16): t = i*.05; k = t/RELEASE; sg = -sg; e = min(1, t/.3); e = e*e*(3-2*e); r[t] = (-3*e+sg*.35*k, 13*e+sg*.3*k, 64*e+sg*.5*k); p[t] = (2.0*e+sg*.05*k, 3.2*e, -5*e+.9*k+sg*.05*k); cam[t] = (sg*.08*k, -sg*.06*k, sg*.12*k)
+    r.update({RELEASE: (-3, 13, 64), .84: (-11, 13, 57), .92: (-12, 11, 50), 1.05: (-5, 5, 26), 1.2: (1.0, -.2, .5), L: Z3}); p.update({RELEASE: (2.0, 3.2, -4.1), .84: (2, 3.5, -.4), .92: (1.9, 3.5, -.2), 1.05: (1, 1.7, 0), 1.2: (0, -.1, -.3), L: Z3}); cam.update({RELEASE: Z3, .84: (-1.3, .3, 1.4), .92: (.8, 0, -.9), 1.05: (-.3, 0, .3), 1.25: Z3, L: Z3})
+    fork = lambda s: {'rotation': keys({0: Z3, .3: (s*-3.0, 0, 0), RELEASE: (s*-5.5, 0, 0), .85: (s*-9, 0, 0), 1.05: (s*-4, 0, 0), 1.35: Z3, L: Z3})}
+    grow = {0: Z3, .08: (.2,)*3, .3: (.6,)*3, .55: (1.1,)*3, .7: (1.55,)*3, .78: (1.3,)*3, RELEASE: (1.8,)*3, .815: Z3, L: Z3}
+    acc = {t: (0, 0, 360*3.2*(t/RELEASE)**2) for t in np.linspace(0, RELEASE, 25)}; end = 360*3.2; acc.update({t: (0, 0, end+288*(1-((L-t)/(L-RELEASE))**2)) for t in np.linspace(RELEASE+.03, L, 14)})
+    return {'animation_length': L, 'bones': {'root': {'rotation': keys(r), 'position': keys(p)}, 'camera': {'rotation': keys(cam)}, 'tine_top': fork(1), 'tine_low': fork(-1), 'rotor': {'rotation': keys(acc, False)}, 'righthand': hands({0: RH, .3: rh(HELD), RELEASE: rh(HELD), 1.3: RH, L: RH}), 'lefthand': LH,
+        'orb_illuminated': {'position': (ORB-NEST).tolist(), 'scale': keys({t: np.array(v)/SPECK for t, v in grow.items()}, False), 'rotation': keys({t: (0, 300*t, 500*t) for t in np.linspace(0, L, 25)}, False)}, 'trigger': {'rotation': keys({0: Z3, .78: Z3, .8: (16, 0, 0), .95: (16, 0, 0), 1.05: Z3, L: Z3}, False)}}}
+
+def inspect():
+    L = 4.6; A1, P1 = (-8, -36, -14), (5.5, 1.6, -9); A2, P2 = (-6, 46, 16), (0, 2.4, -9); L2 = dict(LH, scale=[LONG[0], 3.4, LONG[2]]); R2 = dict(RH, scale=[.8, 2.4, .8])
+    return {'animation_length': L, 'bones': {'root': {'rotation': keys({0: Z3, .14: (2, 4, 3), .55: A1, 1.3: np.array(A1)+(2, 3, 3), 1.9: np.array(A1)+(-1, -2, -2), 2.4: (-3, 10, 4), 2.9: A2, 3.4: np.array(A2)+(3, 4, -3), 3.8: np.array(A2)+(0, 0, 1), 4.3: (1, -2, -1.5), L: Z3}),
+        'position': keys({0: Z3, .14: (0, -.4, .2), .55: P1, 1.9: np.array(P1)+(0, .3, .3), 2.4: (2.5, 1.5, -6), 2.9: P2, 3.8: np.array(P2)+(0, .2, .2), 4.3: (0, -.2, .1), L: Z3})}, 'lefthand': hands({0: LH, .4: L2, 4.1: L2, L: LH}), 'righthand': hands({0: RH, .4: R2, 4.1: R2, L: RH})},
+        'sound_effects': SND({.05: 'handle', 2.15: 'handle', 4.05: 'handle'})}
+
+def ssiar():
+    A = {}; z3 = [0]*3; I = 2.0
+    A['static_idle'] = {'loop': True, 'animation_length': I, 'bones': {'root': {'rotation': z3, 'position': z3}, 'righthand': RH, 'lefthand': LH, 'constraint': CON, 'orb_illuminated': ZERO, 'rotor': {'rotation': keys(spin(0, I, 1, 8), False)}, **{n: {'position': z3, 'rotation': z3} for n in ('trigger', 'tine_top', 'tine_low', 'cell')}}}
+    A['static_bolt_caught'] = {'loop': True, 'animation_length': .5, 'bones': {'cell_illuminated': ZERO, 'body_illuminated': ZERO, 'rotor': {'rotation': z3}}}
+    T = .22; tw = lambda s: {'rotation': keys({0: Z3, .015: (s*-2.2, 0, 0), .09: (s*.4, 0, 0), T: Z3})}
+    A['shoot'] = {'animation_length': T, 'bones': {'root': {'rotation': keys({0: Z3, .015: (-.9, .35, -.9), .05: (-.7, -.15, .5), .11: (.25, 0, -.15), T: Z3}), 'position': keys({0: Z3, .015: (0, .03, 1.0), .05: (0, .06, .55), .11: (0, -.03, -.1), T: Z3})}, 'tine_top': tw(1), 'tine_low': tw(-1), 'trigger': {'rotation': keys({0: (16, 0, 0), .06: (16, 0, 0), .12: Z3, T: Z3}, False)},
+        'camera': {'rotation': keys({0: Z3, .015: (-.2, .06, .3), .05: (.14, 0, -.2), .1: (-.05, 0, .08), T: Z3})}}}
+    A['charge'] = charge()
+    A['draw'] = {'animation_length': .6, 'bones': {'root': {'rotation': keys({0: (44, -12, 24), .2: (18, -7, 13), .38: (-5, 1, -3), .48: (1.2, -.3, .8), .6: Z3}), 'position': keys({0: (-2, -18, 4), .2: (-.6, -5, 1.4), .38: (0, .6, -.2), .6: Z3})}, 'lefthand': hands({0: AWAY, .16: AWAY, .4: LH, .6: LH}), 'rotor': {'rotation': keys(spin(0, .6, 1, 8), False)}}, 'sound_effects': SND({.02: 'handle', .2: 'power_up'})}
+    A['put_away'] = {'animation_length': .45, 'bones': {'root': {'rotation': keys({0: Z3, .1: (-3, 2, -2), .26: (18, -8, 13), .45: (46, -18, 26)}), 'position': keys({0: Z3, .1: (0, .3, 0), .26: (-.7, -5, 1.4), .45: (-2, -20, 4)})}, 'lefthand': hands({0: LH, .12: LH, .32: AWAY, .45: AWAY})}}
+    A['reload_tactical'], A['reload_empty'] = reload(0), reload(1); A['inspect'] = A['inspect_empty'] = inspect()
+    A['melee_push'] = {'animation_length': .7, 'bones': {'root': {'rotation': keys({0: Z3, .12: (6, 6, 4), .24: (-4, -8, -4), .4: (-1, -3, -1), .7: Z3}), 'position': keys({0: Z3, .12: (0, -.6, 2.8), .24: (0, .6, -6.5), .4: (0, .2, -2.5), .7: Z3})}}}
+    return A
+def dump(path): json.dump({'format_version': '1.8.0', 'animations': ssiar()}, open(path, 'w'), separators=(',', ':'))

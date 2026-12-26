@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.13.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.14.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -27,6 +27,7 @@ If an old jar is still in `mods`, the game stops on an error screen that names i
 | M150 Sniper Rifle (150 caliber) | no | one round, then reload, or 8 with the sideways magazine; bipod on blocks or while crawling; 200 damage, 500 to the head |
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod, and a tripod to set it up on; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
+| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; B charges up a storm orb that strikes everything it passes |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 | Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
 | BGL-3 Burst Grenade Launcher (40 mm) | no | bursts of 3, 12 rounds or 24 with the drum; also works as a mortar on the Gun Harness; does not break blocks |
@@ -82,6 +83,20 @@ Green and grey, with the magazine and a handle sticking out to the left. Both ar
 - B and J can be changed under Controls.
 - The rifle is made at the gun smith table, its attachments at the attachment workbench. In TaCZ's lists the flashlight is under stocks and the under-barrel weapons are under grips.
 
+### SSIAR
+Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with its own model, animations and sounds.
+
+- **Automatic fire:** 750 rounds a minute, 9 damage up to 40 blocks and less beyond, 1.5 times as much to the head. The rounds do not drop. The fire mode key switches to single shots.
+- **Charged shot:** press B. After 0.8 seconds a storm orb leaves the rifle. It takes 20 of the 60 rounds, so a full cell is good for three.
+  - It flies slowly, up to 60 blocks. On its way, lightning strikes up to 4 monsters or players within 5 blocks, 12 damage four times a second.
+  - It bursts at the first thing it touches: 80 damage there, less for others up to 5 blocks away.
+  - It never hurts you, your pets or your team, and it leaves blocks whole. The burst does hurt animals and villagers.
+  - Changing to another item while it charges calls it off, and no rounds are lost.
+- B can be changed under Controls. The modular rifle uses the same key for its under-barrel weapon. Each only reacts to its own gun, so they do not get in each other's way.
+- The counter at the rear shows the rounds that are left. A reload takes 2.05 seconds, 2.5 when empty.
+- It takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
+- The rifle is made at the gun smith table from 48 iron, 32 copper, 4 diamonds, 24 amethyst shards, 32 redstone and 2 lightning rods. 60 Pulse Charges take 4 amethyst shards, 4 copper and 8 redstone at the ammo workbench.
+
 ### M202 Quad Rocket Launcher
 - **Firing:** 8 rockets, two behind each other in each of the four tubes. Hold the trigger and all of them are gone in 2 seconds. The fire mode key switches to single shots.
 - **Damage:** 1000 for the rocket that hits, whatever armor the target wears, and 500 from the explosion on top. The explosion also hurts everything within 6 blocks, less the farther away it is. Armor helps against that part.
@@ -133,7 +148,7 @@ A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launch
 
 **The gun-jetpack is gone since 1.12.0.** If you still have one, take it into your inventory: the harness, the M250s with their attachments and rounds, and the elytra come back as separate items.
 
-Third-person arms of the akimbo pairs need the optional Player Animator mod. The sounds are TaCZ's own.
+Third-person arms of the akimbo pairs need the optional Player Animator mod. The sounds are TaCZ's own, except those of the SSIAR.
 
 ## Settings
 | File in `config` | Setting | Meaning |

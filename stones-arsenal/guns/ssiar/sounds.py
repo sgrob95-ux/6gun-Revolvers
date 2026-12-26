@@ -1,0 +1,50 @@
+"""Synthesizes every sound of the SSIAR from scratch: sines, noise and filters. Nothing is sampled."""
+import os, subprocess
+import numpy as np
+SR = 44100
+def t_(L): return np.arange(int(SR*L))/SR
+def sweep(f): return np.sin(2*np.pi*np.cumsum(f)/SR)
+def band(x, lo, hi):
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1/SR); g = 1/(1+(f/hi)**6)/(1+(lo/np.maximum(f, 1))**6); return np.fft.irfft(X*g, len(x))
+def env(t, a, d): return np.minimum(1, t/a)*np.exp(-np.maximum(0, t-a)/d)
+def at(L, *parts):                # parts: (start in seconds, sound)
+    o = np.zeros(int(SR*L))
+    for s, x in parts: i = int(s*SR); x = x[:len(o)-i]; o[i:i+len(x)] += x
+    return o
+def room(x, mix=.25, L=.5, seed=9):
+    n = np.random.default_rng(seed).normal(0, 1, int(SR*L))*np.exp(-t_(L)/(L/5)); n = band(n, 150, 5000); n /= np.sqrt((n**2).sum()); N = len(x)+len(n)
+    return np.concatenate([x, np.zeros(len(n))])+mix*np.fft.irfft(np.fft.rfft(x, N)*np.fft.rfft(n, N), N)
+def click(f, d, seed, L=.12): t = t_(L); r = np.random.default_rng(seed); return (sum(np.sin(2*np.pi*f*k*t+r.uniform(0, 6))/k for k in (1, 1.52, 2.31, 3.7))*.5+band(r.normal(0, 1, len(t)), 1500, 9000)*1.2)*env(t, .0008, d)
+def noise(L, seed): return np.random.default_rng(seed).normal(0, 1, int(SR*L))
+
+def shot():
+    """A plucked string an octave and a fifth apart, a short thump below and a hiss of sparks above."""
+    t = t_(.3); f = 310+900*np.exp(-t/.018); s = sweep(f)+.6*sweep(f*1.5+7)+.25*np.sign(sweep(f*.5)); s = np.tanh(1.8*s)*env(t, .0008, .05)
+    return room(.75*s+1.1*sweep(62+150*np.exp(-t/.02))*env(t, .001, .055)+.9*band(noise(.3, 1), 2500, 12000)*env(t, .0005, .018), .22, .35)
+def charge():
+    L = .82; t = t_(L); k = t/L; f = 90*2**(3.1*k**1.4); w = 1+.35*np.sin(2*np.pi*np.cumsum(9+38*k)/SR); s = sweep(f)+.5*sweep(f*2.01)+.35*sweep(f*3.02)+.3*sweep(f*1.498)
+    return (np.tanh(s)*w*(.12+.88*k**1.3)*.6+band(noise(L, 2), 1200, 7000)*k**3*.5)*np.minimum(1, (L-t)/.015)
+def orb_launch():
+    t = t_(1.1); f = 45+260*np.exp(-t/.07); s = np.tanh(3*sweep(f))*env(t, .002, .28); b = band(noise(1.1, 3), 80, 1600)*env(t, .002, .16)*2.2; r = sweep(900*np.exp(-t/.25)+110)*env(t, .01, .2)*.5
+    return room(s+b+r, .4, 1.0)
+def crackle(L, n, seed):
+    r = np.random.default_rng(seed); o = np.zeros(int(SR*L))
+    for s in np.sort(r.uniform(0, L*.75, n)): d = r.uniform(.003, .014); q = t_(d*6); x = band(r.normal(0, 1, len(q)), 900, 11000)*np.exp(-q/d)*r.uniform(.4, 1)*(1-s/L); i = int(s*SR); x = x[:len(o)-i]; o[i:i+len(x)] += x
+    return o
+def zap(seed): t = t_(.28); return room(crackle(.28, 16, seed)*1.6+np.sign(sweep(130+40*np.sin(2*np.pi*37*t)))*env(t, .002, .06)*.35, .15, .25)
+def burst():
+    t = t_(1.5); return room(np.tanh(2.5*sweep(38+170*np.exp(-t/.06)))*env(t, .002, .4)*1.2+band(noise(1.5, 5), 60, 2600)*env(t, .003, .22)*2.5+crackle(1.5, 60, 6)*1.2+sweep(1400*np.exp(-t/.12)+70)*env(t, .003, .14)*.5, .45, 1.3)
+def power_up(): t = t_(.55); f = 160+420*(1-np.exp(-t/.16)); return (sweep(f)+.5*sweep(f*1.5)+.3*sweep(f*2))*np.minimum(1, t/.05)*np.exp(-np.maximum(0, t-.25)/.09)*.5
+def cell_out(): t = t_(.35); f = 520*np.exp(-t/.13)+70; return at(.5, (0, click(820, .012, 11)), (.06, band(noise(.2, 12), 600, 4200)*env(t_(.2), .02, .06)*.8), (.02, sweep(f)*env(t, .01, .1)*.4), (.24, click(430, .02, 13)*.6))
+def cell_in(): return at(.4, (0, band(noise(.1, 14), 700, 4500)*env(t_(.1), .05, .03)*.7), (.07, click(330, .03, 15)*1.3), (.075, sweep(np.full(4000, 95.))*env(np.arange(4000)/SR, .001, .03)), (.15, click(960, .01, 16)*.6))
+def handle(): return at(.35, (0, band(noise(.25, 17), 250, 2200)*env(t_(.25), .06, .06)*.9), (.12, click(520, .012, 18)*.25))
+def slap(): return at(.25, (0, band(noise(.12, 19), 120, 1500)*env(t_(.12), .001, .02)*2), (.005, click(260, .03, 20)*.7))
+def dry(): t = t_(.16); return at(.25, (0, click(1100, .007, 21)*.6), (.02, np.sign(np.sin(2*np.pi*140*t))*env(t, .004, .035)*.3))
+
+GUN = {'shoot': (shot, .8), 'shoot_3p': (lambda: band(shot(), 40, 5000), .8), 'handle': (handle, .35), 'cell_out': (cell_out, .6), 'cell_in': (cell_in, .7), 'power_up': (power_up, .4), 'slap': (slap, .6), 'dry_fire': (dry, .5)}
+WORLD = {'charge': (charge, .7), 'orb_launch': (orb_launch, .95), 'orb_burst': (burst, .95), **{f'orb_zap_{i}': (lambda i=i: zap(30+i), .7) for i in (1, 2, 3)}}
+def write(folder, group):
+    os.makedirs(folder, exist_ok=True)
+    for n, (f, peak) in group.items():
+        x = np.asarray(f()); x = x/np.abs(x).max()*peak; k = int(.012*SR); x[-k:] *= np.linspace(1, 0, k)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '4', f'{folder}/{n}.ogg'], input=(x*32767).astype('<i2').tobytes(), check=True)
