@@ -6,6 +6,7 @@
   "mixins": ["m250.SlotAdapterHelperMixin", "m250.AttachmentDataUtilsMixin", "m250.GunScriptApiMixin", "m202.RocketRadius"],
   "client": ["jetpack.CapeLayerMixin", "m150.BedrockGunModelMixin", "m150.EntityMixin", "m150.ExternalGunItemVboRendererMixin", "m150.ScopeLensConfigMixin", "m202.EntityBulletRendererMixin",
     "m250.BedrockGunModelMixin", "m250.ExternalGunItemVboRendererMixin", "m250.LocalPlayerShootMixin",
+    "m500.ItemInHandLayerMixin",
     "modular.BedrockGunModelMixin", "modular.DisplayGunModelInstanceMixin", "modular.ExternalGunItemVboRendererMixin", "modular.GunAttachmentSlotMixin"],
   "injectors": {"defaultRequire": 1}
 }

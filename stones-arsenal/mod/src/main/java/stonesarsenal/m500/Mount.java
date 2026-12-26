@@ -1,0 +1,41 @@
+package stonesarsenal.m500;
+
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+import stonesarsenal.jetpack.Jetpack;
+import stonesarsenal.m500.client.MountClient;
+
+/** The tripod of the M500. The code calls it a mount, because "tripod" is already what the rifle is made to shoot at. */
+public final class Mount {
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, M500.ID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, M500.ID);
+
+    public static final RegistryObject<Item> ITEM = ITEMS.register("tripod", MountItem::new);
+    public static final RegistryObject<EntityType<MountEntity>> ENTITY = ENTITIES.register("tripod", () -> EntityType.Builder.<MountEntity>of(MountEntity::new, MobCategory.MISC)
+            .sized(0.9F, 1.5F).clientTrackingRange(10).updateInterval(3).build(M500.ID + ":tripod"));
+
+    private Mount() {
+    }
+
+    static void setup() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == CreativeModeTabs.COMBAT || event.getTabKey().equals(Jetpack.TAB.getKey())) {
+                event.accept(ITEM);
+            }
+        });
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> MountClient::setup);
+    }
+}

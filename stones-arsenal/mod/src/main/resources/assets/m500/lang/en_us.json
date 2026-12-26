@@ -2,8 +2,20 @@
   "pack.m500.name": "M500 Sniper (Stone's Arsenal)",
   "pack.m500.desc": "A single-shot 500 caliber sniper rifle, built like a field gun, and its shell.",
   "m500.gun.m500.name": "M500 Anti-Tripod Rifle",
-  "m500.gun.m500.desc": "One 500 caliber shell at a time. Lie down or rest it on a block, or it throws you back. Bursts the shield of a tripod.",
+  "m500.gun.m500.desc": "One 500 caliber shell at a time. Lie down, rest it on a block or put it on its tripod, or it throws you back. Bursts the shield of a tripod.",
   "m500.ammo.500cal.name": "§6500 Caliber",
   "m500.bipod.down": "Bipod down",
-  "m500.bipod.up": "Bipod up"
+  "m500.bipod.up": "Bipod up",
+  "item.m500.tripod": "M500 Tripod",
+  "entity.m500.tripod": "M500 Tripod",
+  "m500.tripod.joke": "It takes a tripod to kill a tripod.",
+  "m500.tripod.tip.place": "%s + %s on the floor: set it up",
+  "m500.tripod.tip.mount": "%s on it with the M500: stand behind it",
+  "m500.tripod.tip.leave": "%s: step away, the rifle stays on it",
+  "m500.tripod.tip.take": "%s + %s on it: take the rifle, then the tripod",
+  "m500.tripod.sneak": "Hold %s to set it up on the floor",
+  "m500.tripod.floor": "It needs a flat floor to stand on",
+  "m500.tripod.room": "There is not enough room here",
+  "m500.tripod.empty": "Right-click it with the M500 in your hand",
+  "m500.tripod.hand": "You need a free place in your hotbar"
 }

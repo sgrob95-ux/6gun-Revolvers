@@ -73,7 +73,7 @@ for name, parts, res in (('gun_jetpack', [it(f'{NS}:gun_harness'), PAIRS], {'ite
 w(f'{D}/recipes/detach_from_harness.json', {'type': f'{NS}:detach_from_harness', 'category': 'equipment'})
 
 T = 'stonesarsenal.jetpack'
-w(f'{A}/lang/en_us.json', {f'itemGroup.{NS}.jetpack': "Stone's Arsenal: Gun-Jetpack",
+w(f'{A}/lang/en_us.json', {f'itemGroup.{NS}.jetpack': "Stone's Arsenal: Gear",
   f'item.{NS}.gun_harness': 'Gun-Jetpack Harness', f'item.{NS}.gun_harness.loaded': 'M250 Gun-Jetpack', f'item.{NS}.gun_harness_elytra': 'Winged Gun-Jetpack Harness', f'item.{NS}.gun_harness_elytra.loaded': 'Winged M250 Gun-Jetpack',
   f'{T}.tip.attach': 'Craft it with Akimbo SIG M250s to attach them.', f'{T}.tip.elytra': 'Craft it with an elytra to glide as well.', f'{T}.tip.detach': 'Put it in a crafting grid alone to take it apart.',
   f'{T}.tip.rounds': '%s: %s / %s rounds', f'{T}.tip.boost': 'With an empty hand, hold %s in the air to boost, and %s as well to hover.', f'{T}.tip.reload': '%s reloads, even in flight. The rounds that are left keep firing meanwhile.',
