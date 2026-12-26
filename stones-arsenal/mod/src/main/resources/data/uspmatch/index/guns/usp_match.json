@@ -1,0 +1,8 @@
+{
+  "name": "uspmatch.gun.usp_match.name",
+  "display": "uspmatch:usp_match_display",
+  "data": "uspmatch:usp_match_data",
+  "tooltip": "uspmatch.gun.usp_match.desc",
+  "type": "pistol",
+  "sort": 18
+}

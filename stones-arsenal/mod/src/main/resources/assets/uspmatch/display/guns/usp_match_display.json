@@ -1,0 +1,132 @@
+{
+  "ads_preset": "tacz:renew",
+  "model": "uspmatch:gun/usp_match_geo",
+  "texture": "uspmatch:gun/uv/usp_match",
+  "hud": "uspmatch:gun/hud/usp_match",
+  "slot": "uspmatch:gun/slot/usp_match",
+  "animation": "uspmatch:usp_match",
+  "use_default_animation": "pistol",
+  "state_machine": "tacz:glock_17_state_machine",
+  "player_animator_3rd": "tacz:pistol_default.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "iron_zoom": 1.25,
+  "model_fov": 60,
+  "zoom_model_fov": 45,
+  "muzzle_flash": {
+    "type": "renew",
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 0.4,
+    "smoke_scale": 1.1,
+    "initial_speed_scale": 1.2,
+    "smoke_particle_count": 20,
+    "smoke_directions": [
+      {
+        "plane_angle": 70,
+        "out_angle": 5
+      },
+      {
+        "plane_angle": 110,
+        "out_angle": 5
+      },
+      {
+        "plane_angle": 20,
+        "out_angle": 10
+      },
+      {
+        "plane_angle": 160,
+        "out_angle": 10
+      }
+    ],
+    "smoke_spread_angle": 14
+  },
+  "shell": {
+    "initial_velocity": [
+      6,
+      4,
+      0.5
+    ],
+    "random_velocity": [
+      2,
+      1.5,
+      0.25
+    ],
+    "acceleration": [
+      0,
+      -20,
+      0
+    ],
+    "angular_velocity": [
+      360,
+      -900,
+      90
+    ],
+    "living_time": 1.0
+  },
+  "sounds": {
+    "draw": "tacz:m9a4/m9a4_draw",
+    "put_away": "tacz:m9a4/m9a4_put_away",
+    "shoot": "tacz:m9a4/m9a4_shoot",
+    "shoot_3p": "tacz:m9a4/m9a4_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -1
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -5,
+        13,
+        -1
+      ],
+      "rotate": [
+        -90,
+        -35,
+        90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "controllable": {
+    "semi": {
+      "low_frequency": 0.2,
+      "high_frequency": 0.35,
+      "time": 70
+    }
+  }
+}
