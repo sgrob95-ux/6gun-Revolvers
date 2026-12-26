@@ -1,0 +1,124 @@
+{
+  "ads_preset": "tacz:renew",
+  "model": "burstgl:gun/burstgl_geo",
+  "texture": "burstgl:gun/uv/burstgl",
+  "hud": "burstgl:gun/hud/burstgl",
+  "slot": "burstgl:gun/slot/burstgl",
+  "animation": "burstgl:burstgl",
+  "use_default_animation": "rifle",
+  "third_person_animation": "default",
+  "state_machine": "burstgl:burstgl_state_machine",
+  "player_animator_3rd": "tacz:rifle_default.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "ground": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "fixed": [
+        1.15,
+        1.15,
+        1.15
+      ]
+    }
+  },
+  "iron_zoom": 1.25,
+  "model_fov": 60,
+  "zoom_model_fov": 50,
+  "muzzle_flash": {
+    "type": "renew",
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 1.0,
+    "smoke_scale": 2.2,
+    "initial_speed_scale": 1.7,
+    "smoke_spread_angle": 25
+  },
+  "shell": {
+    "initial_velocity": [
+      4,
+      1.6,
+      0.8
+    ],
+    "random_velocity": [
+      0.8,
+      0.6,
+      0.25
+    ],
+    "acceleration": [
+      0,
+      -10,
+      0
+    ],
+    "angular_velocity": [
+      300,
+      -800,
+      90
+    ],
+    "living_time": 1.0
+  },
+  "sounds": {
+    "shoot": "tacz:m320/m320_shoot",
+    "shoot_3p": "tacz:m320/m320_shoot",
+    "dry_fire": "tacz:dry_fire",
+    "fire_select": "tacz:fire_select",
+    "head_hit": "tacz:head_hit",
+    "flesh_hit": "tacz:flesh_hit",
+    "kill": "tacz:kill",
+    "melee_push": "tacz:melee_stock/melee_stock_02",
+    "melee_stock": "tacz:melee_stock/melee_stock_03"
+  },
+  "offhand_show": {
+    "pos": [
+      6,
+      21,
+      5
+    ],
+    "rotate": [
+      -90,
+      -5,
+      -90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -4.5,
+        21,
+        5
+      ],
+      "rotate": [
+        -90,
+        -5,
+        -90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "controllable": {
+    "burst": {
+      "low_frequency": 0.7,
+      "high_frequency": 0.6,
+      "time": 120
+    },
+    "semi": {
+      "low_frequency": 0.7,
+      "high_frequency": 0.6,
+      "time": 120
+    }
+  }
+}

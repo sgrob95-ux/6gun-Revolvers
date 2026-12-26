@@ -1,0 +1,8 @@
+{
+  "name": "burstgl.gun.burstgl.name",
+  "display": "burstgl:burstgl_display",
+  "data": "burstgl:burstgl_data",
+  "tooltip": "burstgl.gun.burstgl.desc",
+  "type": "rpg",
+  "sort": 52
+}

@@ -1,0 +1,11 @@
+{
+  "version": "1.6.2",
+  "name": "pack.burstgl.name",
+  "desc": "pack.burstgl.desc",
+  "license": "All rights reserved",
+  "authors": [
+    "stone"
+  ],
+  "date": "2026-12-26",
+  "logo": "burstgl:textures/pack.png"
+}

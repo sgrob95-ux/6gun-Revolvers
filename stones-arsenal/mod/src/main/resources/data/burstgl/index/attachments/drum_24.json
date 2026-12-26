@@ -1,0 +1,8 @@
+{
+  "name": "burstgl.attachment.drum_24.name",
+  "tooltip": "burstgl.attachment.drum_24.desc",
+  "display": "burstgl:drum_24_display",
+  "data": "burstgl:drum_24_data",
+  "type": "extended_mag",
+  "sort": 1020
+}
