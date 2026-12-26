@@ -41,7 +41,7 @@ for g, d in DATA.items():
     w(f'{D}/data/guns/{g}_data.json', {**d, **COMMON})
     # the two others are only ever reached through the rifle: a type that TaCZ does not know keeps them out of the creative tabs
     w(f'{D}/index/guns/{g}.json', {'name': f'{NS}.gun.{g}.name', 'display': f'{NS}:{g}_display', 'data': f'{NS}:{g}_data', 'tooltip': f'{NS}.gun.{g}.desc', 'type': 'rifle' if g == 'rifle' else f'{NS}_underbarrel', 'sort': 60+list(DATA).index(g)})
-    w(f'{D}/tacz_tags/attachments/allow_attachments/{g}.json', [f'{NS}:suppressor', f'{NS}:flashlight', f'{NS}:underbarrel_shotgun', f'{NS}:underbarrel_launcher', '#tacz:scope', '#tacz:muzzle', '#tacz:ar_laser', '#tacz:pistol_laser'])
+    w(f'{D}/tacz_tags/attachments/allow_attachments/{g}.json', [f'{NS}:suppressor', f'{NS}:flashlight', f'{NS}:underbarrel_shotgun', f'{NS}:underbarrel_launcher', 'm150:scope_1_48x', '#tacz:scope', '#tacz:muzzle', '#tacz:ar_laser', '#tacz:pistol_laser'])
     anims.dump({'rifle': 'rifle', 'rifle_shotgun': 'shotgun', 'rifle_launcher': 'launcher'}[g], f'{A}/animations/{g}.animation.json')
     side = picture(g, ((0, 6, -6), (0, 90, 0)), (1300, 520), ortho=26); crop(picture(g, ((24, 20, -34) if g == 'rifle' else (26, 20, -42), (17, 143, 0)), (900, 900)), (64, 64)).save(f'{A}/textures/gun/slot/{g}.png')
     al = crop(side, (180, 60)); hud = Image.new('RGBA', al.size, (255, 255, 255, 0)); hud.putalpha(al.getchannel('A')); hud.save(f'{A}/textures/gun/hud/{g}.png')
