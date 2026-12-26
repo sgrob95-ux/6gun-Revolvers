@@ -1,0 +1,104 @@
+{
+  "ads_preset": "tacz:renew",
+  "model": "m500:gun/m500_geo",
+  "texture": "m500:gun/uv/m500",
+  "hud": "m500:gun/hud/m500",
+  "slot": "m500:gun/slot/m500",
+  "animation": "m500:m500",
+  "use_default_animation": "rifle",
+  "third_person_animation": "default",
+  "state_machine": "m500:m500_state_machine",
+  "player_animator_3rd": "tacz:rifle_default.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.75,
+        0.75,
+        0.75
+      ],
+      "ground": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "fixed": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    }
+  },
+  "iron_zoom": 1.5,
+  "model_fov": 60,
+  "zoom_model_fov": 36,
+  "muzzle_flash": {
+    "type": "renew",
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 5,
+    "smoke_scale": 5,
+    "initial_speed_scale": 5,
+    "smoke_particle_count": 90,
+    "smoke_directions": [
+      {
+        "plane_angle": 0,
+        "out_angle": -20
+      },
+      {
+        "plane_angle": 180,
+        "out_angle": -20
+      }
+    ],
+    "smoke_spread_angle": 45
+  },
+  "sounds": {
+    "shoot": "tacz:m95/m95_shoot",
+    "shoot_3p": "tacz:m95/m95_shoot_3p",
+    "silence": "tacz:m95/m95_silence",
+    "silence_3p": "tacz:m95/m95_silence_3p",
+    "melee_push": "tacz:melee_stock/melee_stock_02",
+    "melee_stock": "tacz:melee_stock/melee_stock_03"
+  },
+  "offhand_show": {
+    "pos": [
+      6,
+      24,
+      6
+    ],
+    "rotate": [
+      -90,
+      -5,
+      -90
+    ],
+    "scale": [
+      0.45,
+      0.45,
+      0.45
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -4,
+        24,
+        6
+      ],
+      "rotate": [
+        -90,
+        -5,
+        -90
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  },
+  "controllable": {
+    "semi": {
+      "low_frequency": 1,
+      "high_frequency": 1,
+      "time": 400
+    }
+  }
+}

@@ -3,13 +3,14 @@
 Every new gun goes into this mod. There are no separate downloads any more.
 
 1. **Make its folder.** Copy the closest existing one: `guns/mossberg-590` is the smallest, `guns/winchester-1887` has an akimbo pair, `guns/sig-m250` has attachments, `guns/m150` has a scope, a magazine attachment and its own ammo, `guns/m202` fires rockets that explode, `guns/modular-rifle` changes between three guns that share one model. Hand-written Lua goes in `src/assets/<namespace>/scripts` and `src/data/<namespace>/scripts` inside that folder.
-2. **Pick a namespace** in its `build.py` (`NS`), one per gun, and keep it forever: guns in people's worlds are saved as `<namespace>:<gun>`. `sixgun`, `win1887`, `mossberg590`, `m250`, `m150`, `m202` and `modularrifle` are taken. `arsenal.start(NS)` empties and refills only that namespace, so guns cannot damage each other. Never edit files under `mod/src/main/resources/assets` or `data` by hand, because the next build overwrites them.
-3. **Pick a free `sort` number.** It sets the place in the creative tab. Used so far: pistols 14 to 17, shotguns 20 to 22, machine guns 40 to 43, sniper rifles 30, rocket launchers 50, rifles 60 (the modular rifle's under-barrel modes use 61 and 62 in a type of their own). `guns/check.py` complains about a clash.
+2. **Pick a namespace** in its `build.py` (`NS`), one per gun, and keep it forever: guns in people's worlds are saved as `<namespace>:<gun>`. `sixgun`, `win1887`, `mossberg590`, `m250`, `m150`, `m500`, `m202` and `modularrifle` are taken. `arsenal.start(NS)` empties and refills only that namespace, so guns cannot damage each other. Never edit files under `mod/src/main/resources/assets` or `data` by hand, because the next build overwrites them.
+3. **Pick a free `sort` number.** It sets the place in the creative tab. Used so far: pistols 14 to 17, shotguns 20 to 22, machine guns 40 to 43, sniper rifles 30 and 31, rocket launchers 50, rifles 60 (the modular rifle's under-barrel modes use 61 and 62 in a type of their own). `guns/check.py` complains about a clash.
 4. **Only if TaCZ cannot do it by itself, add Java:**
    - a package `stonesarsenal.<gun>` with a `setup()` method, called from `StonesArsenal`
    - settings as a new section in `ArsenalConfig`
    - mixins in `stonesarsenal.mixin.<gun>`, listed in `stonesarsenal.mixins.json`. Each one must first check that the gun is its own, so other guns stay as they are.
    - for a bipod there is nothing to write: call `BipodHandler.add` in `setup()`, name the leg bones like the M150 does, and handle `<namespace>_bipod_down` and `_up` in the state machine
+   - to work together with another mod without needing it: see `stonesarsenal.m500`. `M500` loads `TripodCompat` only if that mod is installed, and that class calls the other mod by name, so its jar is not needed to build either
    - an item that is not a TaCZ gun, like the gun-jetpack: package `stonesarsenal.jetpack` for the code, `guns/gun-jetpack/build.py` for textures, models, recipes and names. It uses the mod's own namespace `stonesarsenal` and its own creative tab.
 5. **Raise `mod_version`** in `mod/gradle.properties`, and set `DATE` in `guns/arsenal.py`.
 6. **Build:** `python3 guns/build_all.py`, then `sh gradlew build` in `mod`.

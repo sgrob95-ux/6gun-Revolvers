@@ -1,0 +1,59 @@
+{
+  "model": "m500:ammo/500cal",
+  "texture": "m500:ammo/uv/500cal",
+  "slot": "m500:ammo/slot/500cal",
+  "tracer_color": "#ff8c3a",
+  "hit_block_particle_count": 40,
+  "hit_surface_particles": [
+    {
+      "name": "minecraft:cloud",
+      "count": 34,
+      "count_range": [
+        28,
+        40
+      ],
+      "life_time": 24,
+      "color": "#8A8175",
+      "scale": 2.8,
+      "surface_offset": 0.1,
+      "random_offset": 0.2,
+      "normal_speed": 0.42,
+      "random_speed": 0.1,
+      "spread_angle": 32
+    },
+    {
+      "name": "minecraft:campfire_cosy_smoke",
+      "count": 18,
+      "count_range": [
+        14,
+        22
+      ],
+      "life_time": 90,
+      "scale": 2.4,
+      "surface_offset": 0.1,
+      "random_offset": 0.2,
+      "normal_speed": 0.09,
+      "random_speed": 0.05,
+      "spread_angle": 50
+    }
+  ],
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "fixed": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

@@ -6,6 +6,7 @@ import stonesarsenal.jetpack.Jetpack;
 import stonesarsenal.m150.M150;
 import stonesarsenal.m202.M202;
 import stonesarsenal.m250.M250;
+import stonesarsenal.m500.M500;
 import stonesarsenal.modular.Modular;
 import stonesarsenal.mossberg590.Mossberg590;
 
@@ -21,6 +22,7 @@ public final class StonesArsenal {
         M150.setup();
         M202.setup();
         M250.setup();
+        M500.setup();
         Modular.setup();
         Mossberg590.setup();
     }

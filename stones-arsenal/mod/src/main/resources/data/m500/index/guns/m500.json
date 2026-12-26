@@ -1,0 +1,8 @@
+{
+  "name": "m500.gun.m500.name",
+  "display": "m500:m500_display",
+  "data": "m500:m500_data",
+  "tooltip": "m500.gun.m500.desc",
+  "type": "sniper",
+  "sort": 31
+}
