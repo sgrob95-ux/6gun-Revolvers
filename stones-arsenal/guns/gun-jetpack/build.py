@@ -10,6 +10,7 @@ from view import Scene
 #   name in Java and in the files, icon number in Java, gun id, rounds shown in the recipe, name of the harness with it, picture of the gun for the icon: (yaw it is seen from, turn of the finished picture)
 WEAPONS = [
     ('swarm32', 2, 'swarm32:swarm32', 32, 'Swarm-32 Missile Harness', (90, 0)),
+    ('mortar', 3, 'burstgl:burstgl', 12, 'Harness Grenade Mortar', (90, -70)),
 ]
 NS = 'stonesarsenal'; A, D = arsenal.start(NS); w = arsenal.w
 for d in ('textures/entity', 'textures/item'): os.makedirs(f'{A}/{d}', exist_ok=True)
@@ -36,7 +37,7 @@ M = f'{arsenal.OUT}/assets/m250'; S = 1024
 def weapon(gun, yaw, turn):
     """A gun of stonesarsenal.harness, big enough to cover most of the harness."""
     ns, n = gun.split(':'); d = f'{arsenal.OUT}/assets/{ns}'
-    s = Scene(f'{d}/geo_models/gun/{n}_geo.json', f'{d}/textures/gun/uv/{n}.png').render([], eye=((0, 8, -4), (0, yaw, 0)), size=(1500, 900), hands=False, bg=(0, 0, 0), ortho=24)
+    s = Scene(f'{d}/geo_models/gun/{n}_geo.json', f'{d}/textures/gun/uv/{n}.png').render([], eye=((0, 8, -4), (0, yaw, 0)), size=(1500, 900), hands=False, only=lambda n: not n.startswith('mag_extended'), bg=(0, 0, 0), ortho=24)
     s = s.crop(s.getbbox()).rotate(turn, expand=True, resample=Image.BICUBIC); s = s.crop(s.getbbox()); k = min(880/s.width, 880/s.height); return s.resize((round(s.width*k), round(s.height*k)), Image.LANCZOS)
 def gun():
     s = Scene(f'{M}/geo_models/gun/m250_geo.json', f'{M}/textures/gun/uv/m250.png').render([], eye=((0, 8, -4), (0, 90, 0)), size=(1500, 700), hands=False, only=lambda n: not n.startswith(('mag_ext', 'heat', 'sight_folded')), bg=(0, 0, 0), ortho=30)

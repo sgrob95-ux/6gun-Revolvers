@@ -68,7 +68,7 @@ public class Driver {
             case "mode" -> srv.submit(() -> IGun.getIGunOrNull(sp().getMainHandItem()).setFireMode(sp().getMainHandItem(), FireMode.valueOf(a[1]))).join();
             case "leave" -> { mc.submit(() -> { mc.level.disconnect(); mc.clearLevel(); mc.setScreen(new TitleScreen()); }).join(); while (mc.getSingleplayerServer() != null) Thread.sleep(100); }
             case "inv" -> srv.submit(() -> { for (int i = 0; i < 36; i++) { ItemStack g = sp().getInventory().getItem(i); if (!g.isEmpty()) log("inv " + i + " " + g.getCount() + " " + g.getHoverName().getString() + " " + g.getTag()); } }).join();
-            case "all" -> srv.submit(() -> { for (String ns : new String[]{"sixgun", "win1887", "mossberg590", "m250", "m150", "m202", "swarm32", "m500", "modularrifle"}) {
+            case "all" -> srv.submit(() -> { for (String ns : new String[]{"sixgun", "win1887", "mossberg590", "m250", "m150", "m202", "swarm32", "burstgl", "m500", "modularrifle"}) {
                     for (var e : TimelessAPI.getAllCommonGunIndex()) if (e.getKey().getNamespace().equals(ns)) log("gun " + e.getKey() + " display=" + TimelessAPI.getClientGunIndex(e.getKey()).isPresent());
                     for (var e : TimelessAPI.getAllCommonAmmoIndex()) if (e.getKey().getNamespace().equals(ns)) log("ammo " + e.getKey() + " display=" + TimelessAPI.getClientAmmoIndex(e.getKey()).isPresent());
                     for (var e : TimelessAPI.getAllCommonAttachmentIndex()) if (e.getKey().getNamespace().equals(ns)) log("attachment " + e.getKey() + " display=" + TimelessAPI.getClientAttachmentIndex(e.getKey()).isPresent());
@@ -145,6 +145,10 @@ public class Driver {
             // count block x0 y0 z0 x1 y1 z1
             case "count" -> log(srv.submit(() -> { int n = 0; for (var q : net.minecraft.core.BlockPos.betweenClosed(Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]), Integer.parseInt(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]))) if (srv.overworld().getBlockState(q).is(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new ResourceLocation(a[1])))) n++; return line + " = " + n; }).join());
             case "mobs" -> srv.submit(() -> { StringBuilder b = new StringBuilder("mobs"); for (var e : srv.overworld().getAllEntities()) if (e instanceof net.minecraft.world.entity.Mob m && m.isAlive()) b.append(String.format(" %s@%.0f,%.0f,%.0f hp=%.0f", m.getType().toShortString(), m.getX(), m.getY(), m.getZ(), m.getHealth())); log(b.toString()); }).join();
+            case "harness" -> mc.submit(() -> stonesarsenal.harness.client.HarnessClient.FIRE_KEY.setDown(a[1].equals("on"))).join();
+            // follows every bullet until it is gone: highest point and the last place seen
+            case "track" -> { Map<Integer, double[]> seen = new TreeMap<>(); for (int i = 0; i < Integer.parseInt(a[1]); i++) { srv.submit(() -> { for (var e : srv.overworld().getAllEntities()) if (e instanceof com.tacz.guns.entity.EntityKineticBullet b) { double[] d = seen.computeIfAbsent(b.getId(), k -> new double[]{b.getX(), b.getY(), b.getZ(), -999, 0, 0, 0, b.tickCount}); d[3] = Math.max(d[3], b.getY()); d[4] = b.getX(); d[5] = b.getY(); d[6] = b.getZ(); d[7] = b.tickCount; } }).join(); sleep(1); }
+                    seen.forEach((k, d) -> log(String.format("track first=%.1f,%.1f,%.1f top=%.1f last=%.1f,%.1f,%.1f age=%.0f", d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]))); }
             case "quit" -> mc.stop();
             default -> log("? " + line);
         }

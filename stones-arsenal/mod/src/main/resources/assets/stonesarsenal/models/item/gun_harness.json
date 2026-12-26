@@ -15,6 +15,12 @@
         "stonesarsenal:guns": 2
       },
       "model": "stonesarsenal:item/gun_harness_swarm32"
+    },
+    {
+      "predicate": {
+        "stonesarsenal:guns": 3
+      },
+      "model": "stonesarsenal:item/gun_harness_mortar"
     }
   ]
 }

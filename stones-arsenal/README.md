@@ -28,6 +28,7 @@ If an old jar is still in `mods`, the game stops on an error screen that names i
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 | Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
+| BGL-3 Burst Grenade Launcher (40 mm) | no | bursts of 3, 12 rounds or 24 with the drum; also works as a mortar on the Gun Harness; does not break blocks |
 
 Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Triple Barrel. The M250 also takes every other attachment.
 
@@ -89,8 +90,23 @@ Green and grey, with the magazine and a handle sticking out to the left. Both ar
   - X can be changed under Controls. Put the harness in a crafting grid alone to get the launcher back.
 - The launcher is made at the gun smith table, its attachments at the attachment workbench and 16 Micro Missiles at a time at the ammo workbench.
 
+### BGL-3 Burst Grenade Launcher
+- **In the hands:** every pull of the trigger fires 3 grenades, hold it for more bursts. The fire mode key switches to single shots.
+- **Magazines:** 12 grenades, or 24 with the Grenade Drum, an attachment for the magazine slot. It uses TaCZ's own 40mm grenades. A reload takes 2.8 seconds, 3.6 when empty.
+- **Damage:** each grenade does 10 where it hits and 50 at the center of its explosion, less the farther away something is, up to 6 blocks. All three of a burst count. The explosions do not break blocks, but they hurt you too.
+- It takes TaCZ's scopes and sights.
+- The launcher is made at the gun smith table from 96 iron, 12 gold, 4 diamonds and 24 redstone, the drum at the attachment workbench from 48 iron, 8 gold and 8 redstone.
+
+**As a mortar:** put the launcher and a Gun Harness together at a crafting table and wear it. You cannot fly with it.
+
+- Look at a target and press **X** (can be changed under Controls), or hold it for more bursts. Your hands stay free for another gun. The 3 grenades climb about 50 blocks and come down on that spot from above after 2.7 seconds.
+- They go where the target was when you fired. Something that runs has time to get away.
+- The range is 128 blocks, or less if the simulation distance is set below 9 chunks. The sky above you has to be open, and there has to be something to aim at. If not, a message says so and no round is wasted.
+- R reloads with no gun in your hand, from the 40mm grenades in your inventory. The drum works here too.
+- Alone in the crafting grid, the harness gives the launcher back.
+
 ### Gun-Jetpack
-A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launcher), or a pair of Akimbo SIG M250s (normal or Creative) that point at the ground and lift you. Everything is made at a normal crafting table:
+A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launcher), the [BGL-3](#bgl-3-burst-grenade-launcher), or a pair of Akimbo SIG M250s (normal or Creative) that point at the ground and lift you. Everything is made at a normal crafting table:
 
 | Make | From |
 | --- | --- |

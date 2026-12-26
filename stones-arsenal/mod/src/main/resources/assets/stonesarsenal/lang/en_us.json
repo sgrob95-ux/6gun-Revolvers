@@ -14,6 +14,7 @@
   "stonesarsenal.jetpack.hud.reload": "%s to reload",
   "stonesarsenal.jetpack.hud.hand": "Empty your hand to boost",
   "item.stonesarsenal.gun_harness.swarm32": "Swarm-32 Missile Harness",
+  "item.stonesarsenal.gun_harness.mortar": "Harness Grenade Mortar",
   "key.stonesarsenal.harness_fire": "Fire Harness Weapon",
   "stonesarsenal.harness.hud.fire": "%s to fire",
   "stonesarsenal.harness.no_room": "No room above you to fire",

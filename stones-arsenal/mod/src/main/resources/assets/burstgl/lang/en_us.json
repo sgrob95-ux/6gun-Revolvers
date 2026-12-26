@@ -1,0 +1,10 @@
+{
+  "pack.burstgl.name": "Burst Grenade Launcher (Stone's Arsenal)",
+  "pack.burstgl.desc": "A grenade launcher that fires three at a time, and its drum.",
+  "burstgl.gun.burstgl.name": "BGL-3 Burst Grenade Launcher",
+  "burstgl.gun.burstgl.desc": "Three 40 mm grenades with every pull of the trigger, twelve in the magazine. On the Gun Harness it is a mortar.",
+  "burstgl.attachment.drum_24.name": "§6Grenade Drum (24 rounds)",
+  "burstgl.attachment.drum_24.desc": "For the BGL-3. Holds twenty-four 40 mm grenades instead of twelve.",
+  "burstgl.mortar.no_target": "No target: aim at something within %s blocks",
+  "burstgl.mortar.roof": "The sky above you is blocked"
+}

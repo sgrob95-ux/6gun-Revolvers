@@ -1,10 +1,12 @@
 package stonesarsenal.harness;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A gun that fights from the harness instead of flying with it. Each press of the fire key runs one cycle: come up, fire a burst, go down, rest.
@@ -50,6 +52,12 @@ public interface HarnessWeapon {
     default boolean hasRoom(Player player) {
         Vec3 muzzle = this.muzzle(player, 0);
         return player.level().clip(new ClipContext(player.getEyePosition(), muzzle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
+    }
+
+    /** Why it cannot fire right now, in words for the player, or null when it can. The server asks before a burst and before every round of it. */
+    @Nullable
+    default Component refusal(Player player) {
+        return this.hasRoom(player) ? null : Component.translatable("stonesarsenal.harness.no_room");
     }
 
     /** Server side: one round leaves. It is already taken out of the gun. */

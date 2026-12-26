@@ -63,7 +63,7 @@ public final class HarnessHandler {
         }
         int shot = cycle.due();
         if (shot >= 0) {
-            if (canFire(player) && weapon.hasRoom(player)) {
+            if (canFire(player) && weapon.refusal(player) == null) {
                 fire(player, pack, weapon, shot);
             } else {
                 HarnessCycle.cut(pack, shot);
@@ -91,9 +91,10 @@ public final class HarnessHandler {
             }
             return;
         }
-        if (!weapon.hasRoom(player)) {
+        Component refusal = weapon.refusal(player);
+        if (refusal != null) {
             if (tell) {
-                player.displayClientMessage(Component.translatable("stonesarsenal.harness.no_room"), true);
+                player.displayClientMessage(refusal, true);
             }
             return;
         }
