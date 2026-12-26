@@ -70,15 +70,16 @@ def reload(spent):
     return {'animation_length': L, 'bones': b, 'sound_effects': SND({.02: 'reload_raise', .56: 'boltback_shell' if spent else 'boltback', 1.35: 'reload_arm', 2.16: 'reload_magin', 3.0: 'boltclose', 3.75: 'reload_end'})}
 
 MAGP = ((-3, -20, -9), (-1.4, .9, -5.0))            # the magazine side turned to the shooter
-OFF = np.array([13., -7., 6.])                      # where a magazine goes when it leaves the picture
+WAIST = np.array([8.5, -8., 9.])                    # at the shooter's belt, below the picture
 def swap(b, t0, pose, dry):
-    """The left hand takes the magazine by its outer end, pulls it out sideways, comes back with a full one and slaps it home. t0: hand on it."""
-    out, drop, back, seat, hit = t0+.22, t0+.55, t0+.85, t0+1.2, t0+1.34; away = inv(pose, OFF, False); O = np.array
-    way = {0: Z3, t0+.06: Z3, out: (4.2, .1, .2), drop: away+(4, 0, 0), back: away+(4, 0, 0), seat: (3.4, .15, .1), hit: Z3}
-    fore = inv(pose, (.75, -.7, .75), False); at = lambda p: hand('l', np.array([MX+1.0, B-1.2, MZ+.6])+p, fore, 0, S9); go = track({t: v[0] for t, v in way.items()})
-    b['mag_body'] = {'position': keys(way, False), 'rotation': keys({0: Z3, out: (0, 0, 3), drop: (10, 0, -16), back: (8, 0, -14), seat: (0, 0, 3), hit: Z3}, False)}
-    b['mag_rounds'] = {'scale': step({0: 0 if dry else 1, drop+.1: 1})}
-    b['lefthand'] = hands({0: LONG, t0-.35: LONG, **{t: at(np.array(v, float)) for t, v in way.items() if t > 0}, hit+.12: at(O([.5, 0, 0])), hit+.55: LONG, hit+.9: LONG}, False)
+    """The left hand pulls the magazine out sideways, takes it down to the belt, brings a full one up from there and slaps it home. t0: hand on it."""
+    hit = t0+1.34; pivot = np.array([MX, B, MZ]); belt = inv(pose, WAIST)-pivot-(2.5, 0, 0)
+    move, T = glide({0: Z3, t0+.04: Z3, t0+.2: (4.4, .1, .2), t0+.32: (6.6, -2.0, 1.6), t0+.62: belt, t0+.75: belt, t0+1.06: (6.4, -1.6, 1.2), t0+1.2: (3.6, .1, .1), hit: Z3})
+    turn, _ = glide({0: Z3, t0+.18: Z3, t0+.32: (4, 4, -14), t0+.62: (12, 14, -52), t0+.75: (12, 14, -52), t0+1.04: (4, 4, -12), t0+1.18: Z3, hit: Z3})
+    fore = inv(pose, (.75, -.7, .75), False); at = lambda t, o=Z3: hand('l', carried((MX+1.0, B-1.2, MZ+.6), pivot, move(t), turn(t))+o, fore, 0, S9)
+    b['mag_body'] = {'position': keys({t: move(t) for t in T}, False), 'rotation': keys({t: turn(t) for t in T}, False)}
+    b['mag_rounds'] = {'scale': step({0: 0 if dry else 1, t0+.68: 1})}
+    b['lefthand'] = hands({0: LONG, t0-.35: LONG, **{t: at(t) for t in T if t0 <= t <= hit}, hit+.12: at(hit, (.5, 0, 0)), hit+.55: LONG, hit+.9: LONG}, False)
 
 def reload_mag(dry):
     if not dry:                   # a round is still in the chamber: the bolt stays shut
