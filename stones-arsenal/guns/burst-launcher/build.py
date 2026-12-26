@@ -24,7 +24,7 @@ w(f'{D}/data/guns/{GUN}_data.json', {
         'explosion': {'explode': True, 'damage': 50, 'radius': 6, 'knockback': True, 'destroy_block': False, 'delay': 30}},
     'reload': {'type': 'magazine', 'feed': {'empty': 2.05, 'tactical': 2.05}, 'cooldown': {'empty': 3.6, 'tactical': 2.8}},
     'draw_time': .9, 'put_away_time': .65, 'aim_time': .3, 'sprint_time': .25, 'weight': 8.5, 'movement_speed': {'base': -.03, 'aim': -.28, 'reload': -.2}, 'can_slide': False, 'allow_ammo_unload': True, 'crawl_recoil_multiplier': .5,
-    'recoil': {'pitch': T((0, (1.5, 1.7)), (.08, (1.5, 1.7)), (.25, (.7, .8)), (.5, (-.15, -.15)), (.7, (0, 0))), 'yaw': T((0, (-.45, .45)), (.2, (-.25, .25)), (.5, (0, 0)))},
+    'recoil': {'pitch': T((0, (.8, 1.0)), (.08, (.8, 1.0)), (.25, (.4, .5)), (.5, (-.15, -.15)), (.7, (0, 0))), 'yaw': T((0, (-.45, .45)), (.2, (-.25, .25)), (.5, (0, 0)))},
     'inaccuracy': {'stand': 2.4, 'move': 3.2, 'sneak': 1.7, 'lie': 1.2, 'aim': .7},
     'melee': {'distance': 1, 'cooldown': 1.0, 'default': {'animation_type': 'melee_stock', 'distance': 1.0, 'range_angle': 30, 'damage': 6, 'knockback': 1.0, 'prep': .15}},
     'allow_attachment_types': ['scope', 'extended_mag']})

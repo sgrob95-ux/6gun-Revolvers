@@ -2,6 +2,7 @@ package stonesarsenal.jetpack;
 
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.builder.AmmoItemBuilder;
 import com.tacz.guns.util.AttachmentDataUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +23,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import stonesarsenal.harness.HarnessCycle;
+import stonesarsenal.harness.HarnessWeapon;
+import stonesarsenal.harness.HarnessWeapons;
 import stonesarsenal.m250.M250;
 
 import java.util.List;
@@ -54,6 +58,11 @@ public final class JetpackItem extends Item implements Equipable {
         return pack.getItem() instanceof JetpackItem && pack.getTag() != null && pack.getTag().contains(GUNS, Tag.TAG_COMPOUND);
     }
 
+    /** Does it fly, or does it carry a weapon from stonesarsenal.harness? */
+    public static boolean isJetpack(ItemStack pack) {
+        return hasGuns(pack) && Jetpack.fits(guns(pack));
+    }
+
     /** A copy of the attached guns. Changes to it only count after {@link #setGuns}. */
     public static ItemStack guns(ItemStack pack) {
         return hasGuns(pack) ? ItemStack.of(pack.getTag().getCompound(GUNS)) : ItemStack.EMPTY;
@@ -63,6 +72,7 @@ public final class JetpackItem extends Item implements Equipable {
         if (guns.isEmpty()) {
             pack.removeTagKey(GUNS);
             pack.removeTagKey(RELOAD_UNTIL);
+            HarnessCycle.clear(pack);
         } else {
             pack.getOrCreateTag().put(GUNS, guns.save(new CompoundTag()));
         }
@@ -79,18 +89,30 @@ public final class JetpackItem extends Item implements Equipable {
                 .map(index -> AttachmentDataUtils.getAmmoCountWithAttachment(guns, index.getGunData())).orElse(0);
     }
 
+    /** How long the attached guns take to reload. */
+    public static int reloadTicks(ItemStack guns) {
+        HarnessWeapon weapon = HarnessWeapons.of(guns);
+        return weapon == null ? JetpackHandler.RELOAD_TICKS : weapon.reloadTicks();
+    }
+
+    static Component ammoName(ItemStack guns) {
+        return TimelessAPI.getCommonGunIndex(IGun.getIGunOrNull(guns).getGunId(guns))
+                .map(index -> AmmoItemBuilder.create().setId(index.getGunData().getAmmoId()).build().getHoverName()).orElse(Component.empty());
+    }
+
     /** Ticks until the running reload is done, 0 when there is none. */
     public static int reloadTicksLeft(ItemStack pack, Level level) {
         if (pack.getTag() == null || !pack.getTag().contains(RELOAD_UNTIL)) {
             return 0;
         }
         long left = pack.getTag().getLong(RELOAD_UNTIL) - level.getGameTime();
-        return left > 0 && left <= JetpackHandler.RELOAD_TICKS ? (int) left : 0;
+        return left > 0 && left <= reloadTicks(guns(pack)) ? (int) left : 0;
     }
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable(this.getDescriptionId() + (hasGuns(stack) ? ".loaded" : ""));
+        HarnessWeapon weapon = HarnessWeapons.on(stack);
+        return Component.translatable(this.getDescriptionId() + (weapon != null ? "." + weapon.name() : hasGuns(stack) ? ".loaded" : ""));
     }
 
     @Override
@@ -98,6 +120,10 @@ public final class JetpackItem extends Item implements Equipable {
         ItemStack guns = guns(stack);
         if (guns.isEmpty()) {
             lines.add(Component.translatable("stonesarsenal.jetpack.tip.attach").withStyle(ChatFormatting.GRAY));
+        } else if (HarnessWeapons.of(guns) != null) {
+            lines.add(Component.translatable("stonesarsenal.jetpack.tip.rounds", guns.getHoverName(), rounds(stack), capacity(guns)).withStyle(ChatFormatting.GOLD));
+            lines.add(Component.translatable("stonesarsenal.harness.tip.fire", Component.keybind("key.stonesarsenal.harness_fire")).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("stonesarsenal.harness.tip.reload", Component.keybind("key.tacz.reload.desc")).withStyle(ChatFormatting.GRAY));
         } else {
             String variant = M250.variant(guns);
             lines.add(Component.translatable("stonesarsenal.jetpack.tip.rounds", Component.translatable("m250.gun." + variant + ".name"), rounds(stack), capacity(guns))
@@ -105,7 +131,7 @@ public final class JetpackItem extends Item implements Equipable {
             lines.add(Component.translatable("stonesarsenal.jetpack.tip.boost", Component.keybind("key.jump"), Component.keybind("key.sneak")).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("stonesarsenal.jetpack.tip.reload", Component.keybind("key.tacz.reload.desc")).withStyle(ChatFormatting.GRAY));
         }
-        if (!this.winged) {
+        if (!this.winged && HarnessWeapons.of(guns) == null) {
             lines.add(Component.translatable("stonesarsenal.jetpack.tip.elytra").withStyle(ChatFormatting.GRAY));
         }
         if (this.winged || !guns.isEmpty()) {

@@ -131,6 +131,13 @@ public class Driver {
                     menu.slotsChanged(menu.getSlot(1).container); var out = menu.getSlot(0); ItemStack r = out.getItem().copy(); log("craft " + line + " => " + r + " " + r.getTag());
                     if (!r.isEmpty()) { out.onTake(sp(), out.getItem()); for (int i = 1; i <= 9; i++) if (!menu.getSlot(i).getItem().isEmpty()) log("   left in grid " + menu.getSlot(i).getItem() + " " + menu.getSlot(i).getItem().getTag()); if (r.getItem() instanceof stonesarsenal.jetpack.JetpackItem) sp().setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, r); }
                     menu.getSlot(1).container.clearContent(); return null; }).join();
+            // harness: put a weapon of stonesarsenal.harness on it (id ammo attachments...), hold its fire key
+            case "mount" -> { srv.submit(() -> { ItemStack g = GunItemBuilder.create().setId(new ResourceLocation(a[1])).setAmmoCount(Integer.parseInt(a[2])).setFireMode(FireMode.BURST).build(); for (int i = 3; i < a.length; i++) IGun.getIGunOrNull(g).installAttachment(g, AttachmentItemBuilder.create().setId(new ResourceLocation(a[i])).build());
+                    ItemStack h = new ItemStack(stonesarsenal.jetpack.Jetpack.HARNESS.get()); stonesarsenal.jetpack.JetpackItem.setGuns(h, g); sp().setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, h); sp().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); return null; }).join(); sleep(10); }
+            case "harness" -> mc.submit(() -> stonesarsenal.harness.client.HarnessClient.FIRE_KEY.setDown(a[1].equals("on"))).join();
+            // follows every bullet until it is gone: highest point and the last place seen
+            case "track" -> { Map<Integer, double[]> seen = new TreeMap<>(); for (int i = 0; i < Integer.parseInt(a[1]); i++) { srv.submit(() -> { for (var e : srv.overworld().getAllEntities()) if (e instanceof com.tacz.guns.entity.EntityKineticBullet b) { double[] d = seen.computeIfAbsent(b.getId(), k -> new double[]{b.getX(), b.getY(), b.getZ(), -999, 0, 0, 0, b.tickCount}); d[3] = Math.max(d[3], b.getY()); d[4] = b.getX(); d[5] = b.getY(); d[6] = b.getZ(); d[7] = b.tickCount; } }).join(); sleep(1); }
+                    seen.forEach((k, d) -> log(String.format("track first=%.1f,%.1f,%.1f top=%.1f last=%.1f,%.1f,%.1f age=%.0f", d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]))); }
             case "quit" -> mc.stop();
             default -> log("? " + line);
         }

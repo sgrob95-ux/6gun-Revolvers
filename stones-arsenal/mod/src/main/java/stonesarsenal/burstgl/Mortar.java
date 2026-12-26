@@ -1,14 +1,13 @@
 package stonesarsenal.burstgl;
 
-import com.tacz.guns.api.TimelessAPI;
-import com.tacz.guns.api.entity.IGunOperator;
-import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.builder.GunItemBuilder;
+import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.entity.EntityKineticBullet;
-import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
-import com.tacz.guns.resource.pojo.data.gun.GunData;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -17,10 +16,15 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import stonesarsenal.harness.HarnessShot;
+import stonesarsenal.harness.HarnessWeapon;
 import stonesarsenal.mixin.burstgl.MortarFlight;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /** The launcher as a mortar: a grenade goes high up and comes down on the spot the player looks at. */
-public final class Mortar {
+public final class Mortar implements HarnessWeapon {
     /** How far away a target can be, in blocks. A server that simulates less than this has the last word. */
     public static final int RANGE = 128;
     /** The highest point of the path above the muzzle, and at least this far above the target. */
@@ -31,11 +35,80 @@ public final class Mortar {
     /** The grenades of a burst come down this far around the target. */
     private static final double SCATTER = 1.5;
 
+    private static final int BURST = 3;
+    private static final int ROUND_TICKS = 3;
+
     /** Velocity at the muzzle, and the tick at which the grenade arrives. */
     record Path(Vec3 velocity, int ticks) {
     }
 
-    private Mortar() {
+    /** Where the burst that is running goes: all of it to the spot that was aimed at when it started. */
+    private record Aim(Vec3 target, long until) {
+    }
+
+    private final Map<ServerPlayer, Aim> aims = new WeakHashMap<>();
+
+    @Override
+    public String name() {
+        return "mortar";
+    }
+
+    @Override
+    public int icon() {
+        return 3;
+    }
+
+    @Override
+    public boolean fits(ItemStack gun) {
+        return BurstLauncher.is(gun);
+    }
+
+    @Override
+    public ItemStack sample() {
+        return GunItemBuilder.create().setId(BurstLauncher.LAUNCHER).setFireMode(FireMode.BURST).setAmmoCount(12).build();
+    }
+
+    /** As long as in the hands. */
+    @Override
+    public int reloadTicks() {
+        return 72;
+    }
+
+    @Override
+    public int burst() {
+        return BURST;
+    }
+
+    @Override
+    public int roundTicks() {
+        return ROUND_TICKS;
+    }
+
+    @Override
+    public int restTicks() {
+        return 24;
+    }
+
+    /** Above and behind the right shoulder, see MortarModel. */
+    @Override
+    public Vec3 muzzle(Player player, int shot) {
+        Vec3 right = Vec3.directionFromRotation(0, player.yBodyRot + 90).scale(0.18);
+        Vec3 back = Vec3.directionFromRotation(0, player.yBodyRot).scale(player.isCrouching() ? -0.6 : -0.42);
+        return player.position().add(right).add(back).add(0, player.isCrouching() ? 1.8 : 2.1, 0);
+    }
+
+    @Override
+    public Component refusal(Player wearer) {
+        if (!(wearer instanceof ServerPlayer player)) {
+            return null;
+        }
+        Aim aim = this.aims.get(player);
+        Vec3 target = aim != null && player.level().getGameTime() < aim.until() ? aim.target() : target(player);
+        if (target == null) {
+            return Component.translatable("burstgl.mortar.no_target", range(player));
+        }
+        Vec3 from = this.muzzle(player, 0);
+        return this.hasRoom(player) && hasClearSky(player, from, path(from, target)) ? null : Component.translatable("burstgl.mortar.roof");
     }
 
     static int range(ServerPlayer player) {
@@ -81,33 +154,29 @@ public final class Mortar {
         return true;
     }
 
-    /** Sends one grenade on its way. The stack is the launcher it comes from; its rounds are not touched. */
-    static void launch(ServerPlayer player, ItemStack launcher, Vec3 from, Vec3 target) {
-        IGun gun = IGun.getIGunOrNull(launcher);
-        GunData data = TimelessAPI.getCommonGunIndex(gun.getGunId(launcher)).map(index -> index.getGunData()).orElse(null);
-        if (data == null) {
+    @Override
+    public void fire(HarnessShot shot) {
+        ServerPlayer player = shot.player();
+        long now = player.level().getGameTime();
+        Vec3 target = shot.shot() == 0 ? target(player) : null;
+        if (target != null) {
+            this.aims.put(player, new Aim(target, now + BURST * ROUND_TICKS));
+        } else if (this.aims.containsKey(player)) {
+            target = this.aims.get(player).target();
+        } else {
             return;
         }
         double angle = player.getRandom().nextDouble() * Math.PI * 2;
         double off = Math.sqrt(player.getRandom().nextDouble()) * SCATTER;
+        Vec3 from = this.muzzle(player, shot.shot());
         Path path = path(from, target.add(Math.cos(angle) * off, 0, Math.sin(angle) * off));
-        AttachmentCacheProperty stats = new AttachmentCacheProperty();
-        stats.eval(launcher, data);
-        // a grenade takes its damage from the gun in the shooter's hand, and that hand is empty
-        IGunOperator operator = IGunOperator.fromLivingEntity(player);
-        AttachmentCacheProperty held = operator.getCacheProperty();
-        operator.updateCacheProperty(stats);
-        try {
-            EntityKineticBullet grenade = new EntityKineticBullet(player.level(), player, launcher, data.getAmmoId(), gun.getGunId(launcher), gun.getGunDisplayId(launcher), false, data, data.getBulletData());
-            MortarFlight flight = (MortarFlight) grenade;
-            flight.stonesarsenal$setGravity((float) GRAVITY);
-            flight.stonesarsenal$setFriction(0);
-            flight.stonesarsenal$setLife(path.ticks() + 100);
-            grenade.moveTo(from.x, from.y, from.z);
-            grenade.shoot(path.velocity().x, path.velocity().y, path.velocity().z, (float) path.velocity().length(), 0);
-            player.level().addFreshEntity(grenade);
-        } finally {
-            operator.updateCacheProperty(held);
-        }
+        EntityKineticBullet grenade = shot.round();
+        MortarFlight flight = (MortarFlight) grenade;
+        flight.stonesarsenal$setGravity((float) GRAVITY);
+        flight.stonesarsenal$setFriction(0);
+        flight.stonesarsenal$setLife(path.ticks() + 100);
+        grenade.moveTo(from.x, from.y, from.z);
+        grenade.shoot(path.velocity().x, path.velocity().y, path.velocity().z, (float) path.velocity().length(), 0);
+        player.level().addFreshEntity(grenade);
     }
 }

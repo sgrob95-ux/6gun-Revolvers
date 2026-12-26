@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.7.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.8.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -27,6 +27,7 @@ If an old jar is still in `mods`, the game stops on an error screen that names i
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
+| BGL-3 Burst Grenade Launcher (40 mm) | no | bursts of 3, 12 rounds or 24 with the drum; also works as a mortar on the Gun Harness; does not break blocks |
 
 Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Triple Barrel. The M250 also takes every other attachment.
 
@@ -74,6 +75,21 @@ Green and grey, with the magazine and a handle sticking out to the left. Both ar
 - **Keep your distance.** Your own explosion hurts you too, and up close it kills.
 - **Reload:** the whole pack of rockets is pulled out at the rear and a new one pushed in, 4.3 seconds. Rockets that were still in it are kept.
 - It takes TaCZ's scopes and sights, on the rail on its left. The launcher is made at the gun smith table, the 66mm Rockets at the ammo workbench.
+
+### BGL-3 Burst Grenade Launcher
+- **In the hands:** every pull of the trigger fires 3 grenades, hold it for more bursts. The fire mode key switches to single shots.
+- **Magazines:** 12 grenades, or 24 with the Grenade Drum, an attachment for the magazine slot. It uses TaCZ's own 40mm grenades. A reload takes 2.8 seconds, 3.6 when empty.
+- **Damage:** each grenade does 10 where it hits and 50 at the center of its explosion, less the farther away something is, up to 6 blocks. All three of a burst count. The explosions do not break blocks, but they hurt you too.
+- It takes TaCZ's scopes and sights.
+- The launcher is made at the gun smith table from 96 iron, 12 gold, 4 diamonds and 24 redstone, the drum at the attachment workbench from 48 iron, 8 gold and 8 redstone.
+
+**As a mortar:** put the launcher and a Gun Harness together at a crafting table and wear it. You cannot fly with it.
+
+- Look at a target and press **X** (can be changed under Controls), or hold it for more bursts. Your hands stay free for another gun. The 3 grenades climb about 50 blocks and come down on that spot from above after 2.7 seconds.
+- They go where the target was when you fired. Something that runs has time to get away.
+- The range is 128 blocks, or less if the simulation distance is set below 9 chunks. The sky above you has to be open, and there has to be something to aim at. If not, a message says so and no round is wasted.
+- R reloads with no gun in your hand, from the 40mm grenades in your inventory. The drum works here too.
+- Alone in the crafting grid, the harness gives the launcher back.
 
 ### Gun-Jetpack
 A harness for the chest slot that carries a pair of Akimbo SIG M250s (normal or Creative) on your back, pointing at the ground. Everything is made at a normal crafting table:

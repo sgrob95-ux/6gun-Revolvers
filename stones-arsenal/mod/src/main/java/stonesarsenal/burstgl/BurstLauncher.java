@@ -4,10 +4,15 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.DistExecutor;
+import stonesarsenal.burstgl.client.MortarModel;
+import stonesarsenal.harness.HarnessWeapons;
+import stonesarsenal.harness.client.HarnessClient;
 
 /** The burst grenade launcher. In the hands TaCZ does all of it, on the harness it is a {@link Mortar}. */
 public final class BurstLauncher {
@@ -20,6 +25,9 @@ public final class BurstLauncher {
 
     public static void setup() {
         MinecraftForge.EVENT_BUS.register(BurstLauncher.class);
+        Mortar mortar = new Mortar();
+        HarnessWeapons.add(mortar);
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> HarnessClient.add(mortar, new MortarModel()));
     }
 
     public static boolean is(ItemStack stack) {
