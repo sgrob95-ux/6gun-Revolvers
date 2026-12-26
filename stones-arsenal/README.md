@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.11.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.11.1.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -132,6 +132,7 @@ A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launch
 
 - **Boost:** with an empty main hand, hold Jump in the air. Let go to fall. The movement keys steer.
 - **Hover:** hold Sneak as well.
+- **In creative:** as long as your main hand is empty and there are rounds left, Jump belongs to the jetpack, so a double tap does not start normal flying. Hold any item to fly the normal way.
 - **Glide (with wings):** tap Jump again in the air to open the wings, then hold Jump to boost to where you look.
 - **Reload:** TaCZ's reload key (R) with no gun in your hand, also in flight. It takes 4.25 seconds and uses 6.8x51mm Fury from your inventory. The rounds that are left keep firing meanwhile, so reload when "R to reload" shows up, not when you are empty.
 - 200 rounds last 10 seconds. The big magazines last longer, and the Creative pair needs ammo as well unless you are in creative mode. The guns do not overheat on your back.

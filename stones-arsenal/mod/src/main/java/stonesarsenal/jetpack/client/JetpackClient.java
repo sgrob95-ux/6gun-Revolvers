@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +30,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.lwjgl.glfw.GLFW;
@@ -173,6 +175,11 @@ public final class JetpackClient {
             pressedOnGround = wasOnGround || player.onGround();
         }
         wasOnGround = player.onGround();
+        if (JetpackHandler.canBoostWhenNotFlying(player, pack)) {
+            boostInsteadOfFlying(player);
+        } else if (held == 1 && !pressedOnGround && !player.getAbilities().mayfly && !player.getMainHandItem().isEmpty() && JetpackItem.isJetpack(pack)) {
+            player.displayClientMessage(Component.translatable("stonesarsenal.jetpack.hud.hand"), true);
+        }
         boolean winged = pack.getItem() instanceof JetpackItem item && item.isWinged();
         int wait = pressedOnGround ? AFTER_JUMP : winged && !player.isFallFlying() ? BEFORE_GLIDE : 1;
         boolean boost = held >= wait && !player.onGround() && JetpackHandler.canBoost(player, pack);
@@ -182,6 +189,19 @@ public final class JetpackClient {
         }
         if (boost) {
             push(player, JetpackHandler.power(player, JetpackItem.guns(pack)));
+        }
+    }
+
+    /**
+     * In creative, pressing jump twice starts Minecraft's own flying, and that is just how the wings are opened and the boost is started in the air.
+     * So as long as the guns can push, jump belongs to them. With something in the hand it flies as always.
+     */
+    private static void boostInsteadOfFlying(LocalPlayer player) {
+        // jumpTriggerTime: a second press before it runs out would switch flying on or off
+        ObfuscationReflectionHelper.setPrivateValue(Player.class, player, 0, "f_36098_");
+        if (player.getAbilities().flying && held == 1) {
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
         }
     }
 

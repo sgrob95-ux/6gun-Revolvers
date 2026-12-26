@@ -64,7 +64,7 @@ public class Driver {
     void exec(String[] a, String line) throws Exception {
         Minecraft mc = Minecraft.getInstance(); var srv = mc.getSingleplayerServer();
         switch (a[0]) {
-            case "world" -> { while (!(mc.screen instanceof TitleScreen) || mc.getOverlay() != null) Thread.sleep(100); mc.submit(() -> mc.createWorldOpenFlows().createFreshLevel(a.length > 1 ? a[1] : "t" + System.currentTimeMillis() % 100000, new LevelSettings("t", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+            case "world" -> { for (int i = 0; !(mc.screen instanceof TitleScreen) || mc.getOverlay() != null; i++) { Thread.sleep(100); if (i > 20 && mc.getOverlay() == null) { log("screen " + mc.screen); mc.submit(() -> mc.setScreen(new TitleScreen())).join(); } } mc.submit(() -> mc.createWorldOpenFlows().createFreshLevel(a.length > 1 ? a[1] : "t" + System.currentTimeMillis() % 100000, new LevelSettings("t", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
                     new WorldOptions(1, false, false), r -> r.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions())).join(); while (mc.player == null) Thread.sleep(100); sleep(60); }
             case "open" -> { while (!(mc.screen instanceof TitleScreen) || mc.getOverlay() != null) Thread.sleep(100); mc.execute(() -> mc.createWorldOpenFlows().loadLevel(new TitleScreen(), a[1])); while (mc.player == null) Thread.sleep(100); sleep(60); }
             case "slot" -> { mc.submit(() -> { mc.player.getInventory().selected = Integer.parseInt(a[1]); }).join(); sleep(40); }

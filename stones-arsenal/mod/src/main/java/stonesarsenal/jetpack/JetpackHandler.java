@@ -52,8 +52,13 @@ public final class JetpackHandler {
      * A reload does not stop it: the rounds that are left keep firing until the fresh drums are in, or no reload in flight would be survivable without wings.
      */
     public static boolean canBoost(Player player, ItemStack pack) {
+        return !player.getAbilities().flying && canBoostWhenNotFlying(player, pack);
+    }
+
+    /** The same, except that Minecraft's own creative flying may still be on. */
+    public static boolean canBoostWhenNotFlying(Player player, ItemStack pack) {
         return JetpackItem.isJetpack(pack) && player.getMainHandItem().isEmpty() && player.isAlive() && !player.isSpectator() && !player.isPassenger()
-                && !player.isSleeping() && !player.getAbilities().flying && JetpackItem.rounds(pack) > 0;
+                && !player.isSleeping() && JetpackItem.rounds(pack) > 0;
     }
 
     /**
