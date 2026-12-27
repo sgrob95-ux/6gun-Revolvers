@@ -79,7 +79,7 @@ w(f'{D}/damage_type/red_blast.json', {'message_id': f'{NS}.red_blast', 'scaling'
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; item = lambda i, k: {'item': {'item': i}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
 rec(f'gun/{G}', [mat('forge:ingots/iron', 48), mat('forge:ingots/copper', 32), mat('forge:gems/diamond', 4), mat('forge:gems/amethyst', 24), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)], {'type': 'gun', 'id': f'{NS}:{G}'})
-rec('ammo/pulse_charge', [mat('forge:gems/amethyst', 4), mat('forge:ingots/copper', 4), mat('forge:dusts/redstone', 8)], {'type': 'ammo', 'id': f'{NS}:pulse_charge', 'count': 60})
+rec('ammo/pulse_charge', [mat('forge:ingots/copper', 12)], {'type': 'ammo', 'id': f'{NS}:pulse_charge', 'count': 60})
 for n, mats in {'scatter_cell': [mat('forge:ingots/copper', 24), mat('forge:gems/amethyst', 16), mat('forge:dusts/redstone', 16)], 'lance_cell': [mat('forge:ingots/copper', 24), mat('forge:gems/amethyst', 16), mat('forge:gems/diamond', 2)],
     'thrower_cell': [mat('forge:ingots/copper', 48), mat('forge:gems/amethyst', 24), item('minecraft:lightning_rod', 4)], 'precision_stock': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 12), mat('forge:gems/diamond', 1)],
     'guidance_laser': [mat('forge:ingots/iron', 8), mat('forge:ingots/copper', 12), mat('forge:gems/amethyst', 8), item('minecraft:ender_eye', 1)], 'surge_grip': [mat('forge:ingots/copper', 32), mat('forge:gems/amethyst', 16), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)]}.items(): rec(f'attachments/{n}', mats, {'type': 'attachment', 'id': f'{NS}:{n}'})

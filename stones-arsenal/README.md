@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.26.2.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.26.3.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -142,7 +142,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
 - It takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
 - The cells, the stock and the laser are made at the attachment workbench from copper, amethyst, redstone, iron, diamonds, lightning rods or an ender eye.
-- The rifle is made at the gun smith table from 48 iron, 32 copper, 4 diamonds, 24 amethyst shards, 32 redstone and 2 lightning rods. 60 Pulse Charges take 4 amethyst shards, 4 copper and 8 redstone at the ammo workbench.
+- The rifle is made at the gun smith table from 48 iron, 32 copper, 4 diamonds, 24 amethyst shards, 32 redstone and 2 lightning rods. 60 Pulse Charges take 12 copper at the ammo workbench.
 
 ### M202 Quad Rocket Launcher
 - **Firing:** 8 rockets, two behind each other in each of the four tubes. Hold the trigger and all of them are gone in 2 seconds. The fire mode key switches to single shots.
