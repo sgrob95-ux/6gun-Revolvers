@@ -37,21 +37,21 @@ import java.util.UUID;
  */
 public final class LightningThrower {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "thrower"));
-    public static final double RANGE = 14;
+    public static final double RANGE = 42;
     /** Radius of the stream at the muzzle, and how much wider it gets with every block. */
-    private static final double WIDTH = 0.5, WIDENING = 0.11;
+    private static final double WIDTH = 0.5, WIDENING = 0.07;
     /** Of every pulse to everything in the stream, and of every wave to everything it passes. */
     private static final float STREAM_DAMAGE = 8, WAVE_DAMAGE = 10;
     /** A wave starts with every so many pulses. */
     private static final int WAVE_EVERY = 3;
     /** Jumps of a wave, their length, and the ticks until the next one. The renderer uses the same. */
-    private static final int HOPS = 5;
-    private static final double HOP = 2.2;
+    public static final int HOPS = 10;
+    private static final double HOP = 4.4;
     public static final int HOP_TICKS = 3;
     /** How far from an arc it still strikes. */
-    private static final double ARC_REACH = 0.9;
+    private static final double ARC_REACH = 1.2;
     /** Lanes of a wave: they fan out ahead when the stream comes in flat, and go all around when it points straight at the surface. */
-    private static final int LANES = 5, LANES_AROUND = 9;
+    private static final int LANES = 9, LANES_AROUND = 18;
     private static final double FAN = Math.toRadians(28);
     /** What is left of the speed of whatever is struck. */
     private static final double STUN = 0.5;
@@ -179,7 +179,7 @@ public final class LightningThrower {
 
     /** The way of an arc, from 0 at one landing to 1 at the next. */
     public static Vec3 point(Landing from, Landing to, double part) {
-        double height = 0.3 + 0.35 * from.at.distanceTo(to.at);
+        double height = 0.3 + 0.3 * from.at.distanceTo(to.at);
         Vec3 up = from.up().add(to.up()).normalize();
         return from.at.lerp(to.at, part).add(up.scale(4 * height * part * (1 - part)));
     }

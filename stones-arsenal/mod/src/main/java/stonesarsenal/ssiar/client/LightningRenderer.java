@@ -39,10 +39,10 @@ public final class LightningRenderer {
     private static final int STREAM_TICKS = 4;
     private static final int BOLTS = 8;
     /** Blocks per tick when it starts. */
-    private static final double GROWTH = 4;
+    private static final double GROWTH = 10;
     /** An arc is there this long: it leaps in the first ticks, and goes out in the last. */
     private static final float LEAP_TICKS = LightningThrower.HOP_TICKS, ARC_TICKS = 6;
-    private static final int ARC_PARTS = 9;
+    private static final int ARC_PARTS = 12;
     private static final int BEAM_TICKS = 7;
     private static final double BEAM_RANGE = 256;
 
@@ -250,7 +250,7 @@ public final class LightningRenderer {
         Random random = new Random(shooter.getId() * 31L + shooter.tickCount);
         Matrix4f matrix = pose.last().pose();
         for (int i = 0; i < BOLTS; i++) {
-            Vec3 to = end.add(StormOrbRenderer.direction(random).scale(random.nextDouble() * (0.15 + 0.1 * reach)));
+            Vec3 to = end.add(StormOrbRenderer.direction(random).scale(random.nextDouble() * (0.15 + 0.06 * reach)));
             fan(out, matrix, from, to, i == 0 ? 1.7F : 1, random);
         }
         if (reach == length) {
@@ -278,6 +278,8 @@ public final class LightningRenderer {
     private static void fan(VertexConsumer out, Matrix4f matrix, Vec3 from, Vec3 to, float size, Random random) {
         int parts = Math.max(5, (int) (from.distanceTo(to) * 1.5));
         Vec3 bend = StormOrbRenderer.direction(random).scale(0.05 * from.distanceTo(to) * random.nextDouble());
+        // so that the far end of a long one can still be seen
+        float wide = size * Math.max(1, (float) from.distanceTo(to) / 14);
         Vec3 last = from;
         for (int i = 1; i <= parts; i++) {
             double part = i / (double) parts;
@@ -285,7 +287,7 @@ public final class LightningRenderer {
             if (i < parts) {
                 next = next.add(StormOrbRenderer.direction(random).scale(random.nextDouble() * (0.03 + 0.3 * part)));
             }
-            float width = size * (0.004F + 0.022F * (float) part);
+            float width = 0.004F * size + 0.022F * wide * (float) part;
             StormOrbRenderer.ribbon(out, matrix, last, next, Vec3.ZERO, width * 2.8F, StormOrbRenderer.BLUE, 0.5F);
             StormOrbRenderer.ribbon(out, matrix, last, next, Vec3.ZERO, width, StormOrbRenderer.WHITE, 0.95F);
             last = next;
@@ -301,7 +303,7 @@ public final class LightningRenderer {
                     continue;
                 }
                 float head = Math.min(1, age / LEAP_TICKS);
-                float fade = Math.min(1, (ARC_TICKS - age) / (ARC_TICKS - LEAP_TICKS)) * (1 - 0.12F * hop);
+                float fade = Math.min(1, (ARC_TICKS - age) / (ARC_TICKS - LEAP_TICKS)) * (1 - 0.5F * hop / LightningThrower.HOPS);
                 Random random = new Random(wave.seed + 97L * l + 13L * hop + 7919L * wave.age);
                 for (int strand = 0; strand < 2; strand++) {
                     Vec3 last = lane.get(hop).at().subtract(camera);

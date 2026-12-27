@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.21.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.21.1.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -104,7 +104,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **Cells:** attachments for the ammo slot that turn it into another weapon. The charged shot works with all of them.
   - **Scatter Cell**, a shotgun: ten pulses per shot, 80 damage together up to 10 blocks and less beyond, 90 shots a minute, 4 rounds each.
   - **Lance Cell**, a sniper rifle: 140 damage up to 200 blocks, 2.5 times as much to the head, goes through up to 4 targets, 48 shots a minute, 6 rounds each.
-  - **Lightning Thrower Cell**, 120 rounds, ten a second: a stream of lightning that goes through everything alive within 14 blocks, 8 damage with every round, and slows it down. The floor does not end it. Arcs jump off the floor and land again farther on, five times over about 11 blocks, 10 damage per wave. Aimed flat they run ahead of you, straight down they spread all around. They climb walls and steps. It never hurts you, your pets or your team.
+  - **Lightning Thrower Cell**, 120 rounds, ten a second: a stream of lightning that goes through everything alive within 42 blocks, 8 damage with every round, and slows it down. The floor does not end it. Arcs jump off the floor and land again farther on, ten times over about 44 blocks, 10 damage per wave. Aimed flat they run ahead of you, straight down they spread all around. They climb walls and steps. It never hurts you, your pets or your team.
 - **Gyro Stock:** an attachment for the stock slot. No recoil, and next to no spread even from the hip, but you move 30% slower. The Scatter Cell still spreads with it, less than half as much.
 - **Guidance Laser:** an attachment for the laser slot. Storm orbs keep steering to where you point until they burst, for as long as you hold the rifle. They even turn around. An overcharged one is so fast that it makes wide turns, about 20 blocks in radius.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
