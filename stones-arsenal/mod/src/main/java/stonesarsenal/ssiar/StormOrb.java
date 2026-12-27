@@ -91,6 +91,8 @@ public final class StormOrb extends Projectile {
     private double strikes;
     private ChunkPos lastTicket;
     private double flown;
+    /** Bursts after this many blocks, 0 if only at the end of its range. Set by the fire control of the storm scope. */
+    private int fuze;
     private int zapSoundTick = -ZAP_SOUND_EVERY;
 
     public StormOrb(EntityType<? extends StormOrb> type, Level level) {
@@ -112,10 +114,13 @@ public final class StormOrb extends Projectile {
         if (shooter.level().clip(new ClipContext(eye, start, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter)).getType() != HitResult.Type.MISS) {
             start = eye;
         }
-        Vec3 aim = aim(shooter, orb.range());
+        double speed = (red ? SPEED_RED : SPEED) * strength;
+        Vec3 lead = FireControl.lead(shooter, start, speed);
+        Vec3 aim = lead == null ? aim(shooter, orb.range()) : lead;
+        orb.fuze = FireControl.fuze(shooter);
         Vec3 way = aim.distanceTo(eye) < 3 ? look : aim.subtract(start).normalize();
         orb.setPos(start.x, start.y - orb.getBbHeight() / 2, start.z);
-        orb.head(way.scale((red ? SPEED_RED : SPEED) * strength));
+        orb.head(way.scale(speed));
         shooter.level().addFreshEntity(orb);
     }
 
@@ -219,6 +224,10 @@ public final class StormOrb extends Projectile {
             if (!level.isPositionEntityTicking(BlockPos.containing(this.position().add(step)))) {
                 return;
             }
+            double end = this.fuze > 0 ? Math.min(this.fuze, this.range()) : this.range();
+            if (this.flown + step.length() > end) {
+                step = step.normalize().scale(end - this.flown);
+            }
             this.flown += step.length();
             HitResult hit = level.clip(new ClipContext(from, from.add(step), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             Vec3 to = hit.getLocation();
@@ -227,7 +236,7 @@ public final class StormOrb extends Projectile {
                 this.burst(level, touched.getLocation(), touched.getEntity());
                 return;
             }
-            if (hit.getType() != HitResult.Type.MISS || this.flown >= this.range()) {
+            if (hit.getType() != HitResult.Type.MISS || this.flown >= end - 1.0E-6) {
                 // a little in front of the wall, which would shield everything otherwise
                 this.burst(level, to.subtract(step.normalize().scale(0.1)), null);
                 return;

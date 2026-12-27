@@ -43,6 +43,7 @@ public final class Ssiar {
     public static final ResourceLocation RIFLE = new ResourceLocation(ID, "ssiar");
     private static final ResourceLocation GUIDANCE_LASER = new ResourceLocation(ID, "guidance_laser");
     private static final ResourceLocation SURGE_GRIP = new ResourceLocation(ID, "surge_grip");
+    public static final ResourceLocation SCOPE = new ResourceLocation(ID, "storm_scope");
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
     private static final int COST = 10, GRIP_COST = 1;
     /** The orbs of a rifle with the surge grip hurt, reach, fly and throw this many times as much. */
@@ -116,6 +117,7 @@ public final class Ssiar {
         MinecraftForge.EVENT_BUS.register(DeadZones.class);
         MinecraftForge.EVENT_BUS.register(SoftLanding.class);
         MinecraftForge.EVENT_BUS.register(Aftermath.class);
+        MinecraftForge.EVENT_BUS.register(FireControl.class);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> SsiarClient::setup);
     }
 
@@ -134,6 +136,10 @@ public final class Ssiar {
     /** With the guidance laser in the laser slot a storm orb flies to where its shooter points. */
     static boolean hasGuidance(ItemStack stack) {
         return isSsiar(stack) && GUIDANCE_LASER.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.LASER));
+    }
+
+    public static boolean hasStormScope(ItemStack stack) {
+        return isSsiar(stack) && SCOPE.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.SCOPE));
     }
 
     private static boolean hasSurgeGrip(ItemStack stack) {

@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.26.6.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.27.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -139,8 +139,13 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - An overcharged one does 18000 damage in the middle and kills everything within 1400 blocks. The fireball swells to 864 blocks instead of 72, and red lightning jumps off it. The shockwave runs out to 5000 blocks at twice the speed and does 5000 damage to every mob it reaches, pets, villagers and farm animals too. With the mod "Ground Zero - Tripods Of Apocalypse" it also brings down every tripod, shield or not, and every Colossus. It throws everything about 80 blocks into the air and 180 blocks back, other players as well, and shakes the screen twice as hard. Nothing spawns within those 5000 blocks for 10 minutes. As without the grip, land that is not loaded is hit all the same when somebody gets there. While you hold it, it goes slowly from red to dark red, back and on to light red.
   - A charged shot costs 1 round instead of 10.
   - Every orb flies up to 3000 blocks. Over land that has never been visited it has to wait for the game to make it, so it is slower there.
+- **Storm Scope:** an attachment for the scope slot, made for this rifle only. 1, 2, 4, 5, 6, 8, 10, 12, 16, 20, 24, 28, 34, 56, 64, 72, 78, 82 and 96x. The mouse wheel zooms while aiming, V goes to the next step and N switches thermal on and off, as with the M150's scope. The lens shows the distance, the zoom, the mode, the rounds left and what the fire control is doing.
+  - **Lock on:** aim at something alive and press J. Orange corners mark it, and bullets and storm orbs go to where it will be when they arrive, as long as the crosshair is within 5 degrees of it. J on something else changes the lock, J away from everything lets go of it.
+  - **Set the distance:** with nothing alive near the crosshair, J takes the distance you look at, from 8 to 1000 blocks. Storm orbs then burst there by themselves, in the air too. The mouse wheel moves it by a tenth while you sneak, and J clears it.
+  - J can be changed under Controls. The game only sends mobs to you up to about 128 blocks away, so beyond that there is nothing to see or lock.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
-- It takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
+- It also takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
+- The Storm Scope is made at the attachment workbench from 24 iron, 32 copper, 2 diamonds, a spyglass and an ender eye.
 - The cells, the stock and the laser are made at the attachment workbench from copper, amethyst, redstone, iron, diamonds, lightning rods or an ender eye.
 - The rifle is made at the gun smith table from 48 iron, 32 copper, 4 diamonds, 24 amethyst shards, 32 redstone and 2 lightning rods. 60 Pulse Charges take 12 copper at the ammo workbench.
 

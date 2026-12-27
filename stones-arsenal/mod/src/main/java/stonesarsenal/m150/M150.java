@@ -1,7 +1,6 @@
 package stonesarsenal.m150;
 
 import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.api.item.attachment.AttachmentType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -29,11 +28,5 @@ public final class M150 {
     public static boolean isM150(ItemStack stack) {
         IGun gun = IGun.getIGunOrNull(stack);
         return gun != null && RIFLE.equals(gun.getGunId(stack));
-    }
-
-    /** Is the 1-48x scope on this gun, whichever gun it is? */
-    public static boolean hasScope(ItemStack stack) {
-        IGun gun = IGun.getIGunOrNull(stack);
-        return gun != null && SCOPE.equals(gun.getAttachmentId(stack, AttachmentType.SCOPE));
     }
 }

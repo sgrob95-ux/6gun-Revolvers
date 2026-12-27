@@ -5,7 +5,7 @@ One unit is about 26 mm. -z is forward, +x is the shooter's left."""
 import math, numpy as np
 from geo import *
 
-FONT.update({k: v for k, v in {'S': '011100010001110', '0': '111101101101111'}.items() if k not in FONT})
+FONT.update({k: v for k, v in {'S': '011100010001110', '0': '111101101101111', '9': '111101111001111', '6': '111100111101111', 'X': '101101010101101', '-': '000000111000000'}.items() if k not in FONT})
 SHELL, FRAME = (78, 82, 89), (44, 46, 52)
 MATS = {
  'shell': dict(c=SHELL, n=.022, edge=.14), 'shell2': dict(c=(66,69,76), n=.026, edge=.16), 'shell3': dict(c=(92,96,104), n=.02, edge=.13),
@@ -172,6 +172,48 @@ def surge_grip():
         while k-.3 > y+.2: column(G, z, .6, k-.28, k, 'glow'); column(b, z, .66, k-.5, k-.3, 'copper'); k -= .55
     bar(m, b, (-3.5, -1.55), (-2.35, 1.6), 1.5, .42, 'shell2'); bar(m, b, (-3.72, -1.6), (-2.57, 1.65), 1.2, .16, 'rubber')
     m.box(b, (-.7, -3.6, -2.0), (.7, -.5, -1.72), 'shell2'); m.box(G, (-.12, -3.0, -2.04), (.12, -.9, -1.98), 'core'); return m
+
+SY = 2.35                                           # line of sight of the scope over the rail, as on the M150's, so that the eye comes to the same place
+def storm_scope():
+    """1-96x scope with thermal, a range finder and a fire control computer. Eight-sided shell plates on a hollow tube, a short fork in front like the rifle's own, a coil around the middle.
+    The origin sits on top of the rail. Nothing may stand in the line of sight, so everything keeps the tube of the M150's scope free."""
+    M = dict(MATS); M['lens'] = dict(c=(34, 78, 150), n=.05, edge=.3); M['line'] = dict(c=(40, 170, 255), n=0, edge=0); M['back'] = dict(c=(6, 10, 18), n=0, edge=0); M['label'] = dict(art=text_art('1-96X', (168, 206, 240), FRAME))
+    m = Model('storm_scope', M, 512); b = 'scope_body'; m.bone(b, None, (0, 0, 0)); G = 'scope_illuminated'; m.bone(G, b)
+    tube = lambda r, t, z0, z1, mat, n=8, bone=b: ring(m, bone, 0, SY, r, t, z0, z1, mat, n)
+    tube(1.04, .18, -4.4, 3.0, 'frame', 16); tube(1.22, .26, 2.9, 5.0, 'shell'); tube(1.3, .2, 3.5, 4.3, 'copper2'); tube(1.26, .18, 4.9, 5.5, 'rubber', 16)
+    tube(1.3, .3, -5.2, -4.2, 'frame3'); tube(1.52, .28, -8.0, -5.0, 'shell'); tube(1.6, .24, -5.6, -5.2, 'copper'); tube(1.56, .2, -8.4, -7.9, 'copper2'); m.cyl(b, 0, SY, 1.26, -7.75, -7.7, 'lens', 16)
+    for s in (-1, 1):                               # the fork
+        lo, hi = sorted((SY+s*1.35, SY+s*1.85)); m.box(b, (-.6, lo, -9.6), (.6, hi, -5.8), 'shell2'); m.box(b, (-.42, lo+.06, -10.1), (.42, hi-.06, -9.5), 'copper')
+        m.box(G, (-.14, min(SY+s*1.84, SY+s*1.88), -9.2), (.14, max(SY+s*1.84, SY+s*1.88), -6.2), 'glow')
+    for z in (-3.7, -2.9, .9, 1.7): tube(1.14, .14, z, z+.34, 'copper', 16)                                    # the coil, with its charge showing in between
+    for z in (-3.3, 1.3): tube(1.1, .1, z, z+.36, 'glow', 16, G)
+    for z in (-3.4, 1.1): m.box(b, (-.7, 0, z), (.7, SY-.95, z+1.1), 'frame'); m.box(b, (-.72, -.42, z-.1), (.72, .08, z+1.2), 'frame2'); m.box(b, (-1.05, -.3, z+.3), (-.62, .1, z+.8), 'copper')
+    m.box(b, (-.7, SY+.85, -2.2), (.7, SY+1.45, .5), 'shell'); m.box(b, (-.5, SY+1.4, -1.9), (.5, SY+1.6, .2), 'frame2'); m.box(G, (-.32, SY+1.58, -1.6), (.32, SY+1.64, -.1), 'glow')
+    # the fire control computer on the left, with a window in front and a screen for the shooter; a cooling block on the right
+    m.box(b, (1.0, SY-.95, -5.6), (2.3, SY+1.0, .4), 'frame'); m.box(b, (1.1, SY+.95, -5.2), (2.2, SY+1.12, 0), 'shell3'); m.box(b, (2.25, SY-.75, -5.2), (2.4, SY+.8, 0), 'shell'); m.box(b, (2.39, SY-.32, -4.6), (2.42, SY+.42, -.6), 'frame', faces={'west': 'label', 'east': 'label'})
+    m.box(b, (1.2, SY-.7, -5.72), (2.1, SY+.75, -5.55), 'copper2'); m.box(b, (1.32, SY-.55, -5.76), (1.98, SY+.6, -5.7), 'lens'); m.box(b, (1.15, SY-.75, .35), (2.15, SY+.75, .5), 'frame2'); m.box(G, (1.28, SY-.6, .46), (2.02, SY+.6, .53), 'glow')
+    for i in range(3): m.box(G, (1.38, SY-.4+i*.36, .5), (1.62+.14*i, SY-.28+i*.36, .55), 'core')
+    m.box(b, (-1.7, SY-.6, -2.4), (-.95, SY+.6, .6), 'frame3')
+    for i in range(5): m.box(b, (-1.86, SY-.66, -2.3+i*.6), (-1.0, SY+.66, -2.02+i*.6), 'shell2')
+    m.bone('ocular_ring', None, (0, SY, 5))
+    for i in range(16): m.box('ocular_ring', (-.21, SY+.86, 5.3), (.21, SY+1.1, 5.55), 'frame2', rot=(0, 0, 22.5*i), pivot=(0, SY, 0))
+    m.bone('ocular', None, (0, SY, 5.1)); m.cyl('ocular', 0, SY, .92, 5.08, 5.1, 'dark', 16, jitter=0)
+    # ---- reticle, far out so that it lies over the target. e: half height of the visible circle there. Every line has a dark edge, as blue alone gets lost before the sky
+    D = -45.0; e = 9.0; m.bone('division', None, (0, SY, D)); m.bone('posts', 'division', (0, SY, D)); d = 'division_illuminated'; m.bone(d, 'division', (0, SY, D)); flat = ('east', 'west', 'up', 'down', 'north')      # drawn in this order
+    def line(x0, y0, x1, y1, rot=0, edge=.022):
+        x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1)); k = dict(rot=(0, 0, rot), pivot=(0, SY, D)) if rot else {}
+        m.box('posts', (x0-edge, SY+y0-edge, D-.03), (x1+edge, SY+y1+edge, D-.02), 'back', skip=flat, **k); m.box(d, (x0, SY+y0, D), (x1, SY+y1, D+.01), 'line', skip=flat, **k)
+    t = .022; line(-.03, -.03, .03, .03)
+    for g in (0, 90, 180): line(.45, -t, 3.0, t, g)                                                              # open at the top, like the fork
+    for s in (-1, 1): line(s*.3, .5, s*.3+t*2, 1.9); line(s*.3, .5, s*.14, .5+t*2)
+    for i in range(1, 5):
+        h = .26 if i % 2 == 0 else .13; k = .45+i*.62
+        for g in (0, 90, 180): line(k-t, -h, k+t, h, g)
+    for g in range(0, 360, 90):                     # a broken ring
+        for j in range(-3, 4): line(3.6-t, -.24, 3.6+t, .24, g+45+j*7.4)
+    for s in (0, 180): line(5.4, -.08, 8.6, .08, s)
+    for n, x_, y_ in (('zoom_text_show_pos', -.7, 5.0), ('rangefinder_text_show_pos', .7, 5.0), ('vision_text_show_pos', -.7, -4.6), ('ammo_text_show_pos', .7, -4.6), ('fire_text_show_pos', 0, -6.1), ('rangefinder_impact_prediction_pos', 0, 0)): m.bone(n, 'division', (x_, SY+y_, D+.2))
+    m.bone('scope_view', None, (0, SY, 11.4)); return m
 
 def ssiar():
     m = Gun('ssiar', dict(MATS), 2048); m.bone('root', None, (0, 7, 1)); m.bone('gun', 'root', (0, 7, 1)); b = 'body'; m.bone(b, 'gun', (0, B, 0)); G = 'body_illuminated'; m.bone(G, b, (0, B, 0))

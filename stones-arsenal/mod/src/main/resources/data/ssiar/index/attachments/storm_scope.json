@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.attachment.storm_scope.name",
+  "tooltip": "ssiar.attachment.storm_scope.desc",
+  "display": "ssiar:storm_scope_display",
+  "data": "ssiar:storm_scope_data",
+  "type": "scope",
+  "sort": 1026
+}

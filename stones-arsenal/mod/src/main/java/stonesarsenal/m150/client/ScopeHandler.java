@@ -28,12 +28,17 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.lwjgl.glfw.GLFW;
 import stonesarsenal.m150.M150;
+import stonesarsenal.ssiar.Ssiar;
 import stonesarsenal.xm29.Xm29;
+
+import java.util.List;
 
 /** The 1-48x scope: thermal on a key, zoom on the mouse wheel, both shown in the lens, and mobs that stay visible far away. The XM29's built-in sight shares all but the zoom. */
 public final class ScopeHandler {
     private static final KeyMapping THERMAL_KEY = new KeyMapping("key.m150.thermal", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.stonesarsenal");
+    /** All that work like the 1-48x scope: that one and the storm scope of the SSIAR, which adds a fire control of its own. */
+    private static final List<ResourceLocation> SCOPES = List.of(M150.SCOPE, Ssiar.SCOPE);
     /** The server needs a moment to answer a zoom step. Until then further steps count from the last one asked for. */
     private static final long PENDING_MS = 600;
     private static boolean thermal = true;
@@ -48,7 +53,7 @@ public final class ScopeHandler {
     public static void setup() {
         FMLJavaModLoadingContext.get().getModEventBus().addListener((RegisterKeyMappingsEvent event) -> event.register(THERMAL_KEY));
         MinecraftForge.EVENT_BUS.register(ScopeHandler.class);
-        PapiManager.addPapi("m150_zoom", stack -> inLens(Math.round(zoomLevels()[step(stack)]) + "x"));
+        PapiManager.addPapi("m150_zoom", stack -> inLens(Math.round(zoomLevels(scopeOf(stack))[step(stack)]) + "x"));
         PapiManager.addPapi("m150_vision", stack -> inLens(I18n.get(isThermal(stack) ? "m150.vision.thermal" : "m150.vision.day")));
         PapiManager.addPapi("m150_range", stack -> inLens(RangefinderManager.getText(stack) + " m"));
     }
@@ -61,8 +66,8 @@ public final class ScopeHandler {
         LocalPlayer player = Minecraft.getInstance().player;
         ItemStack held = player == null ? ItemStack.EMPTY : player.getMainHandItem();
         boolean xm29 = Xm29.is(held);
-        boolean scoped = player != null && (xm29 || M150.hasScope(held)) && IClientPlayerGunOperator.fromLocalPlayer(player).isAim();
-        reach = !scoped ? 1 : xm29 ? Xm29.ZOOM : Math.max(1, zoomLevels()[step(held)]);
+        boolean scoped = player != null && (xm29 || scopeOf(held) != null) && IClientPlayerGunOperator.fromLocalPlayer(player).isAim();
+        reach = !scoped ? 1 : xm29 ? Xm29.ZOOM : Math.max(1, zoomLevels(scopeOf(held))[step(held)]);
         while (THERMAL_KEY.consumeClick()) {
             if (scoped) {
                 if (xm29) {
@@ -79,11 +84,11 @@ public final class ScopeHandler {
     @SubscribeEvent
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || event.getScrollDelta() == 0 || !IClientPlayerGunOperator.fromLocalPlayer(player).isAim() || !M150.hasScope(player.getMainHandItem())) {
+        if (player == null || event.getScrollDelta() == 0 || !IClientPlayerGunOperator.fromLocalPlayer(player).isAim() || scopeOf(player.getMainHandItem()) == null) {
             return;
         }
         event.setCanceled(true);
-        int steps = zoomLevels().length;
+        int steps = zoomLevels(scopeOf(player.getMainHandItem())).length;
         int from = Util.getMillis() - askedAt < PENDING_MS ? askedStep : step(player.getMainHandItem());
         int to = from + (event.getScrollDelta() > 0 ? 1 : -1);
         if (to < 0 || to >= steps) {
@@ -100,7 +105,7 @@ public final class ScopeHandler {
 
     /** Should this lens show the plain picture although it can do thermal? */
     public static boolean isThermalOff(ScopeLensConfig lens) {
-        return !thermal && isLensOf(M150.SCOPE, lens) || !xm29Thermal && (isLensOf(Xm29.RIFLE_SIGHT, lens) || isLensOf(Xm29.LAUNCHER_SIGHT, lens));
+        return !thermal && SCOPES.stream().anyMatch(scope -> isLensOf(scope, lens)) || !xm29Thermal && (isLensOf(Xm29.RIFLE_SIGHT, lens) || isLensOf(Xm29.LAUNCHER_SIGHT, lens));
     }
 
     private static boolean isLensOf(ResourceLocation scope, ScopeLensConfig lens) {
@@ -122,12 +127,19 @@ public final class ScopeHandler {
         return minecraft.player != null && IClientPlayerGunOperator.fromLocalPlayer(minecraft.player).getClientAimingProgress(minecraft.getFrameTime()) > 0.8F ? text : "";
     }
 
-    private static float[] zoomLevels() {
-        return TimelessAPI.getClientAttachmentIndex(M150.SCOPE).map(index -> index.getZoom()).filter(zoom -> zoom.length > 0).orElse(new float[]{1});
+    /** Which of the {@link #SCOPES} is on this gun, or null. */
+    private static ResourceLocation scopeOf(ItemStack stack) {
+        IGun gun = IGun.getIGunOrNull(stack);
+        ResourceLocation scope = gun == null ? null : gun.getAttachmentId(stack, AttachmentType.SCOPE);
+        return scope != null && SCOPES.contains(scope) ? scope : null;
+    }
+
+    private static float[] zoomLevels(ResourceLocation scope) {
+        return scope == null ? new float[]{1} : TimelessAPI.getClientAttachmentIndex(scope).map(index -> index.getZoom()).filter(zoom -> zoom.length > 0).orElse(new float[]{1});
     }
 
     private static int step(ItemStack stack) {
         IGun gun = IGun.getIGunOrNull(stack);
-        return gun == null ? 0 : Math.floorMod(AttachmentItemDataAccessor.getZoomNumberFromTag(gun.getAttachmentTag(stack, AttachmentType.SCOPE)), zoomLevels().length);
+        return gun == null ? 0 : Math.floorMod(AttachmentItemDataAccessor.getZoomNumberFromTag(gun.getAttachmentTag(stack, AttachmentType.SCOPE)), zoomLevels(scopeOf(stack)).length);
     }
 }

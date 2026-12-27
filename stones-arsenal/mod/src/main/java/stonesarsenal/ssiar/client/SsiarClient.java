@@ -55,6 +55,7 @@ public final class SsiarClient {
         bus.addListener((RegisterKeyMappingsEvent event) -> event.register(CHARGE_KEY));
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Ssiar.ORB.get(), StormOrbRenderer::new));
         MinecraftForge.EVENT_BUS.register(SsiarClient.class);
+        StormScope.setup();
         MinecraftForge.EVENT_BUS.register(ShockwaveRenderer.class);
         MinecraftForge.EVENT_BUS.register(LightningRenderer.class);
     }

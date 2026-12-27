@@ -17,17 +17,18 @@ import stonesarsenal.StonesArsenal;
 import stonesarsenal.ssiar.client.ChargeHum;
 import stonesarsenal.ssiar.client.LightningRenderer;
 import stonesarsenal.ssiar.client.ShockwaveRenderer;
+import stonesarsenal.ssiar.client.StormScope;
 
 import java.util.List;
 import java.util.Optional;
 
 /** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum, where a red orb went off, and what the lightning thrower does. */
 public final class SsiarNetwork {
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(StonesArsenal.ID, "ssiar"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     public enum Action {
-        START, RELEASE, CANCEL
+        START, RELEASE, CANCEL, LOCK, FARTHER, NEARER
     }
 
     private record Charge(Action action) {
@@ -41,6 +42,10 @@ public final class SsiarNetwork {
 
     /** The shockwave throws the player who gets this. */
     private record Throw(double x, double y, double z) {
+    }
+
+    /** What the storm scope is locked on to: an entity or -1, and a distance or 0. */
+    private record Lock(int target, int range) {
     }
 
     /** This player's lightning thrower fires right now. */
@@ -61,6 +66,9 @@ public final class SsiarNetwork {
                     case START -> Ssiar.start(player);
                     case RELEASE -> Ssiar.release(player);
                     case CANCEL -> Ssiar.cancel(player);
+                    case LOCK -> FireControl.toggle(player);
+                    case FARTHER -> FireControl.adjust(player, 1);
+                    case NEARER -> FireControl.adjust(player, -1);
                 }
             });
             context.get().setPacketHandled(true);
@@ -85,6 +93,14 @@ public final class SsiarNetwork {
             context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.throwPlayer(new Vec3(message.x, message.y, message.z))));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(6, Lock.class, (message, buffer) -> buffer.writeVarInt(message.target).writeVarInt(message.range), buffer -> new Lock(buffer.readVarInt(), buffer.readVarInt()), (message, context) -> {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> StormScope.setLock(message.target, message.range)));
+            context.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    static void sendLock(ServerPlayer player, int target, int range) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Lock(target, range));
     }
 
     private static void write(Arcs arcs, FriendlyByteBuf buffer) {

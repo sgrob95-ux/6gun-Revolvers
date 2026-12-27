@@ -11,7 +11,7 @@ def crop(im, size, pad=1):
     o = Image.new('RGBA', size); o.paste(im, ((W-im.width)//2, (H-im.height)//2)); return o
 
 # what can be put on it. What TaCZ does not let an attachment change is in Cell.java: the ten pellets, the rounds per shot, and that the thrower fires no bullets
-PARTS = {'scatter_cell': 'mag_extended_1', 'lance_cell': 'mag_extended_2', 'thrower_cell': 'mag_extended_3', 'precision_stock': None, 'guidance_laser': None, 'surge_grip': None}
+PARTS = {'scatter_cell': 'mag_extended_1', 'lance_cell': 'mag_extended_2', 'thrower_cell': 'mag_extended_3', 'precision_stock': None, 'guidance_laser': None, 'surge_grip': None, 'storm_scope': None}
 
 # ---- the rifle
 geo, tex = f'{A}/geo_models/gun/{G}_geo.json', f'{A}/textures/gun/uv/{G}.png'; guns.ssiar().save(geo, tex); shutil.copy(geo, 'out/ssiar.geo.json'); shutil.copy(tex, 'out/ssiar.png'); anims.dump(f'{A}/animations/{G}.animation.json')
@@ -57,6 +57,8 @@ for n, b in PARTS.items():
 m = guns.precision_stock(); m.save(f'{A}/geo_models/attachment/precision_stock_geo.json', f'{A}/textures/attachment/uv/precision_stock.png'); icon(m, 'precision_stock', ((17, 6, -11), (17, 129, 0)))
 m = guns.guidance_laser(); m.save(f'{A}/geo_models/attachment/guidance_laser_geo.json', f'{A}/textures/attachment/uv/guidance_laser.png'); icon(m, 'guidance_laser', ((7, 1.5, -9.5), (12, 143, 0)))
 m = guns.surge_grip(); m.save(f'{A}/geo_models/attachment/surge_grip_geo.json', f'{A}/textures/attachment/uv/surge_grip.png'); icon(m, 'surge_grip', ((9, 1.5, -11.5), (14, 142, 0)))
+m = guns.storm_scope(); m.save(f'{A}/geo_models/attachment/storm_scope_geo.json', f'{A}/textures/attachment/uv/storm_scope.png'); crop(Scene(f'{A}/geo_models/attachment/storm_scope_geo.json', f'{A}/textures/attachment/uv/storm_scope.png').render([], eye=((11, 6, 11), (16, 45, 0)), size=(900, 900), hands=False, bg=(0, 0, 0), fov=60, only=lambda b: not b.startswith(('div', 'posts'))), (64, 64)).save(f'{A}/textures/attachment/slot/storm_scope.png')
+ZOOM = [1, 2, 4, 5, 6, 8, 10, 12, 16, 20, 24, 28, 34, 56, 64, 72, 78, 82, 96]
 def attach(n, kind, sort, data, display={}, sound='extended_mag'):
     w(f'{A}/display/attachments/{n}_display.json', {'slot': f'{NS}:attachment/slot/{n}', **display, 'sounds': {'install': f'tacz:attachments/{sound}_install' if kind == 'extended_mag' else 'tacz:attachments/attachment_general_a', 'uninstall': f'tacz:attachments/{sound}_uninstall' if kind == 'extended_mag' else 'tacz:attachments/attachment_general_uninstall'}})
     w(f'{D}/index/attachments/{n}.json', {'name': f'{NS}.attachment.{n}.name', 'tooltip': f'{NS}.attachment.{n}.desc', 'display': f'{NS}:{n}_display', 'data': f'{NS}:{n}_data', 'type': kind, 'sort': sort}); w(f'{D}/data/attachments/{n}_data.json', data)
@@ -68,6 +70,11 @@ attach('thrower_cell', 'extended_mag', 1022, {'weight': 1, 'extended_mag_level':
 attach('precision_stock', 'stock', 1023, {'inaccuracy': m(.04), 'sneak_inaccuracy': m(.05), 'lie_inaccuracy': m(.05), 'aim_inaccuracy': m(.2), 'recoil': kick(0), 'movement_speed': {'base': -.3, 'aim': -.3, 'reload': -.3}}, {'model': f'{NS}:attachment/precision_stock_geo', 'texture': f'{NS}:attachment/uv/precision_stock'})
 attach('guidance_laser', 'laser', 1024, {'weight': .3}, {'model': f'{NS}:attachment/guidance_laser_geo', 'texture': f'{NS}:attachment/uv/guidance_laser', 'laser': {'default_color': '0x3A9BFF', 'can_edit': True, 'length': 75, 'width': .008}})
 attach('surge_grip', 'grip', 1025, {'weight': .4}, {'model': f'{NS}:attachment/surge_grip_geo', 'texture': f'{NS}:attachment/uv/surge_grip'})
+
+text = lambda s, align, color='#5CBCFF', **k: {'scale': .9, 'align': align, 'shadow': True, 'color': color, 'light': 15, 'text': s, **k}
+attach('storm_scope', 'scope', 1026, {'weight': 1.2, 'ads': {'addend': .05}}, {'model': f'{NS}:attachment/storm_scope_geo', 'texture': f'{NS}:attachment/uv/storm_scope', 'zoom': ZOOM, 'fov': 18, 'scope': True, 'idle_scope_height_adjust': .75,
+    'text_show': {'rangefinder_text_show_pos': text('%m150_range%', 'right', rangefinder={'max_distance': 999, 'refresh_tick': 2, 'show_impact_prediction': False}), 'zoom_text_show_pos': text('%m150_zoom%', 'left'), 'vision_text_show_pos': text('%m150_vision%', 'left'), 'ammo_text_show_pos': text('%ssiar_ammo%', 'right'), 'fire_text_show_pos': text('%ssiar_fire_control%', 'center', '#FFC46A')},
+    'scope_lens': {'distortion': .02, 'aberration': .003, 'edge_width': .2, 'vignette_strength': 1.0, 'vignette_width': .15, 'tint': '#ffffff', 'tint_strength': 0, 'vision_mode': 'THERMAL_WHITE_HOT', 'vision_noise': .015}})
 
 # ---- sounds and damage of the charged shot, which is an entity of the mod and not a TaCZ bullet
 sounds.write(f'{A}/sounds', sounds.WORLD)
@@ -82,7 +89,8 @@ rec(f'gun/{G}', [mat('forge:ingots/iron', 48), mat('forge:ingots/copper', 32), m
 rec('ammo/pulse_charge', [mat('forge:ingots/copper', 12)], {'type': 'ammo', 'id': f'{NS}:pulse_charge', 'count': 60})
 for n, mats in {'scatter_cell': [mat('forge:ingots/copper', 24), mat('forge:gems/amethyst', 16), mat('forge:dusts/redstone', 16)], 'lance_cell': [mat('forge:ingots/copper', 24), mat('forge:gems/amethyst', 16), mat('forge:gems/diamond', 2)],
     'thrower_cell': [mat('forge:ingots/copper', 48), mat('forge:gems/amethyst', 24), item('minecraft:lightning_rod', 4)], 'precision_stock': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 12), mat('forge:gems/diamond', 1)],
-    'guidance_laser': [mat('forge:ingots/iron', 8), mat('forge:ingots/copper', 12), mat('forge:gems/amethyst', 8), item('minecraft:ender_eye', 1)], 'surge_grip': [mat('forge:ingots/copper', 32), mat('forge:gems/amethyst', 16), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)]}.items(): rec(f'attachments/{n}', mats, {'type': 'attachment', 'id': f'{NS}:{n}'})
+    'guidance_laser': [mat('forge:ingots/iron', 8), mat('forge:ingots/copper', 12), mat('forge:gems/amethyst', 8), item('minecraft:ender_eye', 1)], 'surge_grip': [mat('forge:ingots/copper', 32), mat('forge:gems/amethyst', 16), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)],
+    'storm_scope': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 32), mat('forge:gems/diamond', 2), item('minecraft:spyglass', 1), item('minecraft:ender_eye', 1)]}.items(): rec(f'attachments/{n}', mats, {'type': 'attachment', 'id': f'{NS}:{n}'})
 w(f'{A}/lang/en_us.json', {
   f'{NS}.attachment.scatter_cell.name': 'Scatter Cell', f'{NS}.attachment.scatter_cell.desc': 'Turns the SSIAR into a shotgun: ten pulses per shot for 4 rounds.',
   f'{NS}.attachment.lance_cell.name': 'Lance Cell', f'{NS}.attachment.lance_cell.desc': 'Turns the SSIAR into a sniper rifle: one heavy beam per shot for 6 rounds.',
@@ -90,6 +98,8 @@ w(f'{A}/lang/en_us.json', {
   f'{NS}.attachment.precision_stock.name': 'Gyro Stock', f'{NS}.attachment.precision_stock.desc': 'For the SSIAR. No recoil, and it hits where it points even from the hip, but you walk 30%% slower.',
   f'{NS}.attachment.guidance_laser.name': 'Guidance Laser', f'{NS}.attachment.guidance_laser.desc': 'For the SSIAR. Storm orbs keep steering to where you point, for as long as you hold the rifle.',
   f'{NS}.attachment.surge_grip.name': 'Surge Grip', f'{NS}.attachment.surge_grip.desc': 'For the SSIAR. A tap launches a storm orb at once, and orbs charge up and overcharge 5.6 times as fast. They hurt, reach and fly twice as much, go ten times as far and cost 1 round.',
+  f'{NS}.attachment.storm_scope.name': 'Storm Scope (1-96x)', f'{NS}.attachment.storm_scope.desc': 'For the SSIAR. 1x to 96x in 19 steps with range finder, thermal, ammo counter and fire control. While aiming, scroll to zoom, N for thermal, J to lock on.',
+  f'key.{NS}.lock': 'Storm Scope: lock on / let go', f'{NS}.fire.ready': 'FIRE CONTROL READY', f'{NS}.fire.target': 'LOCK %s  %s m', f'{NS}.fire.burst': 'ORB BURSTS AT %s m', f'{NS}.fire.ammo': 'AMMO %s', f'{NS}.fire.nothing': 'Nothing in range to lock on to',
   f'subtitles.{NS}.stream': 'Lightning thrower roars', f'death.attack.{NS}.thrower': '%1$s was fried by a lightning thrower', f'death.attack.{NS}.thrower.player': '%1$s was fried by %2$s',
   f'pack.{NS}.name': arsenal.title('SSIAR'), f'pack.{NS}.desc': "Stone's Standard Issue Automatic Rifle and its pulse charges.", f'{NS}.gun.{G}.name': 'SSIAR', f'{NS}.gun.{G}.desc': f"Stone's Standard Issue Automatic Rifle with a 7-round burst mode. Hold B to charge up a storm orb for {COST} rounds and let go to launch it.",
   f'{NS}.ammo.pulse_charge.name': 'Pulse Charge', f'entity.{NS}.storm_orb': 'Storm Orb', f'key.{NS}.charge': 'SSIAR: charged shot (hold)', f'{NS}.charge.empty': 'Too few rounds. A charged shot takes %s',

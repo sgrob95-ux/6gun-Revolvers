@@ -1,0 +1,91 @@
+{
+  "slot": "ssiar:attachment/slot/storm_scope",
+  "model": "ssiar:attachment/storm_scope_geo",
+  "texture": "ssiar:attachment/uv/storm_scope",
+  "zoom": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    16,
+    20,
+    24,
+    28,
+    34,
+    56,
+    64,
+    72,
+    78,
+    82,
+    96
+  ],
+  "fov": 18,
+  "scope": true,
+  "idle_scope_height_adjust": 0.75,
+  "text_show": {
+    "rangefinder_text_show_pos": {
+      "scale": 0.9,
+      "align": "right",
+      "shadow": true,
+      "color": "#5CBCFF",
+      "light": 15,
+      "text": "%m150_range%",
+      "rangefinder": {
+        "max_distance": 999,
+        "refresh_tick": 2,
+        "show_impact_prediction": false
+      }
+    },
+    "zoom_text_show_pos": {
+      "scale": 0.9,
+      "align": "left",
+      "shadow": true,
+      "color": "#5CBCFF",
+      "light": 15,
+      "text": "%m150_zoom%"
+    },
+    "vision_text_show_pos": {
+      "scale": 0.9,
+      "align": "left",
+      "shadow": true,
+      "color": "#5CBCFF",
+      "light": 15,
+      "text": "%m150_vision%"
+    },
+    "ammo_text_show_pos": {
+      "scale": 0.9,
+      "align": "right",
+      "shadow": true,
+      "color": "#5CBCFF",
+      "light": 15,
+      "text": "%ssiar_ammo%"
+    },
+    "fire_text_show_pos": {
+      "scale": 0.9,
+      "align": "center",
+      "shadow": true,
+      "color": "#FFC46A",
+      "light": 15,
+      "text": "%ssiar_fire_control%"
+    }
+  },
+  "scope_lens": {
+    "distortion": 0.02,
+    "aberration": 0.003,
+    "edge_width": 0.2,
+    "vignette_strength": 1.0,
+    "vignette_width": 0.15,
+    "tint": "#ffffff",
+    "tint_strength": 0,
+    "vision_mode": "THERMAL_WHITE_HOT",
+    "vision_noise": 0.015
+  },
+  "sounds": {
+    "install": "tacz:attachments/attachment_general_a",
+    "uninstall": "tacz:attachments/attachment_general_uninstall"
+  }
+}
