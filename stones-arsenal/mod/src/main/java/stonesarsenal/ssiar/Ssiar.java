@@ -42,7 +42,7 @@ public final class Ssiar {
     public static final int CHARGE_TICKS = 16;
     public static final int FULL_TICKS = 60;
     /** Held for this much longer it is overcharged and turns red. That takes SURGE_TICKS to show, the length of surge() in anims.py. */
-    public static final int RED_TICKS = 160;
+    public static final int RED_TICKS = 80;
     public static final int SURGE_TICKS = 10;
     /** After the launch, until the rifle can do something else again. */
     public static final int RECOVER_TICKS = 14;
@@ -95,6 +95,8 @@ public final class Ssiar {
         MinecraftForge.EVENT_BUS.register(Ssiar.class);
         MinecraftForge.EVENT_BUS.register(Shockwave.class);
         MinecraftForge.EVENT_BUS.register(DeadZones.class);
+        MinecraftForge.EVENT_BUS.register(SoftLanding.class);
+        MinecraftForge.EVENT_BUS.register(Aftermath.class);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> SsiarClient::setup);
     }
 

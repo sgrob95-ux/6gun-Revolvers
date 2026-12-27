@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.18.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.19.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -89,12 +89,13 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **Automatic fire:** 750 rounds a minute, 9 damage up to 40 blocks and less beyond, 1.5 times as much to the head. The rounds do not drop. The fire mode key switches to single shots.
 - **Charged shot:** hold B and let go to launch a storm orb. It is ready after 0.8 seconds and grows for 3 more while you hold on; a chime tells when it is full, and you can keep holding it. A tap launches the smallest one. Any size takes 10 of the 60 rounds, so a full cell is good for six.
   - It flies slowly, up to 300 blocks in 31 seconds. On its way, lightning strikes up to 40 monsters or players within 20 blocks, 12 damage four times a second. With a full charge it is 40 damage eight times a second.
-  - It bursts at the first thing it touches: 80 damage there, less for others up to 17.5 blocks away, or 28 with a full charge.
-  - It never hurts you, your pets or your team unless it is overcharged, and it leaves blocks whole. The burst does hurt animals and villagers.
-  - **Overcharge:** hold a full charge for 8 more seconds and it turns red and twice as large. The rifle pulses red, a buzzer sounds and small arcs crackle off it.
-    - It flies twice as fast as an uncharged orb. Its lightning does 40 damage 24 times a second and goes for everything alive: animals, villagers, your pets and your friends too.
-    - It explodes with a radius of 300 blocks and kills everything alive in it: 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. A shockwave runs out to 500 blocks and throws everything alive about 40 blocks into the air. The screen shakes hard as it passes; `screenShake` in `config/stonesarsenal-client.toml` sets how hard, 0 turns it off. After that no mobs spawn within those 500 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
-    - Only you and what you ride are spared. Blocks stay whole. Land that is not loaded is not hit.
+  - It bursts at the first thing it touches: 80 damage there, less for others up to 17.5 blocks away, or 28 with a full charge. It breaks all glass in that range except tinted glass.
+  - It never hurts you, your pets or your team unless it is overcharged, and it leaves all other blocks whole. The burst does hurt animals and villagers.
+  - **Overcharge:** hold a full charge for 4 more seconds and it turns red and twice as large. The rifle pulses red, a buzzer sounds and small arcs crackle off it.
+    - It flies six times as fast as an uncharged orb, 300 blocks in 5 seconds. Its lightning does 40 damage 24 times a second and goes for everything alive: animals, villagers, your pets and your friends too.
+    - It explodes with a radius of 700 blocks and kills everything alive in it: 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. It also breaks all glass that far, except tinted glass. A shockwave runs out to 1300 blocks and throws everything alive about 40 blocks into the air. The screen shakes hard as it passes; `screenShake` in `config/stonesarsenal-client.toml` sets how hard, 0 turns it off. After that no mobs spawn within those 1300 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
+    - Only you and what you ride are spared. The shockwave throws you into the air as well, unless you are flying, but you land without fall damage. All blocks but glass stay whole.
+    - Most of that land is too far away for the game to run it. It is hit all the same: when somebody gets there later, whatever lived there within 700 blocks is gone and the glass is broken.
   - Changing to another item or opening a screen while you hold it calls it off, and no rounds are lost.
 - B can be changed under Controls. The modular rifle uses the same key for its under-barrel weapon. Each only reacts to its own gun, so they do not get in each other's way.
 - The counter at the rear shows the rounds that are left. A reload takes 2.05 seconds, 2.5 when empty.

@@ -40,7 +40,7 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         float[] color = red ? RED : BLUE;
         float[] core = red ? RED_WHITE : WHITE;
         // a red one is faster, so it can grow faster without getting into the shooter's eyes
-        float size = Math.min(orb.size(), 0.45F + age * (red ? 0.35F : 0.14F)) * (1 + 0.06F * Mth.sin(age * 1.3F));
+        float size = Math.min(orb.size(), 0.45F + age * (red ? 1.05F : 0.14F)) * (1 + 0.06F * Mth.sin(age * 1.3F));
         Vec3 center = orb.getPosition(partialTick).add(0, orb.getBbHeight() / 2, 0);
         Vec3 eye = this.entityRenderDispatcher.camera.getPosition().subtract(center);
         pose.pushPose();

@@ -6,6 +6,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
@@ -20,7 +21,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Where a red storm orb went off nothing spawns for a while, as far as its {@link Shockwave} reached and at every height, so in the caves below too.
- * What somebody does on purpose still works: spawn eggs, commands, buckets, breeding and curing. The zones are saved with the world.
+ * What somebody does on purpose still works: spawn eggs, commands, buckets, breeding and curing. The zones are saved with the world,
+ * and stay there once they are over, as {@link Aftermath} needs to know where a blast has been.
  */
 public final class DeadZones extends SavedData {
     /** 10 minutes of the game running. Sleeping does not make it shorter. */
@@ -30,7 +32,19 @@ public final class DeadZones extends SavedData {
     /** What counts right now, by dimension. New land is made on other threads, which ask here too, so the lists in it are never changed. */
     private static final Map<ResourceKey<Level>, List<Zone>> ACTIVE = new ConcurrentHashMap<>();
 
-    private record Zone(double x, double z, long until) {
+    /** The blasts of older versions have no height: they only keep things from spawning. */
+    private record Zone(double x, double y, double z, long until) {
+        private boolean isBlast() {
+            return !Double.isNaN(this.y);
+        }
+
+        private Vec3 at() {
+            return new Vec3(this.x, this.y, this.z);
+        }
+
+        private long start() {
+            return this.until - TICKS;
+        }
     }
 
     private List<Zone> zones = List.of();
@@ -43,7 +57,7 @@ public final class DeadZones extends SavedData {
         List<Zone> zones = new ArrayList<>();
         for (Tag entry : tag.getList("zones", Tag.TAG_COMPOUND)) {
             CompoundTag zone = (CompoundTag) entry;
-            zones.add(new Zone(zone.getDouble("x"), zone.getDouble("z"), zone.getLong("until")));
+            zones.add(new Zone(zone.getDouble("x"), zone.contains("y") ? zone.getDouble("y") : Double.NaN, zone.getDouble("z"), zone.getLong("until")));
         }
         data.zones = List.copyOf(zones);
         return data;
@@ -55,6 +69,9 @@ public final class DeadZones extends SavedData {
         for (Zone zone : this.zones) {
             CompoundTag entry = new CompoundTag();
             entry.putDouble("x", zone.x);
+            if (zone.isBlast()) {
+                entry.putDouble("y", zone.y);
+            }
             entry.putDouble("z", zone.z);
             entry.putLong("until", zone.until);
             list.add(entry);
@@ -67,8 +84,8 @@ public final class DeadZones extends SavedData {
         DeadZones data = level.getDataStorage().computeIfAbsent(DeadZones::load, DeadZones::new, FILE);
         long now = level.getGameTime();
         List<Zone> zones = new ArrayList<>(data.zones);
-        zones.removeIf(zone -> zone.until <= now);
-        zones.add(new Zone(at.x, at.z, now + TICKS));
+        zones.removeIf(zone -> !zone.isBlast() && zone.until <= now);
+        zones.add(new Zone(at.x, at.y, at.z, now + TICKS));
         data.zones = List.copyOf(zones);
         data.setDirty();
         ACTIVE.put(level.dimension(), data.zones);
@@ -80,6 +97,18 @@ public final class DeadZones extends SavedData {
             DeadZones data = level.getDataStorage().get(DeadZones::load, FILE);
             ACTIVE.put(level.dimension(), data == null ? List.of() : data.zones);
         }
+    }
+
+    /** The blasts that this chunk has not seen yet, as it was last saved before they got there. A chunk that is made while a zone is still dead has lastSaved -1. */
+    static List<Vec3> missedBlasts(ServerLevel level, ChunkPos chunk, long lastSaved) {
+        List<Vec3> missed = new ArrayList<>();
+        for (Zone zone : ACTIVE.getOrDefault(level.dimension(), List.of())) {
+            if (zone.isBlast() && Aftermath.distance(chunk, zone.at()) <= Shockwave.BLAST
+                    && (lastSaved < 0 ? level.getGameTime() < zone.until : lastSaved < zone.start() + Aftermath.distance(chunk, zone.at()) / Shockwave.SPEED)) {
+                missed.add(zone.at());
+            }
+        }
+        return missed;
     }
 
     private static boolean isDead(ServerLevel level, double x, double z) {

@@ -40,7 +40,7 @@ import java.util.List;
 
 /**
  * The charged shot of the SSIAR: a slow ball of lightning. On its way it strikes monsters and players near it again and again,
- * and it bursts at the first thing it touches. It never hurts whoever fired it, their pets or their team, and it leaves blocks whole.
+ * and it bursts at the first thing it touches. It never hurts whoever fired it, their pets or their team, and of all blocks it breaks only glass.
  * The longer it was charged, the larger it is, the farther its burst reaches and the harder and faster its lightning strikes.
  * Overcharged it is red, goes for everything alive but whoever fired it, friends and pets too, and ends in a {@link Shockwave}.
  */
@@ -50,7 +50,7 @@ public final class StormOrb extends Projectile {
     private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.2F, 0.55F, 1), 3);
     private static final DustParticleOptions RED_GLOW = new DustParticleOptions(new Vector3f(1, 0.12F, 0.08F), 4);
     /** Blocks per tick, and blocks until it bursts by itself. */
-    private static final double SPEED = 0.4875, SPEED_RED = SPEED * 2;
+    private static final double SPEED = 0.4875, SPEED_RED = SPEED * 6;
     private static final double RANGE = 300;
     /** From 0 for a quick shot to 1 for a full charge. Synced, as the renderer needs it too. */
     private static final EntityDataAccessor<Float> POWER = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.FLOAT);
@@ -247,6 +247,7 @@ public final class StormOrb extends Projectile {
         if (touched != null && !(touched instanceof LivingEntity)) {
             this.strike(level, touched, BURST);
         }
+        Aftermath.breakGlass(level, at, radius);
         // most of a normal spread falls within two and a half times its size, so this fills the radius
         double spread = radius / 2.5;
         float more = 1 + this.power();

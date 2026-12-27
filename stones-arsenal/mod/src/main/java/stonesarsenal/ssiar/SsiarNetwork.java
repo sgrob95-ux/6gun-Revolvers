@@ -18,7 +18,7 @@ import java.util.Optional;
 
 /** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum, and where a red orb went off. */
 public final class SsiarNetwork {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(StonesArsenal.ID, "ssiar"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     public enum Action {
