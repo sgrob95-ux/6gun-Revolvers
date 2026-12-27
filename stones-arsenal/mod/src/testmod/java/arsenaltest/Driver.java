@@ -30,6 +30,7 @@ import java.util.*;
 @Mod("arsenaltest")
 public class Driver {
     static volatile double[] cam;
+    static volatile boolean watch, track; static volatile double[] near; static String held = ""; static float health;
     static volatile long ticks; static volatile boolean fire, aim; static int cShots, sShots; static long firstShot, lastShot;
     static List<Double> spread; static volatile int booms, boomBlocks;
     static final Path CMD = Paths.get("cmd.txt"), LOG = Paths.get("cmd.log");
@@ -37,6 +38,8 @@ public class Driver {
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase != TickEvent.Phase.END) return; ticks++;
             LocalPlayer p = Minecraft.getInstance().player; if (p == null) return;
+            if (track) for (var m : Minecraft.getInstance().level.entitiesForRendering()) if (m instanceof stonesarsenal.quartermaster.Quartermaster q) p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, q.getEyePosition().subtract(0, .4, 0));
+            double[] n = near; if (n != null) for (var m : Minecraft.getInstance().level.entitiesForRendering()) if (m instanceof stonesarsenal.quartermaster.Quartermaster q) { double w = Math.toRadians(q.getYRot() + n[0]); cam = new double[]{q.getX() - Math.sin(w) * n[1], q.getY() + n[2], q.getZ() + Math.cos(w) * n[1], q.getYRot() + n[0] + 180 + (n.length > 4 ? n[4] : 0), n[3]}; }
             if (fire) IClientPlayerGunOperator.fromLocalPlayer(p).shoot();
         });
         MinecraftForge.EVENT_BUS.addListener((GunFirePostEvent e) -> { if (e.getLogicalSide().isClient()) { cShots++; lastShot = System.currentTimeMillis(); if (firstShot == 0) firstShot = lastShot; } else sShots++; });
@@ -49,6 +52,10 @@ public class Driver {
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityLeaveLevelEvent e) -> { if (!e.getLevel().isClientSide && e.getEntity() instanceof com.tacz.guns.entity.EntityKineticBullet b) log("bullet gone at " + b.position() + " t=" + b.tickCount); });
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.ExplosionEvent.Detonate e) -> { if (!e.getLevel().isClientSide) { booms++; boomBlocks += e.getExplosion().getToBlow().size(); var v = e.getExplosion().getPosition(); log(String.format("boom %.1f,%.1f,%.1f blocks=%d t=%d", v.x, v.y, v.z, e.getExplosion().getToBlow().size(), e.getLevel().getGameTime())); } });
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent e) -> { if (!e.getLevel().isClientSide && e.getEntity() instanceof com.tacz.guns.entity.EntityKineticBullet b) log(String.format("launch %.2f,%.2f,%.2f t=%d", b.getX(), b.getY(), b.getZ(), e.getLevel().getGameTime())); });
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> { if (!watch || e.phase != TickEvent.Phase.END) return;
+            for (var m : e.getServer().overworld().getAllEntities()) if (m instanceof stonesarsenal.quartermaster.Quartermaster q) { ItemStack g = q.getMainHandItem(); IGun ig = IGun.getIGunOrNull(g); if (ig == null) continue; StringBuilder b = new StringBuilder(ig.getGunId(g).toString());
+                for (var type : AttachmentType.values()) if (type != AttachmentType.NONE) { var id = ig.getAttachmentId(g, type); if (!com.tacz.guns.api.DefaultAssets.isEmptyAttachmentId(id)) b.append(" ").append(id.getPath()); }
+                if (!b.toString().equals(held) || q.getHealth() != health) log(String.format("BOSS t=%d dist=%.0f hp=%.0f y=%.1f %s", q.tickCount, sp().distanceTo(q), q.getHealth(), q.getY(), held = b.toString())); health = q.getHealth(); } });
         Thread t = new Thread(this::loop, "driver"); t.setDaemon(true); t.start();
     }
     static void log(String s) { try { Files.writeString(LOG, s + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND); } catch (Exception e) { } }
@@ -112,6 +119,13 @@ public class Driver {
             case "keys" -> { for (var m : mc.options.keyMappings) log("key " + m.getDefaultKey().getName() + " " + m.getName()); }
             case "aiming" -> log("aiming " + mc.submit(() -> IClientPlayerGunOperator.fromLocalPlayer(mc.player).isAim()).join() + " screen=" + mc.screen + " camera=" + mc.options.getCameraType());
             case "mouse" -> { mc.submit(() -> { try { var m = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findMethod(net.minecraft.client.MouseHandler.class, "m_91530_", long.class, int.class, int.class, int.class); mc.mouseHandler.grabMouse(); m.invoke(mc.mouseHandler, mc.getWindow().getWindow(), Integer.parseInt(a[1]), a[2].equals("on") ? 1 : 0, 0); } catch (ReflectiveOperationException e) { log("FAIL " + e); } }).join(); sleep(3); }
+            case "rack" -> srv.submit(() -> { for (var m : srv.overworld().getAllEntities()) if (m instanceof stonesarsenal.quartermaster.Quartermaster q) try { for (int i = 1; i + 1 < a.length; i += 2) { var f = stonesarsenal.quartermaster.Quartermaster.class.getDeclaredField(a[i]); f.setAccessible(true); if (f.getType() == double.class) f.setDouble(q, Double.parseDouble(a[i + 1])); else f.setInt(q, Integer.parseInt(a[i + 1])); } } catch (ReflectiveOperationException e) { log("FAIL " + e); } }).join();
+            case "launchers" -> srv.submit(() -> { ItemStack h = new ItemStack(stonesarsenal.harness.Harness.HARNESS.get()); for (var w : stonesarsenal.harness.HarnessWeapons.all()) { ItemStack g = w.sample(); if (stonesarsenal.swarm.SwarmLauncher.isSwarm(g) || stonesarsenal.burstgl.BurstLauncher.is(g)) stonesarsenal.harness.HarnessItem.add(h, g); } sp().setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, h); }).join();
+            case "launch" -> { var k = a[1].equals("1") ? stonesarsenal.harness.client.HarnessClient.FIRE_KEY : stonesarsenal.harness.client.HarnessClient.SECOND_FIRE_KEY; mc.submit(() -> { k.setDown(true); net.minecraft.client.KeyMapping.click(k.getKey()); }).join(); sleep(3); mc.submit(() -> k.setDown(false)).join(); }
+            case "near" -> near = a.length < 5 ? null : java.util.Arrays.stream(a).skip(1).mapToDouble(Double::parseDouble).toArray();
+            case "orb" -> srv.submit(() -> stonesarsenal.ssiar.StormOrb.launch(sp(), Float.parseFloat(a[1]), a.length > 2)).join();
+            case "eye" -> track = a[1].equals("on");
+            case "watch" -> watch = a[1].equals("on");
             case "cam" -> cam = a.length < 6 ? null : java.util.Arrays.stream(a).skip(1).mapToDouble(Double::parseDouble).toArray();
             case "recipe" -> srv.submit(() -> { var c = new net.minecraft.world.inventory.TransientCraftingContainer(new net.minecraft.world.inventory.AbstractContainerMenu(null, -1) { public ItemStack quickMoveStack(net.minecraft.world.entity.player.Player p, int i) { return ItemStack.EMPTY; } public boolean stillValid(net.minecraft.world.entity.player.Player p) { return true; } }, 3, 3);
                 c.setItem(1, new ItemStack(net.minecraft.world.item.Items.IRON_BLOCK)); for (int i : new int[]{3, 4, 5, 6, 8}) c.setItem(i, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT));

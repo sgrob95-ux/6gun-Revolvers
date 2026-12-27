@@ -27,6 +27,7 @@ import net.minecraftforge.event.level.ChunkDataEvent;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import stonesarsenal.quartermaster.Quartermaster;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -149,7 +150,7 @@ final class Aftermath {
     }
 
     private static boolean isVictim(Entity entity, List<Vec3> blasts) {
-        return entity instanceof LivingEntity && !(entity instanceof ArmorStand) && !(entity instanceof Player) && blasts.stream().anyMatch(at -> entity.position().closerThan(at, Shockwave.BLAST));
+        return entity instanceof LivingEntity && !(entity instanceof ArmorStand) && !(entity instanceof Player) && !(entity instanceof Quartermaster) && blasts.stream().anyMatch(at -> entity.position().closerThan(at, Shockwave.BLAST));
     }
 
     @SubscribeEvent

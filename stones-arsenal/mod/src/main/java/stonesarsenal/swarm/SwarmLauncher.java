@@ -141,14 +141,14 @@ public final class SwarmLauncher implements HarnessWeapon {
     }
 
     @Override
-    public Vec3 muzzle(Player player, int shot) {
+    public Vec3 muzzle(LivingEntity player, int shot) {
         Vec3 right = Vec3.directionFromRotation(0, player.getYRot() + 90);
-        return player.getEyePosition().add(0, ABOVE_EYES, 0).add(player.getLookAngle().scale(MUZZLE)).add(right.scale((COLUMNS[shot % BURST] - 3.5) * PITCH));
+        return player.getEyePosition().add(0, ABOVE_EYES * (player instanceof Player ? 1 : player.getBbHeight() / 1.8), 0).add(player.getLookAngle().scale(MUZZLE)).add(right.scale((COLUMNS[shot % BURST] - 3.5) * PITCH));
     }
 
     @Override
     public void fire(HarnessShot shot) {
-        Player player = shot.player();
+        LivingEntity player = shot.shooter();
         EntityKineticBullet missile = shot.round();
         missile.getPersistentData().putBoolean(FROM_HARNESS, true);
         if (hasSeeker(shot.gun())) {

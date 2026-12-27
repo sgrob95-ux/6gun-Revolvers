@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -33,7 +33,7 @@ public final class SsiarNetwork {
     private record Charge(Action action) {
     }
 
-    private record Hum(int player, boolean on) {
+    private record Hum(int shooter, boolean on) {
     }
 
     private record Wave(double x, double y, double z) {
@@ -61,8 +61,8 @@ public final class SsiarNetwork {
             });
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(1, Hum.class, (message, buffer) -> buffer.writeVarInt(message.player).writeBoolean(message.on), buffer -> new Hum(buffer.readVarInt(), buffer.readBoolean()), (message, context) -> {
-            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ChargeHum.set(message.player, message.on)));
+        CHANNEL.registerMessage(1, Hum.class, (message, buffer) -> buffer.writeVarInt(message.shooter).writeBoolean(message.on), buffer -> new Hum(buffer.readVarInt(), buffer.readBoolean()), (message, context) -> {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ChargeHum.set(message.shooter, message.on)));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(2, Wave.class, (message, buffer) -> buffer.writeDouble(message.x).writeDouble(message.y).writeDouble(message.z), buffer -> new Wave(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()), (message, context) -> {
@@ -91,11 +91,11 @@ public final class SsiarNetwork {
     }
 
     /** The shooter's own game knows it already. */
-    static void sendStream(Player shooter) {
+    static void sendStream(LivingEntity shooter) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> shooter), new Stream(shooter.getId()));
     }
 
-    static void sendArcs(Player shooter, List<List<LightningThrower.Landing>> lanes) {
+    static void sendArcs(LivingEntity shooter, List<List<LightningThrower.Landing>> lanes) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> shooter), new Arcs(lanes));
     }
 
@@ -103,7 +103,7 @@ public final class SsiarNetwork {
         CHANNEL.sendToServer(new Charge(action));
     }
 
-    static void sendHum(ServerPlayer player, boolean on) {
+    public static void sendHum(LivingEntity player, boolean on) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), new Hum(player.getId(), on));
     }
 

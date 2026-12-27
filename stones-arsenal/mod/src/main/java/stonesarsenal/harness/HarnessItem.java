@@ -95,7 +95,7 @@ public final class HarnessItem extends Item implements Equipable {
     }
 
     /** Puts the gun on, next to the one that may be there. The weapon with the lower number is always the first, however they were put on. */
-    static void add(ItemStack pack, ItemStack gun) {
+    public static void add(ItemStack pack, ItemStack gun) {
         if (!hasGuns(pack)) {
             setGuns(pack, gun);
             return;

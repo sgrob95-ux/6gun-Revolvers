@@ -11,6 +11,7 @@ import stonesarsenal.m250.M250;
 import stonesarsenal.m500.M500;
 import stonesarsenal.modular.Modular;
 import stonesarsenal.mossberg590.Mossberg590;
+import stonesarsenal.quartermaster.QuartermasterFight;
 import stonesarsenal.ssiar.Ssiar;
 import stonesarsenal.swarm.SwarmLauncher;
 
@@ -32,6 +33,7 @@ public final class StonesArsenal {
         M500.setup();
         Modular.setup();
         Mossberg590.setup();
+        QuartermasterFight.setup();
         Ssiar.setup();
         SwarmLauncher.setup();
     }

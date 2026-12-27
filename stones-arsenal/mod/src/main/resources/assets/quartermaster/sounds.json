@@ -1,0 +1,90 @@
+{
+  "summon": {
+    "subtitle": "subtitles.quartermaster.summon",
+    "sounds": [
+      {
+        "name": "quartermaster:summon",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "scroll": {
+    "subtitle": "subtitles.quartermaster.scroll",
+    "sounds": [
+      {
+        "name": "quartermaster:scroll_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "quartermaster:scroll_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "quartermaster:scroll_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "swap": {
+    "subtitle": "subtitles.quartermaster.swap",
+    "sounds": [
+      {
+        "name": "quartermaster:swap",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "hurt": {
+    "subtitle": "subtitles.quartermaster.hurt",
+    "sounds": [
+      {
+        "name": "quartermaster:hurt_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "quartermaster:hurt_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "quartermaster:hurt_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "refit": {
+    "subtitle": "subtitles.quartermaster.refit",
+    "sounds": [
+      {
+        "name": "quartermaster:refit",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "leap": {
+    "subtitle": "subtitles.quartermaster.leap",
+    "sounds": [
+      {
+        "name": "quartermaster:leap",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "lock": {
+    "subtitle": "subtitles.quartermaster.lock",
+    "sounds": [
+      {
+        "name": "quartermaster:lock",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "death": {
+    "subtitle": "subtitles.quartermaster.death",
+    "sounds": [
+      {
+        "name": "quartermaster:death",
+        "attenuation_distance": 96
+      }
+    ]
+  }
+}

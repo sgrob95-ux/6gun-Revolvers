@@ -6,7 +6,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import stonesarsenal.ssiar.Ssiar;
 
 import java.util.HashMap;
@@ -20,14 +20,14 @@ public final class ChargeHum extends AbstractTickableSoundInstance {
     /** By the id of the player who charges. */
     private static final Map<Integer, ChargeHum> HUMS = new HashMap<>();
 
-    private final Player player;
+    private final LivingEntity player;
     private final boolean alarm;
     private int ticks;
     /** Ticks until the arcs that jump off the rifle snap again. */
     private int nextArc;
     private boolean ending;
 
-    private ChargeHum(Player player, boolean alarm) {
+    private ChargeHum(LivingEntity player, boolean alarm) {
         super((alarm ? Ssiar.ALARM : Ssiar.CHARGE).get(), SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
         this.player = player;
         this.looping = true;
@@ -43,12 +43,12 @@ public final class ChargeHum extends AbstractTickableSoundInstance {
             old.ending = true;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (on && minecraft.level != null && minecraft.level.getEntity(id) instanceof Player player) {
+        if (on && minecraft.level != null && minecraft.level.getEntity(id) instanceof LivingEntity player) {
             start(player, false);
         }
     }
 
-    private static void start(Player player, boolean alarm) {
+    private static void start(LivingEntity player, boolean alarm) {
         ChargeHum hum = new ChargeHum(player, alarm);
         HUMS.put(player.getId(), hum);
         play(hum);

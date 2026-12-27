@@ -12,7 +12,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -51,12 +50,12 @@ public final class LightningRenderer {
     private static final List<Beam> BEAMS = new ArrayList<>();
 
     private static final class Stream {
-        private final Player shooter;
+        private final LivingEntity shooter;
         private final StreamSound sound;
         private int age;
         private int left;
 
-        private Stream(Player shooter) {
+        private Stream(LivingEntity shooter) {
             this.shooter = shooter;
             this.sound = new StreamSound(shooter);
         }
@@ -88,7 +87,7 @@ public final class LightningRenderer {
 
     public static void stream(int id) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || !(minecraft.level.getEntity(id) instanceof Player shooter)) {
+        if (minecraft.level == null || !(minecraft.level.getEntity(id) instanceof LivingEntity shooter)) {
             return;
         }
         Stream stream = STREAMS.get(id);
@@ -115,7 +114,8 @@ public final class LightningRenderer {
     /** Before Cell cancels the shot of the thrower. TaCZ fires the shooter's own shots in a thread of its own. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onFire(GunFireEvent event) {
-        if (!event.getLogicalSide().isClient() || !(event.getShooter() instanceof Player shooter)) {
+        LivingEntity shooter = event.getShooter();
+        if (!event.getLogicalSide().isClient()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -133,14 +133,14 @@ public final class LightningRenderer {
         }
     }
 
-    private static void beam(Player shooter) {
+    private static void beam(LivingEntity shooter) {
         Vec3 eye = shooter.getEyePosition();
         HitResult hit = shooter.level().clip(new ClipContext(eye, eye.add(shooter.getLookAngle().scale(BEAM_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
         BEAMS.add(new Beam(muzzle(shooter, 1), hit.getLocation()));
     }
 
     /** About where the tips of the fork are seen. */
-    private static Vec3 muzzle(Player shooter, float partialTick) {
+    private static Vec3 muzzle(LivingEntity shooter, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         Vec3 look = shooter.getViewVector(partialTick);
         Vec3 right = Vec3.directionFromRotation(0, shooter.getViewYRot(partialTick) + 90);
@@ -240,7 +240,7 @@ public final class LightningRenderer {
     }
 
     private static void draw(Stream stream, VertexConsumer out, PoseStack pose, Vec3 camera, float partialTick, RenderLevelStageEvent event) {
-        Player shooter = stream.shooter;
+        LivingEntity shooter = stream.shooter;
         Vec3 look = shooter.getViewVector(partialTick);
         Vec3 eye = shooter.getEyePosition(partialTick);
         double length = LightningThrower.end(shooter, look).getLocation().distanceTo(shooter.getEyePosition());

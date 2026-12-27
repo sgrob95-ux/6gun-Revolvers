@@ -1,0 +1,19 @@
+{
+  "entity.quartermaster.quartermaster": "The Quartermaster",
+  "item.quartermaster.netherite_totem": "Netherite Totem",
+  "item.quartermaster.netherite_totem.tip": "Use it on the ground to call the Quartermaster.",
+  "item.quartermaster.netherite_totem.warning": "He brings every gun he has.",
+  "quartermaster.bar": "%s - %s",
+  "quartermaster.bar.attachment": "%s - %s + %s",
+  "quartermaster.totem.peaceful": "He does not come on peaceful difficulty",
+  "quartermaster.totem.here": "He is already here",
+  "quartermaster.totem.room": "He needs more room to stand",
+  "subtitles.quartermaster.summon": "The Quartermaster arrives",
+  "subtitles.quartermaster.scroll": "The Quartermaster changes guns",
+  "subtitles.quartermaster.swap": "The Quartermaster fits an attachment",
+  "subtitles.quartermaster.hurt": "The Quartermaster is hit",
+  "subtitles.quartermaster.refit": "The Quartermaster refits",
+  "subtitles.quartermaster.leap": "The Quartermaster leaps",
+  "subtitles.quartermaster.lock": "The Quartermaster takes aim",
+  "subtitles.quartermaster.death": "The Quartermaster falls"
+}

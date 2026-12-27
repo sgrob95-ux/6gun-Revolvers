@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import stonesarsenal.harness.HarnessWeapon;
@@ -37,7 +36,7 @@ public interface HarnessModel {
     }
 
     /** A round has left. shot counts from 0 in each burst. */
-    default void onShot(Player player, ItemStack gun, HarnessWeapon weapon, int shot) {
+    default void onShot(LivingEntity player, ItemStack gun, HarnessWeapon weapon, int shot) {
         Minecraft minecraft = Minecraft.getInstance();
         TimelessAPI.getGunDisplay(gun).ifPresent(display -> {
             if (player == minecraft.player) {

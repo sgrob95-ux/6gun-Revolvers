@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.event.TickEvent;
@@ -59,7 +59,30 @@ public final class HarnessHandler {
         }
     }
 
-    private static void run(ServerPlayer player, ItemStack pack, HarnessWeapon weapon, boolean firing) {
+    /** The same for a mob with a harness, called in every tick. It fires weapon number i as long as firing[i] is set, and never has to reload. Returns whether any of them is busy with a burst. */
+    public static boolean tickMob(LivingEntity mob, boolean... firing) {
+        boolean busy = false;
+        List<ItemStack> mounts = HarnessItem.mounts(HarnessItem.worn(mob));
+        for (int i = 0; i < mounts.size(); i++) {
+            ItemStack pack = mounts.get(i);
+            HarnessWeapon weapon = HarnessWeapons.on(pack);
+            if (weapon == null) {
+                continue;
+            }
+            run(mob, pack, weapon, firing[i]);
+            HarnessCycle cycle = HarnessCycle.of(pack, weapon, mob.level(), 0);
+            if (cycle != null && cycle.isBusy()) {
+                busy = true;
+            } else if (HarnessItem.rounds(pack) < weapon.burst()) {
+                ItemStack gun = HarnessItem.guns(pack);
+                IGun.getIGunOrNull(gun).setCurrentAmmoCount(gun, HarnessItem.capacity(gun));
+                HarnessItem.setGuns(pack, gun);
+            }
+        }
+        return busy;
+    }
+
+    private static void run(LivingEntity player, ItemStack pack, HarnessWeapon weapon, boolean firing) {
         HarnessCycle cycle = HarnessCycle.of(pack, weapon, player.level(), 0);
         if (cycle == null) {
             if (firing) {
@@ -130,11 +153,11 @@ public final class HarnessHandler {
         HarnessItem.setGuns(pack, stack);
     }
 
-    private static boolean canFire(ServerPlayer player) {
+    private static boolean canFire(LivingEntity player) {
         return player.isAlive() && !player.isSpectator() && !player.isSleeping();
     }
 
-    private static void start(ServerPlayer player, ItemStack pack, HarnessWeapon weapon, boolean tell) {
+    private static void start(LivingEntity player, ItemStack pack, HarnessWeapon weapon, boolean tell) {
         if (!canFire(player) || HarnessCycle.of(pack, weapon, player.level(), 0) != null || HarnessItem.reloadTicksLeft(pack, player.level()) > 0) {
             return;
         }
@@ -147,8 +170,8 @@ public final class HarnessHandler {
         }
         Component refusal = weapon.refusal(player);
         if (refusal != null) {
-            if (tell) {
-                player.displayClientMessage(refusal, true);
+            if (tell && player instanceof ServerPlayer reader) {
+                reader.displayClientMessage(refusal, true);
             }
             return;
         }
@@ -158,11 +181,11 @@ public final class HarnessHandler {
         }
     }
 
-    private static void sound(ServerPlayer player, SoundEvent sound) {
-        player.level().playSound(null, player.getX(), player.getY() + 1.5, player.getZ(), sound, SoundSource.PLAYERS, 0.35F, 1.5F);
+    private static void sound(LivingEntity player, SoundEvent sound) {
+        player.level().playSound(null, player.getX(), player.getY() + 1.5, player.getZ(), sound, player.getSoundSource(), 0.35F, 1.5F);
     }
 
-    private static void fire(ServerPlayer player, ItemStack pack, HarnessWeapon weapon, int shot) {
+    private static void fire(LivingEntity player, ItemStack pack, HarnessWeapon weapon, int shot) {
         ItemStack gun = HarnessItem.guns(pack);
         IGun item = IGun.getIGunOrNull(gun);
         GunData data = TimelessAPI.getCommonGunIndex(item.getGunId(gun)).map(index -> index.getGunData()).orElse(null);

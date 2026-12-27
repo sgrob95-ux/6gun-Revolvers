@@ -11,7 +11,6 @@ import com.tacz.guns.resource.pojo.data.gun.InaccuracyType;
 import com.tacz.guns.resource.pojo.data.gun.MoveSpeed;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -94,8 +93,8 @@ public enum Cell {
             int left = gun.getCurrentAmmoCount(stack);
             gun.setCurrentAmmoCount(stack, cell == THROWER ? Math.max(0, left - cell.cost) : Math.max(1, left - cell.cost + 1));
         }
-        if (cell == THROWER && shooter instanceof Player player) {
-            LightningThrower.pulse(player);
+        if (cell == THROWER) {
+            LightningThrower.pulse(shooter);
         }
     }
 

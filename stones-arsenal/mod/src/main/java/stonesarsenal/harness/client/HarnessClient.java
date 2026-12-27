@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -41,6 +42,9 @@ import stonesarsenal.harness.HarnessItem;
 import stonesarsenal.harness.HarnessNetwork;
 import stonesarsenal.harness.HarnessWeapon;
 import stonesarsenal.harness.HarnessWeapons;
+import stonesarsenal.quartermaster.Quartermaster;
+import stonesarsenal.quartermaster.QuartermasterFight;
+import stonesarsenal.quartermaster.client.QuartermasterModel;
 
 import java.util.HashMap;
 import java.util.List;
@@ -58,7 +62,7 @@ public final class HarnessClient {
     private static boolean rendering;
     /** The picture of a harness with two weapons, the same number as in guns/harness/build.py. */
     private static final int DOUBLE_ICON = 100;
-    private static final Map<Player, Track[]> TRACKS = new WeakHashMap<>();
+    private static final Map<LivingEntity, Track[]> TRACKS = new WeakHashMap<>();
 
     /** What was last seen of the gun on one mount of a player's harness. Every round that disappears from it is a shot. */
     private static final class Track {
@@ -97,6 +101,8 @@ public final class HarnessClient {
         }
         ArmorStandRenderer stand = event.getRenderer(EntityType.ARMOR_STAND);
         addLayers(stand, event);
+        LivingEntityRenderer<Quartermaster, QuartermasterModel> boss = event.getRenderer(QuartermasterFight.ENTITY.get());
+        addLayers(boss, event);
     }
 
     private static <T extends LivingEntity, M extends HumanoidModel<T>> void addLayers(LivingEntityRenderer<T, M> renderer, EntityRenderersEvent.AddLayers event) {
@@ -180,13 +186,15 @@ public final class HarnessClient {
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null && !minecraft.isPaused()) {
-            for (Player wearer : minecraft.level.players()) {
-                watch(wearer);
+            for (Entity entity : minecraft.level.entitiesForRendering()) {
+                if (entity instanceof Player || entity instanceof Quartermaster) {
+                    watch((LivingEntity) entity);
+                }
             }
         }
     }
 
-    private static void watch(Player player) {
+    private static void watch(LivingEntity player) {
         ItemStack pack = HarnessItem.worn(player);
         if (!HarnessItem.hasGuns(pack)) {
             TRACKS.remove(player);
@@ -203,7 +211,7 @@ public final class HarnessClient {
         }
     }
 
-    private static void watch(Player player, ItemStack pack, Track track) {
+    private static void watch(LivingEntity player, ItemStack pack, Track track) {
         int rounds = HarnessItem.rounds(pack);
         HarnessWeapon weapon = HarnessWeapons.on(pack);
         HarnessModel model = weapon == null ? null : model(weapon);

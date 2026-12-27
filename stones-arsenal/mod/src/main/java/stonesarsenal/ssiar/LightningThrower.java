@@ -67,12 +67,12 @@ public final class LightningThrower {
     private static final Map<UUID, Integer> PULSES = new HashMap<>();
 
     private static final class Wave {
-        private final Player shooter;
+        private final LivingEntity shooter;
         private final List<List<Landing>> lanes;
         private final Set<Entity> struck = new HashSet<>();
         private int ticks;
 
-        private Wave(Player shooter, List<List<Landing>> lanes) {
+        private Wave(LivingEntity shooter, List<List<Landing>> lanes) {
             this.shooter = shooter;
             this.lanes = lanes;
         }
@@ -81,7 +81,7 @@ public final class LightningThrower {
     private LightningThrower() {
     }
 
-    static void pulse(Player shooter) {
+    static void pulse(LivingEntity shooter) {
         ServerLevel level = (ServerLevel) shooter.level();
         SsiarNetwork.sendStream(shooter);
         Vec3 look = shooter.getLookAngle();
@@ -99,7 +99,7 @@ public final class LightningThrower {
     }
 
     /** Where the stream itself ends. */
-    public static HitResult end(Player shooter, Vec3 look) {
+    public static HitResult end(LivingEntity shooter, Vec3 look) {
         Vec3 eye = shooter.getEyePosition();
         return clip(shooter.level(), shooter, eye, eye.add(look.scale(RANGE)));
     }
@@ -109,7 +109,7 @@ public final class LightningThrower {
     }
 
     /** What the stream goes through. The renderer asks the same, so the lightning is seen where the damage is. */
-    public static List<LivingEntity> targets(Player shooter, Vec3 look, Vec3 end) {
+    public static List<LivingEntity> targets(LivingEntity shooter, Vec3 look, Vec3 end) {
         Vec3 eye = shooter.getEyePosition();
         double length = end.distanceTo(eye);
         return shooter.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(WIDTH + WIDENING * RANGE), entity -> {
@@ -123,7 +123,7 @@ public final class LightningThrower {
         });
     }
 
-    private static boolean canStrike(Player shooter, LivingEntity entity) {
+    private static boolean canStrike(LivingEntity shooter, LivingEntity entity) {
         return entity.isAlive() && !entity.isSpectator() && !(entity instanceof ArmorStand) && !(entity instanceof Player player && player.isCreative()) && !Ssiar.isFriend(shooter, entity);
     }
 
@@ -131,7 +131,7 @@ public final class LightningThrower {
         return point.distanceTo(new Vec3(Mth.clamp(point.x, box.minX, box.maxX), Mth.clamp(point.y, box.minY, box.maxY), Mth.clamp(point.z, box.minZ, box.maxZ)));
     }
 
-    private static List<List<Landing>> lanes(Level level, Player shooter, Vec3 look, Landing start) {
+    private static List<List<Landing>> lanes(Level level, LivingEntity shooter, Vec3 look, Landing start) {
         RandomSource random = shooter.getRandom();
         Vec3 up = start.up();
         Vec3 along = look.subtract(up.scale(look.dot(up)));
@@ -152,7 +152,7 @@ public final class LightningThrower {
         return lanes;
     }
 
-    private static List<Landing> lane(Level level, Player shooter, Landing start, Vec3 way, RandomSource random) {
+    private static List<Landing> lane(Level level, LivingEntity shooter, Landing start, Vec3 way, RandomSource random) {
         List<Landing> lane = new ArrayList<>(List.of(start));
         Landing from = start;
         for (int i = 0; i < HOPS; i++) {
@@ -217,7 +217,7 @@ public final class LightningThrower {
         return false;
     }
 
-    private static void strike(ServerLevel level, Player shooter, LivingEntity target, float damage) {
+    private static void strike(ServerLevel level, LivingEntity shooter, LivingEntity target, float damage) {
         DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DAMAGE), shooter);
         Vec3 motion = target.getDeltaMovement();
         // or the short protection after every hit would swallow most of it

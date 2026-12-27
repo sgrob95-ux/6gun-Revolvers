@@ -46,7 +46,7 @@ import java.util.List;
  */
 public final class StormOrb extends Projectile {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "storm_orb"));
-    private static final ResourceKey<DamageType> RED_BLAST = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "red_blast"));
+    public static final ResourceKey<DamageType> RED_BLAST = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "red_blast"));
     private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.2F, 0.55F, 1), 3);
     private static final DustParticleOptions RED_GLOW = new DustParticleOptions(new Vector3f(1, 0.12F, 0.08F), 4);
     /** Blocks per tick, and blocks until it bursts by itself. */
@@ -89,7 +89,7 @@ public final class StormOrb extends Projectile {
         this.setNoGravity(true);
     }
 
-    static void launch(Player shooter, float power, boolean red) {
+    public static void launch(LivingEntity shooter, float power, boolean red) {
         StormOrb orb = new StormOrb(Ssiar.ORB.get(), shooter.level());
         orb.setOwner(shooter);
         orb.entityData.set(POWER, power);
@@ -109,7 +109,7 @@ public final class StormOrb extends Projectile {
     }
 
     /** The block that the shooter looks at, or a point far away. */
-    private static Vec3 aim(Player shooter) {
+    private static Vec3 aim(LivingEntity shooter) {
         Vec3 eye = shooter.getEyePosition();
         Vec3 look = shooter.getLookAngle();
         // only as far as the land is loaded for the shooter, or the game would stop to load the rest
@@ -282,7 +282,10 @@ public final class StormOrb extends Projectile {
         if (touched != null && !(touched instanceof LivingEntity)) {
             this.strike(level, touched, BURST);
         }
-        Aftermath.breakGlass(level, at, radius);
+        // what a player shoots at is their choice, but no mob breaks anything
+        if (this.getOwner() instanceof Player) {
+            Aftermath.breakGlass(level, at, radius);
+        }
         // most of a normal spread falls within two and a half times its size, so this fills the radius
         double spread = radius / 2.5;
         float more = 1 + this.power();

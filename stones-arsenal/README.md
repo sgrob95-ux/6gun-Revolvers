@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.21.1.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.22.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -15,7 +15,7 @@ On a server, the server and every player need it. Guns, ammo and attachments you
 If an old jar is still in `mods`, the game stops on an error screen that names it. An old zip left in `tacz` does no harm, but it is not used.
 
 ## What is in it
-In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attachments, the ammo, the harness and the tripod. The guns are also still in TaCZ's own tabs.
+In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attachments, the ammo, the harness, the tripod and the totem that calls [the boss](#boss-the-quartermaster). The guns are also still in TaCZ's own tabs.
 
 | Gun | Akimbo pair | Notes |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - It never hurts you, your pets or your team unless it is overcharged, and it leaves all other blocks whole. The burst does hurt animals and villagers.
   - **Overcharge:** hold a full charge for 4 more seconds and it turns red and twice as large. The rifle pulses red, a buzzer sounds and small arcs crackle off it.
     - It flies six times as fast as an uncharged orb, 300 blocks in 5 seconds. Its lightning does 40 damage 24 times a second and goes for everything alive: animals, villagers, your pets and your friends too.
-    - It explodes with a radius of 700 blocks and kills everything alive in it: 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. It also breaks all glass that far, except tinted glass. A shockwave runs out to 1300 blocks and throws everything alive about 40 blocks into the air. The screen shakes hard as it passes; `screenShake` in `config/stonesarsenal-client.toml` sets how hard, 0 turns it off. After that no mobs spawn within those 1300 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
+    - It explodes with a radius of 700 blocks and kills everything alive in it except [the Quartermaster](#boss-the-quartermaster): 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. It also breaks all glass that far, except tinted glass. A shockwave runs out to 1300 blocks and throws everything alive about 40 blocks into the air. The screen shakes hard as it passes; `screenShake` in `config/stonesarsenal-client.toml` sets how hard, 0 turns it off. After that no mobs spawn within those 1300 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
     - Only you and what you ride are spared. The shockwave throws you into the air as well, unless you are flying, but you land without fall damage. All blocks but glass stay whole.
     - Most of that land is too far away for the game to run it. It is hit all the same: when somebody gets there later, whatever lived there within 700 blocks is gone and the glass is broken.
   - Changing to another item or opening a screen while you hold it calls it off, and no rounds are lost.
@@ -165,11 +165,31 @@ A harness for the chest slot. It carries the [Swarm-32](#swarm-32-missile-launch
 
 Third-person arms of the akimbo pairs need the optional Player Animator mod. The sounds are TaCZ's own, except those of the SSIAR.
 
+## Boss: The Quartermaster
+He carries every gun of this mod and fights you with all of them.
+
+**Calling him:** make a **Netherite Totem** at a normal crafting table: a diamond block in the middle of the top row as its head, three netherite ingots across the middle row and one below the middle. Right-click the ground with it, somewhere with open sky. He does not come on peaceful difficulty, or while another one is within 160 blocks. He needs a few seconds to go through all of his guns before he starts, and takes no damage until then.
+
+- **Guns:** he scrolls to one that suits the distance to you: shotguns up close, then revolvers, the USP Match, the M250s, the modular rifle and the SSIAR, and the M202, the M150 and the M500 from far away. He keeps moving nearer and farther away, so all of them come up. The bar at the top of the screen names the gun and the attachment he has just changed.
+- **Attachments:** he changes them in the middle of the fight: sights, muzzles, grips, magazines, the under-barrel weapons, and the cells of the SSIAR. The launchers on his back change theirs as well.
+- **On his back** he wears the Gun Harness with the Swarm-32 and the mortar, and fires them while he shoots. An orange ring on the ground shows where the mortar comes down. Hiding behind a wall makes him use it more.
+- **Red line and a beep:** he takes aim with a sniper rifle, the M202 or an M250. The line stops following you just before the shot, so step aside then.
+- **Storm orbs:** he launches small blue ones with the SSIAR, never the red overcharge.
+- **Three phases:** he has 1000 health. At two thirds and at one third he stops to refit for two seconds, takes no damage meanwhile and then fires missiles and mortar at once. He gets faster each time.
+- **What hurts him:** all guns do, at a quarter of their damage, and never more than 45 health in a second. A red overcharge takes 250, a quarter of his health, and throws him into the air. So it takes several to finish him, not one.
+- **What he does to you:** no single hit kills a player with full health. Netherite armor and golden apples are a good idea all the same.
+- **The world stays whole:** his weapons break no blocks and no glass and start no fires.
+- **Reward:** the gun he holds as he falls, with every attachment on it, and 500 experience points.
+- If nobody alive has been near him for two minutes, he leaves and drops the totem, so you can try again. He waits as long as that part of the world is not loaded.
+- [Settings](#settings) make him stronger or weaker.
+
 ## Settings
 | File in `config` | Setting | Meaning |
 | --- | --- | --- |
 | `stonesarsenal-common.toml` | `blankChance` | chance that a Mossberg 590 shell is a blank, 0 to 1. On a server, the server's setting counts |
 | `stonesarsenal-common.toml` | `shieldLoss` | part of the M500's damage that a tripod's shield takes away as it bursts. 0.5 = two shots per tripod, 0 = one shot. On a server, the server's setting counts |
+| `stonesarsenal-common.toml` | `bossDamage` | damage the Quartermaster does, 1 = normal, 2 = twice as much, 0 = none. On a server, the server's setting counts |
+| `stonesarsenal-common.toml` | `bossToughness` | how much the Quartermaster can take, 1 = normal, 2 = twice as much. On a server, the server's setting counts |
 | `stonesarsenal-client.toml` | `blowback` | push of the M250, 1 = normal, 0 = off |
 | `stonesarsenal-client.toml` | `screenShake` | screen shake of the SSIAR's red blast, 1 = normal, 0 = off |
 

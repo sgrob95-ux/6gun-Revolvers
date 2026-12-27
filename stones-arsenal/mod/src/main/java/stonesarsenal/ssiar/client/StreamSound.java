@@ -3,16 +3,16 @@ package stonesarsenal.ssiar.client;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import stonesarsenal.ssiar.Ssiar;
 
 /** The roar of a lightning thrower for as long as it fires. */
 final class StreamSound extends AbstractTickableSoundInstance {
     private static final float FADE = 0.45F;
-    private final Player player;
+    private final LivingEntity player;
     boolean ending;
 
-    StreamSound(Player player) {
+    StreamSound(LivingEntity player) {
         super(Ssiar.STREAM.get(), SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
         this.player = player;
         this.looping = true;

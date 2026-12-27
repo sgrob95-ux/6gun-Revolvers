@@ -1,7 +1,7 @@
 package stonesarsenal.harness;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -46,18 +46,18 @@ public interface HarnessWeapon {
     int restTicks();
 
     /** Where round number shot (from 0) of a burst leaves, in the world. Both sides ask this. */
-    Vec3 muzzle(Player player, int shot);
+    Vec3 muzzle(LivingEntity wearer, int shot);
 
     /** Is there room to fire? Without it the weapon does not come up, and one that is up goes down again. */
-    default boolean hasRoom(Player player) {
-        Vec3 muzzle = this.muzzle(player, 0);
-        return player.level().clip(new ClipContext(player.getEyePosition(), muzzle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
+    default boolean hasRoom(LivingEntity wearer) {
+        Vec3 muzzle = this.muzzle(wearer, 0);
+        return wearer.level().clip(new ClipContext(wearer.getEyePosition(), muzzle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, wearer)).getType() == HitResult.Type.MISS;
     }
 
-    /** Why it cannot fire right now, in words for the player, or null when it can. The server asks before a burst and before every round of it. */
+    /** Why it cannot fire right now, in words for a player, or null when it can. The server asks before a burst and before every round of it. */
     @Nullable
-    default Component refusal(Player player) {
-        return this.hasRoom(player) ? null : Component.translatable("stonesarsenal.harness.no_room");
+    default Component refusal(LivingEntity wearer) {
+        return this.hasRoom(wearer) ? null : Component.translatable("stonesarsenal.harness.no_room");
     }
 
     /** Server side: one round leaves. It is already taken out of the gun. */

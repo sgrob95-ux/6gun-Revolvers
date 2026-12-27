@@ -68,7 +68,7 @@ public final class Ssiar {
     private static final RegistryObject<SoundEvent> CHARGE_FULL = sound("charge_full");
     /** Goes round while the lightning thrower fires, see client/StreamSound. */
     public static final RegistryObject<SoundEvent> STREAM = sound("stream");
-    static final RegistryObject<SoundEvent> LAUNCH = sound("orb_launch");
+    public static final RegistryObject<SoundEvent> LAUNCH = sound("orb_launch");
     static final RegistryObject<SoundEvent> ZAP = sound("orb_zap");
     static final RegistryObject<SoundEvent> BURST = sound("orb_burst");
 

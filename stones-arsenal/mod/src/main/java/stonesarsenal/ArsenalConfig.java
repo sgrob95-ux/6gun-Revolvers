@@ -18,6 +18,13 @@ public final class ArsenalConfig {
                     "0.5 = the first round bursts the shield and does half damage, the second one kills. 0 = one round does both. On a server, the server's value counts.")
             .defineInRange("shieldLoss", 0.5, 0.0, 1.0);
 
+    public static final ForgeConfigSpec.DoubleValue BOSS_DAMAGE = COMMON.pop().push("quartermaster")
+            .comment("How hard the boss hits. 1 = normal, 0.5 = half as hard. On a server, the server's value counts.")
+            .defineInRange("bossDamage", 1.0, 0.0, 10.0);
+    public static final ForgeConfigSpec.DoubleValue BOSS_TOUGHNESS = COMMON
+            .comment("How much the boss can take. 1 = normal, 2 = the fight takes twice as long. On a server, the server's value counts.")
+            .defineInRange("bossToughness", 1.0, 0.1, 10.0);
+
     /** config/stonesarsenal-client.toml */
     public static final ForgeConfigSpec.DoubleValue BLOWBACK = CLIENT.push("m250")
             .comment("How hard firing the M250 without its bipod pushes you backwards. 1 = normal, 0 = off.")

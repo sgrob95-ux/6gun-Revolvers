@@ -4,9 +4,9 @@ import com.tacz.guns.api.item.builder.GunItemBuilder;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
@@ -47,7 +47,7 @@ public final class Mortar implements HarnessWeapon {
     private record Aim(Vec3 target, long until) {
     }
 
-    private final Map<ServerPlayer, Aim> aims = new WeakHashMap<>();
+    private final Map<LivingEntity, Aim> aims = new WeakHashMap<>();
 
     @Override
     public String name() {
@@ -92,15 +92,17 @@ public final class Mortar implements HarnessWeapon {
 
     /** Above and behind the right shoulder, see MortarModel. */
     @Override
-    public Vec3 muzzle(Player player, int shot) {
+    public Vec3 muzzle(LivingEntity player, int shot) {
+        // a wearer larger than a player carries it higher
+        double size = player instanceof Player ? 1 : player.getBbHeight() / 1.8;
         Vec3 right = Vec3.directionFromRotation(0, player.yBodyRot + 90).scale(HarnessItem.isDouble(HarnessItem.worn(player)) ? 0.33 : 0.18);
         Vec3 back = Vec3.directionFromRotation(0, player.yBodyRot).scale(player.isCrouching() ? -0.6 : -0.42);
-        return player.position().add(right).add(back).add(0, player.isCrouching() ? 1.8 : 2.1, 0);
+        return player.position().add(right.add(back).add(0, player.isCrouching() ? 1.8 : 2.1, 0).scale(size));
     }
 
     @Override
-    public Component refusal(Player wearer) {
-        if (!(wearer instanceof ServerPlayer player)) {
+    public Component refusal(LivingEntity player) {
+        if (player.level().isClientSide) {
             return null;
         }
         Aim aim = this.aims.get(player);
@@ -112,14 +114,18 @@ public final class Mortar implements HarnessWeapon {
         return this.hasRoom(player) && hasClearSky(player, from, path(from, target)) ? null : Component.translatable("burstgl.mortar.roof");
     }
 
-    static int range(ServerPlayer player) {
+    static int range(LivingEntity player) {
         // grenades stand still in chunks that are loaded but not simulated
-        return Math.min(RANGE, player.server.getPlayerList().getSimulationDistance() * 16 - 8);
+        return Math.min(RANGE, player.getServer().getPlayerList().getSimulationDistance() * 16 - 8);
     }
 
-    /** What the player looks at: the feet of a creature or a spot on a block. Null if there is nothing within range. */
+    /** What the player looks at: the feet of a creature or a spot on a block. For a mob it is whom it fights. Null if there is nothing within range. */
     @Nullable
-    static Vec3 target(ServerPlayer player) {
+    static Vec3 target(LivingEntity player) {
+        if (player instanceof Mob mob) {
+            LivingEntity enemy = mob.getTarget();
+            return enemy == null || enemy.distanceTo(mob) > range(mob) ? null : enemy.position();
+        }
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(range(player)));
         BlockHitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -157,7 +163,7 @@ public final class Mortar implements HarnessWeapon {
 
     @Override
     public void fire(HarnessShot shot) {
-        ServerPlayer player = shot.player();
+        LivingEntity player = shot.shooter();
         long now = player.level().getGameTime();
         Vec3 target = shot.shot() == 0 ? target(player) : null;
         if (target != null) {
