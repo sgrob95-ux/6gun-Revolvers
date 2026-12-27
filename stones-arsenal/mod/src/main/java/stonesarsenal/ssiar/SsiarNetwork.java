@@ -9,26 +9,36 @@ import stonesarsenal.StonesArsenal;
 
 import java.util.Optional;
 
-/** Tells the server that the key for the charged shot was pressed. */
+/** Tells the server what the shooter does with the key for the charged shot. */
 public final class SsiarNetwork {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(StonesArsenal.ID, "ssiar"), () -> VERSION, VERSION::equals, VERSION::equals);
 
-    private record Charge() {
+    public enum Action {
+        START, RELEASE, CANCEL
+    }
+
+    private record Charge(Action action) {
     }
 
     private SsiarNetwork() {
     }
 
     static void register() {
-        CHANNEL.registerMessage(0, Charge.class, (message, buffer) -> { }, buffer -> new Charge(), (message, context) -> {
+        CHANNEL.registerMessage(0, Charge.class, (message, buffer) -> buffer.writeEnum(message.action), buffer -> new Charge(buffer.readEnum(Action.class)), (message, context) -> {
             ServerPlayer player = context.get().getSender();
-            context.get().enqueueWork(() -> Ssiar.start(player));
+            context.get().enqueueWork(() -> {
+                switch (message.action) {
+                    case START -> Ssiar.start(player);
+                    case RELEASE -> Ssiar.release(player);
+                    case CANCEL -> Ssiar.cancel(player);
+                }
+            });
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
-    public static void sendCharge() {
-        CHANNEL.sendToServer(new Charge());
+    public static void send(Action action) {
+        CHANNEL.sendToServer(new Charge(action));
     }
 }

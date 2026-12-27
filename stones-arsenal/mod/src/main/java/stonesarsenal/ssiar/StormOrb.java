@@ -5,12 +5,16 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
@@ -37,6 +41,7 @@ import java.util.List;
 /**
  * The charged shot of the SSIAR: a slow ball of lightning. On its way it strikes monsters and players near it again and again,
  * and it bursts at the first thing it touches. It never hurts whoever fired it, their pets or their team, and it leaves blocks whole.
+ * The longer it was charged, the larger it is, the farther its burst reaches and the harder and faster its lightning strikes.
  */
 public final class StormOrb extends Projectile {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "storm_orb"));
@@ -44,14 +49,18 @@ public final class StormOrb extends Projectile {
     /** Blocks per tick, and ticks until it bursts by itself: 300 blocks. */
     private static final double SPEED = 0.75;
     private static final int LIFE = 400;
-    /** Lightning: how far it reaches, how many targets at once, how often, and its damage. */
+    /** From 0 for a quick shot to 1 for a full charge. Synced, as the renderer needs it too. */
+    private static final EntityDataAccessor<Float> POWER = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.FLOAT);
+    /** Lightning: how far it reaches, how many targets at once, how many strikes a tick and their damage, both without and with a full charge. */
     public static final double REACH = 20;
     private static final int TARGETS = 40;
-    private static final int ZAP_EVERY = 5;
-    private static final float ZAP = 12;
+    private static final double ZAP_RATE = 4 / 20.0, ZAP_RATE_FULL = 8 / 20.0;
+    private static final float ZAP = 12, ZAP_FULL = 40;
+    /** The sound is about this long, so more of them would only pile up. */
+    private static final int ZAP_SOUND_EVERY = 5;
     /** The burst does all of this to what the orb touches, and less to others the farther away they are. */
     private static final float BURST = 80;
-    private static final double BURST_RADIUS = 17.5;
+    private static final double BURST_RADIUS = 17.5, BURST_RADIUS_FULL = BURST_RADIUS * 1.6;
     /** Where it starts, seen from the eyes. */
     private static final double FORWARD = 1.4, RIGHT = 0.3, DOWN = 0.3;
     /** Keeps the land around the orb loaded, as it flies farther than the game runs around a player. It lapses by itself after 5 seconds. */
@@ -62,6 +71,9 @@ public final class StormOrb extends Projectile {
 
     private List<LivingEntity> targets = List.of();
     private int targetsTick = -1;
+    /** Goes up by the rate every tick, and every whole one is a strike. So 8 a second come out right, which are 2.5 ticks apart. */
+    private double strikes;
+    private int zapSoundTick = -ZAP_SOUND_EVERY;
 
     public StormOrb(EntityType<? extends StormOrb> type, Level level) {
         super(type, level);
@@ -69,9 +81,10 @@ public final class StormOrb extends Projectile {
         this.setNoGravity(true);
     }
 
-    static void launch(Player shooter) {
+    static void launch(Player shooter, float power) {
         StormOrb orb = new StormOrb(Ssiar.ORB.get(), shooter.level());
         orb.setOwner(shooter);
+        orb.entityData.set(POWER, power);
         Vec3 eye = shooter.getEyePosition();
         Vec3 look = shooter.getLookAngle();
         Vec3 start = eye.add(look.scale(FORWARD)).add(Vec3.directionFromRotation(0, shooter.getYRot() + 90).scale(RIGHT)).subtract(0, DOWN, 0);
@@ -91,6 +104,16 @@ public final class StormOrb extends Projectile {
 
     @Override
     protected void defineSynchedData() {
+        this.entityData.define(POWER, 0F);
+    }
+
+    public float power() {
+        return this.entityData.get(POWER);
+    }
+
+    /** How much larger than one without a charge. */
+    public float size() {
+        return 1 + 1.2F * this.power();
     }
 
     public Vec3 center() {
@@ -113,7 +136,7 @@ public final class StormOrb extends Projectile {
             }
             HitResult hit = level.clip(new ClipContext(from, from.add(step), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             Vec3 to = hit.getLocation();
-            EntityHitResult touched = ProjectileUtil.getEntityHitResult(level, this, from, to, this.getBoundingBox().expandTowards(step).inflate(1), this::canTouch, 0.45F);
+            EntityHitResult touched = ProjectileUtil.getEntityHitResult(level, this, from, to, this.getBoundingBox().expandTowards(step).inflate(this.size()), this::canTouch, 0.45F * this.size());
             if (touched != null) {
                 this.burst(level, touched.getLocation(), touched.getEntity());
                 return;
@@ -123,7 +146,10 @@ public final class StormOrb extends Projectile {
                 this.burst(level, to.subtract(step.normalize().scale(0.1)), null);
                 return;
             }
-            if (this.tickCount % ZAP_EVERY == 0) {
+            this.strikes += Mth.lerp(this.power(), ZAP_RATE, ZAP_RATE_FULL);
+            // the fractions do not add up to exactly 1
+            if (this.strikes > 0.999) {
+                this.strikes--;
                 this.zap(level);
             }
         } else if (this.tickCount > 6 && this.tickCount % 2 == 0) {
@@ -170,18 +196,20 @@ public final class StormOrb extends Projectile {
     private void zap(ServerLevel level) {
         List<LivingEntity> targets = this.targets();
         for (LivingEntity target : targets) {
-            this.strike(level, target, ZAP);
+            this.strike(level, target, Mth.lerp(this.power(), ZAP, ZAP_FULL));
             Vec3 at = target.getBoundingBox().getCenter();
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.2, 0.3, 0.2, 0.3);
         }
-        if (!targets.isEmpty()) {
+        if (!targets.isEmpty() && this.tickCount - this.zapSoundTick >= ZAP_SOUND_EVERY) {
+            this.zapSoundTick = this.tickCount;
             level.playSound(null, this.getX(), this.getY(), this.getZ(), Ssiar.ZAP.get(), SoundSource.PLAYERS, 1, 0.9F + 0.2F * this.random.nextFloat());
         }
     }
 
     private void burst(ServerLevel level, Vec3 at, Entity touched) {
-        for (Entity entity : level.getEntities(this, this.getBoundingBox().inflate(BURST_RADIUS + 1), entity -> entity instanceof LivingEntity && this.canTouch(entity))) {
-            double strength = entity == touched ? 1 : 1 - entity.getBoundingBox().getCenter().distanceTo(at) / (BURST_RADIUS + entity.getBbWidth() / 2);
+        double radius = Mth.lerp(this.power(), BURST_RADIUS, BURST_RADIUS_FULL);
+        for (Entity entity : level.getEntities(this, this.getBoundingBox().inflate(radius + 1), entity -> entity instanceof LivingEntity && this.canTouch(entity))) {
+            double strength = entity == touched ? 1 : 1 - entity.getBoundingBox().getCenter().distanceTo(at) / (radius + entity.getBbWidth() / 2);
             if (strength > 0 && (entity == touched || this.sees(at, entity))) {
                 this.strike(level, entity, (float) (BURST * strength));
             }
@@ -190,14 +218,15 @@ public final class StormOrb extends Projectile {
             this.strike(level, touched, BURST);
         }
         // most of a normal spread falls within two and a half times its size, so this fills the radius
-        double spread = BURST_RADIUS / 2.5;
+        double spread = radius / 2.5;
+        float more = 1 + this.power();
         for (ServerPlayer player : level.players()) {
             show(level, player, ParticleTypes.FLASH, at, 1, 0, 0);
-            show(level, player, ParticleTypes.ELECTRIC_SPARK, at, 120, 0.4, 3);
-            show(level, player, ParticleTypes.ELECTRIC_SPARK, at, 200, spread, 0.6);
-            show(level, player, GLOW, at, 160, spread, 0);
+            show(level, player, ParticleTypes.ELECTRIC_SPARK, at, (int) (120 * more), 0.4, 3);
+            show(level, player, ParticleTypes.ELECTRIC_SPARK, at, (int) (200 * more), spread, 0.6);
+            show(level, player, GLOW, at, (int) (160 * more), spread, 0);
         }
-        level.playSound(null, at.x, at.y, at.z, Ssiar.BURST.get(), SoundSource.PLAYERS, 1, 1);
+        level.playSound(null, at.x, at.y, at.z, Ssiar.BURST.get(), SoundSource.PLAYERS, more, 1 - 0.25F * this.power());
         this.discard();
     }
 

@@ -34,23 +34,23 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         super.render(orb, yaw, partialTick, pose, buffers, light);
         VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         float age = orb.tickCount + partialTick;
-        float size = Math.min(1, 0.45F + age * 0.14F) * (1 + 0.06F * Mth.sin(age * 1.3F));
+        float size = Math.min(orb.size(), 0.45F + age * 0.14F) * (1 + 0.06F * Mth.sin(age * 1.3F));
         Vec3 center = orb.getPosition(partialTick).add(0, orb.getBbHeight() / 2, 0);
         Vec3 eye = this.entityRenderDispatcher.camera.getPosition().subtract(center);
         pose.pushPose();
         pose.translate(0, orb.getBbHeight() / 2, 0);
         Matrix4f matrix = pose.last().pose();
         Random random = new Random(orb.getId() * 31L + orb.tickCount / FLICKER);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 6 + 6 * orb.power(); i++) {
             Vec3 a = direction(random).scale(0.3 * size);
             Vec3 b = direction(random).scale((0.6 + 0.35 * random.nextDouble()) * size);
-            bolt(out, matrix, a, b, eye, 0.011F, 4, 0.16 * size, random);
+            bolt(out, matrix, a, b, eye, 0.011F * size, 4, 0.16 * size, random);
         }
         for (LivingEntity target : orb.targets()) {
             Vec3 to = target.getPosition(partialTick).add(0, target.getBbHeight() * 0.55, 0).subtract(center);
             int parts = Math.max(8, (int) (to.length() * 1.5));
             for (int i = 0; i < 2; i++) {
-                bolt(out, matrix, to.normalize().scale(0.25), to, eye, 0.035F, parts, 0.28, random);
+                bolt(out, matrix, to.normalize().scale(0.25), to, eye, 0.035F * (1 + 0.6F * orb.power()), parts, 0.28, random);
             }
         }
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());

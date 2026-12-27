@@ -24,6 +24,8 @@ def shot():
 def charge():
     L = .82; t = t_(L); k = t/L; f = 90*2**(3.1*k**1.4); w = 1+.35*np.sin(2*np.pi*np.cumsum(9+38*k)/SR); s = sweep(f)+.5*sweep(f*2.01)+.35*sweep(f*3.02)+.3*sweep(f*1.498)
     return (np.tanh(s)*w*(.12+.88*k**1.3)*.6+band(noise(L, 2), 1200, 7000)*k**3*.5)*np.minimum(1, (L-t)/.015)
+def charge_hold(): t = t_(.42); f = np.full(len(t), 770.); return (np.tanh(sweep(f)+.5*sweep(f*2.01)+.35*sweep(f*.5)+.3*sweep(f*1.498))*(1+.35*np.sin(2*np.pi*48*t))+.4*band(noise(.42, 23), 1200, 7000))*np.sin(np.pi*t/.42)**2          # one of the short pieces that make up the hum while the key is held
+def charge_full(): t = t_(.6); return room(sum(sweep(np.full(len(t), f))*np.where(t > s, np.exp(-np.maximum(0, t-s)/.12), 0)*np.minimum(1, np.maximum(0, t-s)/.004) for f, s in ((880, 0), (1320, .07), (1760, .14)))+crackle(.6, 14, 24)*.4, .3, .5)
 def orb_launch():
     t = t_(1.1); f = 45+260*np.exp(-t/.07); s = np.tanh(3*sweep(f))*env(t, .002, .28); b = band(noise(1.1, 3), 80, 1600)*env(t, .002, .16)*2.2; r = sweep(900*np.exp(-t/.25)+110)*env(t, .01, .2)*.5
     return room(s+b+r, .4, 1.0)
@@ -42,7 +44,7 @@ def slap(): return at(.25, (0, band(noise(.12, 19), 120, 1500)*env(t_(.12), .001
 def dry(): t = t_(.16); return at(.25, (0, click(1100, .007, 21)*.6), (.02, np.sign(np.sin(2*np.pi*140*t))*env(t, .004, .035)*.3))
 
 GUN = {'shoot': (shot, .8), 'shoot_3p': (lambda: band(shot(), 40, 5000), .8), 'handle': (handle, .35), 'cell_out': (cell_out, .6), 'cell_in': (cell_in, .7), 'power_up': (power_up, .4), 'slap': (slap, .6), 'dry_fire': (dry, .5)}
-WORLD = {'charge': (charge, .7), 'orb_launch': (orb_launch, .95), 'orb_burst': (burst, .95), **{f'orb_zap_{i}': (lambda i=i: zap(30+i), .7) for i in (1, 2, 3)}}
+WORLD = {'charge': (charge, .7), 'charge_hold': (charge_hold, .45), 'charge_full': (charge_full, .6), 'orb_launch': (orb_launch, .95), 'orb_burst': (burst, .95), **{f'orb_zap_{i}': (lambda i=i: zap(30+i), .7) for i in (1, 2, 3)}}
 def write(folder, group):
     os.makedirs(folder, exist_ok=True)
     for n, (f, peak) in group.items():

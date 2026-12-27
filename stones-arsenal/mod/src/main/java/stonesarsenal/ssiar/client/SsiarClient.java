@@ -11,6 +11,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
@@ -27,9 +28,15 @@ public final class SsiarClient {
     private static final KeyMapping CHARGE_KEY = new KeyMapping("key." + Ssiar.ID + ".charge", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.stonesarsenal");
     /** Handled by ssiar_state_machine.lua. */
     private static final String INPUT_CHARGE = "ssiar_charge";
+    private static final String INPUT_FULL = "ssiar_full";
+    private static final String INPUT_LAUNCH = "ssiar_launch";
     private static final String INPUT_CANCEL = "ssiar_cancel";
     /** Ticks since the key was pressed, -1 when nothing is going on. */
     private static int ticks = -1;
+    /** Ticks since the launch, 0 before it. */
+    private static int launched;
+    /** The key was let go, maybe before the orb was ready. */
+    private static boolean released;
     private static int slot;
 
     private SsiarClient() {
@@ -53,19 +60,50 @@ public final class SsiarClient {
             return;
         }
         if (ticks >= 0) {
-            ticks++;
-            boolean sameGun = player.getInventory().selected == slot && Ssiar.isSsiar(player.getMainHandItem());
-            if (ticks >= Ssiar.TOTAL_TICKS || !sameGun) {
-                ticks = -1;
-            } else if (ticks < Ssiar.CHARGE_TICKS && !Ssiar.isReady(player)) {
-                trigger(player, INPUT_CANCEL);
-                ticks = -1;
-            }
+            tick(player);
         }
         while (CHARGE_KEY.consumeClick()) {
             if (ticks < 0 && Ssiar.isReady(player)) {
                 start(player);
             }
+        }
+    }
+
+    private static void tick(LocalPlayer player) {
+        boolean sameGun = player.getInventory().selected == slot && Ssiar.isSsiar(player.getMainHandItem());
+        if (launched > 0) {
+            if (++launched > Ssiar.RECOVER_TICKS || !sameGun) {
+                ticks = -1;
+            }
+            return;
+        }
+        ticks++;
+        released |= !CHARGE_KEY.isDown();
+        if (!sameGun || !Ssiar.isReady(player)) {
+            cancel(player, sameGun);
+        } else if (released && ticks >= Ssiar.CHARGE_TICKS) {
+            launched = 1;
+            trigger(player, INPUT_LAUNCH);
+            SsiarNetwork.send(SsiarNetwork.Action.RELEASE);
+        } else if (ticks == Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS) {
+            trigger(player, INPUT_FULL);
+        }
+    }
+
+    private static void cancel(LocalPlayer player, boolean sameGun) {
+        ticks = -1;
+        if (sameGun) {
+            trigger(player, INPUT_CANCEL);
+        }
+        SsiarNetwork.send(SsiarNetwork.Action.CANCEL);
+    }
+
+    /** A screen lets go of every key. That is no wish to launch the orb, so it calls the shot off, unless the key was let go before. */
+    @SubscribeEvent
+    public static void onScreen(ScreenEvent.Opening event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && ticks >= 0 && launched == 0 && !released) {
+            cancel(player, true);
         }
     }
 
@@ -79,9 +117,11 @@ public final class SsiarClient {
             return;
         }
         ticks = 0;
+        launched = 0;
+        released = false;
         slot = player.getInventory().selected;
         trigger(player, INPUT_CHARGE);
-        SsiarNetwork.sendCharge();
+        SsiarNetwork.send(SsiarNetwork.Action.START);
     }
 
     private static void trigger(LocalPlayer player, String input) {

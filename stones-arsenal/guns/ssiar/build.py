@@ -49,16 +49,16 @@ w(f'{D}/index/ammo/pulse_charge.json', {'name': f'{NS}.ammo.pulse_charge.name', 
 
 # ---- sounds and damage of the charged shot, which is an entity of the mod and not a TaCZ bullet
 sounds.write(f'{A}/sounds', sounds.WORLD)
-w(f'{A}/sounds.json', {n: {'subtitle': f'subtitles.{NS}.{n}', 'sounds': [{'name': f'{NS}:{x}', 'attenuation_distance': far} for x in files]} for n, files, far in (('charge', ['charge'], 24), ('orb_launch', ['orb_launch'], 64), ('orb_zap', ['orb_zap_1', 'orb_zap_2', 'orb_zap_3'], 32), ('orb_burst', ['orb_burst'], 80))})
+w(f'{A}/sounds.json', {n: {'subtitle': f'subtitles.{NS}.{n}', 'sounds': [{'name': f'{NS}:{x}', 'attenuation_distance': far} for x in files]} for n, files, far in (('charge', ['charge'], 24), ('charge_hold', ['charge_hold'], 24), ('charge_full', ['charge_full'], 24), ('orb_launch', ['orb_launch'], 64), ('orb_zap', ['orb_zap_1', 'orb_zap_2', 'orb_zap_3'], 32), ('orb_burst', ['orb_burst'], 80))})
 w(f'{D}/damage_type/storm_orb.json', {'message_id': f'{NS}.storm_orb', 'scaling': 'never', 'exhaustion': .1})
 
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; item = lambda i, k: {'item': {'item': i}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
 rec(f'gun/{G}', [mat('forge:ingots/iron', 48), mat('forge:ingots/copper', 32), mat('forge:gems/diamond', 4), mat('forge:gems/amethyst', 24), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)], {'type': 'gun', 'id': f'{NS}:{G}'})
 rec('ammo/pulse_charge', [mat('forge:gems/amethyst', 4), mat('forge:ingots/copper', 4), mat('forge:dusts/redstone', 8)], {'type': 'ammo', 'id': f'{NS}:pulse_charge', 'count': 60})
-w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('SSIAR'), f'pack.{NS}.desc': "Stone's Standard Issue Automatic Rifle and its pulse charges.", f'{NS}.gun.{G}.name': 'SSIAR', f'{NS}.gun.{G}.desc': f"Stone's Standard Issue Automatic Rifle. Press B to charge up a storm orb for {COST} rounds.",
-  f'{NS}.ammo.pulse_charge.name': 'Pulse Charge', f'entity.{NS}.storm_orb': 'Storm Orb', f'key.{NS}.charge': 'SSIAR: charged shot', f'{NS}.charge.empty': f'The charged shot needs {COST} rounds',
-  f'subtitles.{NS}.charge': 'SSIAR charges up', f'subtitles.{NS}.orb_launch': 'Storm orb launches', f'subtitles.{NS}.orb_zap': 'Storm orb crackles', f'subtitles.{NS}.orb_burst': 'Storm orb bursts',
+w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('SSIAR'), f'pack.{NS}.desc': "Stone's Standard Issue Automatic Rifle and its pulse charges.", f'{NS}.gun.{G}.name': 'SSIAR', f'{NS}.gun.{G}.desc': f"Stone's Standard Issue Automatic Rifle. Hold B to charge up a storm orb for {COST} rounds and let go to launch it.",
+  f'{NS}.ammo.pulse_charge.name': 'Pulse Charge', f'entity.{NS}.storm_orb': 'Storm Orb', f'key.{NS}.charge': 'SSIAR: charged shot (hold)', f'{NS}.charge.empty': f'The charged shot needs {COST} rounds',
+  f'subtitles.{NS}.charge': 'SSIAR charges up', f'subtitles.{NS}.charge_hold': 'SSIAR hums', f'subtitles.{NS}.charge_full': 'SSIAR is fully charged', f'subtitles.{NS}.orb_launch': 'Storm orb launches', f'subtitles.{NS}.orb_zap': 'Storm orb crackles', f'subtitles.{NS}.orb_burst': 'Storm orb bursts',
   f'death.attack.{NS}.storm_orb': '%1$s was struck by a storm orb', f'death.attack.{NS}.storm_orb.player': '%1$s was struck by a storm orb from %2$s'})
 arsenal.pack_info(NS); L = Image.new('RGBA', (128, 128), (150, 158, 170, 255)); c = crop(side, (122, 60)); L.paste(c, (3, 12), c); im = Image.open(f'{A}/textures/ammo/slot/pulse_charge.png').resize((48, 48), Image.LANCZOS); L.paste(im, (40, 72), im); L.save(f'{A}/textures/pack.png')
 print('files', sum(len(f) for p in (A, D) for _, _, f in os.walk(p)))

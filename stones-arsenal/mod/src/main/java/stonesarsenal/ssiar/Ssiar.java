@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -37,15 +38,22 @@ public final class Ssiar {
     public static final ResourceLocation RIFLE = new ResourceLocation(ID, "ssiar");
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
     public static final int COST = 10;
-    /** From the key to the launch, the same as RELEASE in guns/ssiar/anims.py, and until the rifle can do something else again. */
+    /** Until the orb can be launched, and how much longer it grows while the key is held: RELEASE and FULL in guns/ssiar/anims.py. */
     public static final int CHARGE_TICKS = 16;
-    public static final int TOTAL_TICKS = 30;
+    public static final int FULL_TICKS = 60;
+    /** After the launch, until the rifle can do something else again. */
+    public static final int RECOVER_TICKS = 14;
+    /** Packets do not always arrive in the tick they were sent for, so a launch may come this much early. */
+    private static final int EARLY_TICKS = 5;
+    private static final int HUM_EVERY = 4;
 
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ID);
     public static final RegistryObject<EntityType<StormOrb>> ORB = ENTITIES.register("storm_orb", () -> EntityType.Builder.<StormOrb>of(StormOrb::new, MobCategory.MISC)
             .sized(0.9F, 0.9F).fireImmune().noSave().clientTrackingRange(20).updateInterval(5).build(ID + ":storm_orb"));
     static final RegistryObject<SoundEvent> CHARGE = sound("charge");
+    private static final RegistryObject<SoundEvent> CHARGE_HOLD = sound("charge_hold");
+    private static final RegistryObject<SoundEvent> CHARGE_FULL = sound("charge_full");
     static final RegistryObject<SoundEvent> LAUNCH = sound("orb_launch");
     static final RegistryObject<SoundEvent> ZAP = sound("orb_zap");
     static final RegistryObject<SoundEvent> BURST = sound("orb_burst");
@@ -56,6 +64,9 @@ public final class Ssiar {
     private static final class Charge {
         private final ItemStack rifle;
         private int ticks;
+        /** Ticks since the launch, 0 before it. */
+        private int launched;
+        private boolean released;
 
         private Charge(ItemStack rifle) {
             this.rifle = rifle;
@@ -103,6 +114,26 @@ public final class Ssiar {
         player.level().playSound(null, player, CHARGE.get(), SoundSource.PLAYERS, 1, 1);
     }
 
+    /** The key was let go, and the shooter's game has shown the launch. */
+    static void release(ServerPlayer player) {
+        Charge charge = CHARGES.get(player.getUUID());
+        if (charge != null) {
+            charge.released = true;
+        }
+    }
+
+    static void cancel(ServerPlayer player) {
+        Charge charge = CHARGES.get(player.getUUID());
+        if (charge != null && charge.launched == 0) {
+            CHARGES.remove(player.getUUID());
+        }
+    }
+
+    /** From 0 for a tap to 1 when the key was held long enough. */
+    private static float power(int ticks) {
+        return Mth.clamp((ticks - CHARGE_TICKS) / (float) FULL_TICKS, 0, 1);
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
@@ -112,17 +143,26 @@ public final class Ssiar {
         if (charge == null) {
             return;
         }
+        if (charge.launched > 0) {
+            if (++charge.launched > RECOVER_TICKS) {
+                CHARGES.remove(player.getUUID());
+            }
+            return;
+        }
         charge.ticks++;
-        if (charge.ticks <= CHARGE_TICKS && (player.getMainHandItem() != charge.rifle || !isReady(player))) {
+        if (player.getMainHandItem() != charge.rifle || !isReady(player)) {
             CHARGES.remove(player.getUUID());
-        } else if (charge.ticks == CHARGE_TICKS) {
-            launch(player, charge.rifle);
-        } else if (charge.ticks >= TOTAL_TICKS) {
-            CHARGES.remove(player.getUUID());
+        } else if (charge.released && charge.ticks >= CHARGE_TICKS - EARLY_TICKS) {
+            charge.launched = 1;
+            launch(player, charge.rifle, power(charge.ticks));
+        } else if (charge.ticks == CHARGE_TICKS + FULL_TICKS) {
+            player.level().playSound(null, player, CHARGE_FULL.get(), SoundSource.PLAYERS, 1, 1);
+        } else if (charge.ticks >= CHARGE_TICKS && charge.ticks % HUM_EVERY == 0) {
+            player.level().playSound(null, player, CHARGE_HOLD.get(), SoundSource.PLAYERS, 0.7F, 1 + 0.6F * power(charge.ticks));
         }
     }
 
-    private static void launch(ServerPlayer player, ItemStack stack) {
+    private static void launch(ServerPlayer player, ItemStack stack, float power) {
         if (!hasRounds(player)) {
             return;
         }
@@ -130,8 +170,9 @@ public final class Ssiar {
             IGun gun = IGun.getIGunOrNull(stack);
             gun.setCurrentAmmoCount(stack, gun.getCurrentAmmoCount(stack) - COST);
         }
-        StormOrb.launch(player);
-        player.level().playSound(null, player, LAUNCH.get(), SoundSource.PLAYERS, 1, 1);
+        StormOrb.launch(player, power);
+        // deeper for a bigger one
+        player.level().playSound(null, player, LAUNCH.get(), SoundSource.PLAYERS, 1 + power, 1 - 0.25F * power);
     }
 
     /** No normal shots and no reload while the orb grows. The shooter's own game has its own timer for that, see SsiarClient. */
