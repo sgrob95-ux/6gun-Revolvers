@@ -35,10 +35,12 @@ public final class SsiarClient {
     private static final String INPUT_RED_HOLD_GRIP = "ssiar_red_hold_grip";
     private static final String INPUT_LAUNCH = "ssiar_launch";
     private static final String INPUT_LAUNCH_RED = "ssiar_launch_red";
+    /** For an orb that never got to the tips of the fork. */
+    private static final String INPUT_LAUNCH_TAP = "ssiar_launch_tap";
     private static final String INPUT_CANCEL = "ssiar_cancel";
     /** Age of the charge as in {@link Ssiar#advance}, -1 when nothing is going on. */
-    private static int ticks = -1;
-    private static int speed;
+    private static float age = -1;
+    private static float speed;
     /** Ticks since the launch, 0 before it. */
     private static int launched;
     /** The key was let go, maybe before the orb was ready. */
@@ -64,14 +66,14 @@ public final class SsiarClient {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
-            ticks = -1;
+            age = -1;
             return;
         }
-        if (ticks >= 0) {
+        if (age >= 0) {
             tick(player);
         }
         while (CHARGE_KEY.consumeClick()) {
-            if (ticks < 0 && Ssiar.isReady(player)) {
+            if (age < 0 && Ssiar.isReady(player)) {
                 start(player);
             }
         }
@@ -81,29 +83,30 @@ public final class SsiarClient {
         boolean sameGun = player.getInventory().selected == slot && Ssiar.isSsiar(player.getMainHandItem());
         if (launched > 0) {
             if (++launched > Ssiar.RECOVER_TICKS || !sameGun) {
-                ticks = -1;
+                age = -1;
             }
             return;
         }
-        ticks = Ssiar.advance(ticks, speed);
+        float before = age;
+        age = Ssiar.advance(before, speed);
         released |= !CHARGE_KEY.isDown();
         if (!sameGun || !Ssiar.isReady(player)) {
             cancel(player, sameGun);
-        } else if (released && ticks >= Ssiar.CHARGE_TICKS) {
+        } else if (released && Ssiar.canLaunch(age, speed)) {
             launched = 1;
-            trigger(player, Ssiar.isRed(ticks) ? INPUT_LAUNCH_RED : INPUT_LAUNCH);
+            trigger(player, Ssiar.isRed(age) ? INPUT_LAUNCH_RED : age < Ssiar.CHARGE_TICKS ? INPUT_LAUNCH_TAP : INPUT_LAUNCH);
             SsiarNetwork.send(SsiarNetwork.Action.RELEASE);
-        } else if (ticks == Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS) {
+        } else if (Ssiar.reached(before, age, Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS)) {
             trigger(player, INPUT_FULL);
-        } else if (ticks == Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS) {
+        } else if (Ssiar.reached(before, age, Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS)) {
             trigger(player, INPUT_RED);
-        } else if (ticks == Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS + Ssiar.SURGE_TICKS) {
+        } else if (Ssiar.reached(before, age, Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS + Ssiar.SURGE_TICKS)) {
             trigger(player, speed > 1 ? INPUT_RED_HOLD_GRIP : INPUT_RED_HOLD);
         }
     }
 
     private static void cancel(LocalPlayer player, boolean sameGun) {
-        ticks = -1;
+        age = -1;
         if (sameGun) {
             trigger(player, INPUT_CANCEL);
         }
@@ -114,7 +117,7 @@ public final class SsiarClient {
     @SubscribeEvent
     public static void onScreen(ScreenEvent.Opening event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && ticks >= 0 && launched == 0 && !released) {
+        if (player != null && age >= 0 && launched == 0 && !released) {
             cancel(player, true);
         }
     }
@@ -128,7 +131,7 @@ public final class SsiarClient {
             });
             return;
         }
-        ticks = 0;
+        age = 0;
         launched = 0;
         speed = Ssiar.chargeSpeed(player.getMainHandItem());
         released = false;
@@ -148,14 +151,14 @@ public final class SsiarClient {
 
     @SubscribeEvent
     public static void onShoot(GunShootEvent event) {
-        if (event.getLogicalSide().isClient() && ticks >= 0 && event.getShooter() == Minecraft.getInstance().player) {
+        if (event.getLogicalSide().isClient() && age >= 0 && event.getShooter() == Minecraft.getInstance().player) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onReload(GunReloadEvent event) {
-        if (event.getLogicalSide().isClient() && ticks >= 0 && event.getEntity() == Minecraft.getInstance().player) {
+        if (event.getLogicalSide().isClient() && age >= 0 && event.getEntity() == Minecraft.getInstance().player) {
             event.setCanceled(true);
         }
     }

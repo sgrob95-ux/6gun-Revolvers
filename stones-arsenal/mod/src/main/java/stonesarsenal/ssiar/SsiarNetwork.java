@@ -70,7 +70,7 @@ public final class SsiarNetwork {
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(2, Wave.class, (message, buffer) -> buffer.writeVarInt(message.power).writeDouble(message.x).writeDouble(message.y).writeDouble(message.z), buffer -> new Wave(buffer.readVarInt(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble()), (message, context) -> {
-            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.start(new Blast(new Vec3(message.x, message.y, message.z), message.power))));
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.start(Blast.of(new Vec3(message.x, message.y, message.z), message.power))));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(3, Stream.class, (message, buffer) -> buffer.writeVarInt(message.player), buffer -> new Stream(buffer.readVarInt()), (message, context) -> {

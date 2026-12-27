@@ -7,6 +7,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import stonesarsenal.ssiar.Ssiar;
 
 import java.util.HashMap;
@@ -22,9 +23,9 @@ public final class ChargeHum extends AbstractTickableSoundInstance {
 
     private final LivingEntity player;
     private final boolean alarm;
-    private final int speed;
+    private final float speed;
     /** Age of the charge as in {@link Ssiar#advance}. */
-    private int ticks;
+    private float age;
     /** Ticks until the arcs that jump off the rifle snap again. */
     private int nextArc;
     private boolean ending;
@@ -32,7 +33,8 @@ public final class ChargeHum extends AbstractTickableSoundInstance {
     private ChargeHum(LivingEntity player, boolean alarm) {
         super((alarm ? Ssiar.ALARM : Ssiar.CHARGE).get(), SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
         this.player = player;
-        this.speed = Ssiar.chargeSpeed(player.getMainHandItem());
+        // the Quartermaster takes his time with any grip
+        this.speed = player instanceof Player ? Ssiar.chargeSpeed(player.getMainHandItem()) : 1;
         this.looping = true;
         this.delay = 0;
         this.alarm = alarm;
@@ -85,13 +87,13 @@ public final class ChargeHum extends AbstractTickableSoundInstance {
             }
             return;
         }
-        this.ticks = Ssiar.advance(this.ticks, this.speed);
-        if (Ssiar.isRed(this.ticks)) {
+        this.age = Ssiar.advance(this.age, this.speed);
+        if (Ssiar.isRed(this.age)) {
             this.ending = true;
             start(this.player, true);
             return;
         }
-        this.volume = this.ticks < Ssiar.CHARGE_TICKS ? Mth.lerp(this.ticks / (float) Ssiar.CHARGE_TICKS, QUIET, READY) : Mth.lerp(Ssiar.power(this.ticks), READY, LOUD);
+        this.volume = this.age < Ssiar.CHARGE_TICKS ? Mth.lerp(this.age / Ssiar.CHARGE_TICKS, QUIET, READY) : Mth.lerp(Ssiar.power(this.age), READY, LOUD);
     }
 
     private void follow() {

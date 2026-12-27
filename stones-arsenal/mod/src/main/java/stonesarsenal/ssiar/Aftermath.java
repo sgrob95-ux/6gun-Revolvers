@@ -30,7 +30,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import stonesarsenal.quartermaster.Quartermaster;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -63,10 +62,27 @@ final class Aftermath {
         return Math.hypot(chunk.getMiddleBlockX() - at.x, chunk.getMiddleBlockZ() - at.z);
     }
 
-    /** All chunks that a blast reaches, the closest first. */
-    static List<ChunkPos> chunksAround(Blast blast) {
-        return ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(blast.at())), Mth.ceil(blast.radius() / 16)).filter(chunk -> distance(chunk, blast.at()) <= blast.radius())
-                .sorted(Comparator.comparingDouble(chunk -> distance(chunk, blast.at()))).toList();
+    /** The loaded chunks whose middle is farther away than one distance, but not than the other. */
+    static List<LevelChunk> chunksBetween(ServerLevel level, Vec3 at, double from, double to) {
+        List<LevelChunk> chunks = new ArrayList<>();
+        // counted in chunks, from the middle of the one at x = 0, z = 0
+        double x0 = (at.x - 8) / 16, z0 = (at.z - 8) / 16;
+        for (int x = Mth.ceil(x0 - to / 16); x <= x0 + to / 16; x++) {
+            double outer = Math.sqrt(Mth.square(to / 16) - Mth.square(x - x0));
+            double inner = Math.sqrt(Math.max(0, Mth.square(from / 16) - Mth.square(x - x0)));
+            for (int z = Mth.ceil(z0 - outer); z <= z0 + outer; z++) {
+                if (Math.abs(z - z0) < inner) {
+                    // the hole in the middle of the ring
+                    z = Math.max(z, Mth.ceil(z0 + inner) - 1);
+                    continue;
+                }
+                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+                if (chunk != null) {
+                    chunks.add(chunk);
+                }
+            }
+        }
+        return chunks;
     }
 
     /** Tinted glass is strong enough. */
@@ -87,6 +103,9 @@ final class Aftermath {
     }
 
     static void breakGlass(ServerLevel level, LevelChunk chunk, Vec3 at, double radius) {
+        if (distance(chunk.getPos(), at) > radius + 12) {
+            return;
+        }
         List<BlockPos> glass = new ArrayList<>();
         LevelChunkSection[] sections = chunk.getSections();
         for (int i = 0; i < sections.length; i++) {
@@ -150,7 +169,7 @@ final class Aftermath {
     }
 
     private static boolean isVictim(Entity entity, List<Blast> blasts) {
-        return entity instanceof LivingEntity && !(entity instanceof ArmorStand) && !(entity instanceof Player) && !(entity instanceof Quartermaster) && blasts.stream().anyMatch(blast -> entity.position().closerThan(blast.at(), blast.radius()));
+        return entity instanceof LivingEntity && !(entity instanceof ArmorStand) && !(entity instanceof Player) && !(entity instanceof Quartermaster) && blasts.stream().anyMatch(blast -> entity.position().closerThan(blast.at(), blast.deadly()));
     }
 
     @SubscribeEvent

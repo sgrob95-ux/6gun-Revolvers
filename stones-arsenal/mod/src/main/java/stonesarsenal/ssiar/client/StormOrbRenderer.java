@@ -22,8 +22,8 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
     private static final int SIDES = 20;
     static final float[] WHITE = {0.88F, 0.96F, 1};
     static final float[] BLUE = {0.16F, 0.5F, 1};
-    private static final float[] RED_WHITE = {1, 0.8F, 0.72F};
-    private static final float[] RED = {1, 0.07F, 0.04F};
+    static final float[] RED_WHITE = {1, 0.8F, 0.72F};
+    static final float[] RED = {1, 0.07F, 0.04F};
     /** With the surge grip a red one goes from red to dark red, back and on to light red, in this many ticks: shades() in guns/ssiar/guns.py. */
     private static final int SHADE_TICKS = 40;
     private static final float[] DARK = {0.3F, 0, 0.01F}, DARK_CORE = {0.6F, 0.12F, 0.1F}, LIGHT = {1, 0.42F, 0.34F}, LIGHT_CORE = {1, 0.95F, 0.92F};

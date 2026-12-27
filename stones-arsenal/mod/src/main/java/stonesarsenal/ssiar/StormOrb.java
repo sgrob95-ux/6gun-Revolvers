@@ -300,7 +300,7 @@ public final class StormOrb extends Projectile {
             if (touched != null && !(touched instanceof LivingEntity)) {
                 this.strike(level, touched, BURST * this.strength());
             }
-            Shockwave.start(level, this, new Blast(at, this.strength()));
+            Shockwave.start(level, this, Blast.of(at, this.strength()));
             for (ServerPlayer player : level.players()) {
                 show(level, player, ParticleTypes.EXPLOSION_EMITTER, at, 12, 8 * this.strength(), 0);
                 show(level, player, ParticleTypes.ELECTRIC_SPARK, at, 400, 4, 5 * this.strength());

@@ -1,5 +1,5 @@
 -- The mod's code sends ssiar_charge when the charged shot starts, or ssiar_charge_fast with the surge grip, ssiar_full when the orb has grown as far as it can,
--- ssiar_red when it is overcharged, ssiar_red_hold or ssiar_red_hold_grip once that has been shown, ssiar_launch or ssiar_launch_red when the key is let go and ssiar_cancel when the shot is called off.
+-- ssiar_red when it is overcharged, ssiar_red_hold or ssiar_red_hold_grip once that has been shown, ssiar_launch, ssiar_launch_tap or ssiar_launch_red when the key is let go and ssiar_cancel when the shot is called off.
 local default = require("tacz_default_state_machine")
 local main_track_states = default.main_track_states
 local idle = setmetatable({}, { __index = main_track_states.idle })
@@ -30,6 +30,10 @@ function charging.transition(this, context, input)
     end
     if (input == "ssiar_launch") then
         context:runAnimation("launch", main_track(context), false, PLAY_ONCE_STOP, 0.03)
+        return this.main_track_states.idle
+    end
+    if (input == "ssiar_launch_tap") then
+        context:runAnimation("launch_tap", main_track(context), false, PLAY_ONCE_STOP, 0.02)
         return this.main_track_states.idle
     end
     if (input == "ssiar_red") then

@@ -47,9 +47,9 @@ public final class Ssiar {
     private static final int COST = 10, GRIP_COST = 1;
     /** The orbs of a rifle with the surge grip hurt, reach, fly and throw this many times as much. */
     static final int GRIP_POWER = 2;
-    /** How many times as fast an orb grows and overcharges with the surge grip: FAST in guns/ssiar/anims.py. The three times below have to be multiples of it. */
-    private static final int GRIP_SPEED = 4;
-    /** Until the orb can be launched, and how much longer it grows while the key is held: RELEASE and FULL in guns/ssiar/anims.py. */
+    /** How many times as fast an orb grows and overcharges with the surge grip: FAST in guns/ssiar/anims.py. */
+    private static final float GRIP_SPEED = 5.6F;
+    /** Until the orb can be launched, unless the rifle has the surge grip, and how much longer it grows while the key is held: RELEASE and FULL in guns/ssiar/anims.py. */
     public static final int CHARGE_TICKS = 16;
     public static final int FULL_TICKS = 60;
     /** Held for this much longer it is overcharged and turns red. That takes SURGE_TICKS to show, the length of surge() in anims.py. */
@@ -83,9 +83,9 @@ public final class Ssiar {
 
     private static final class Charge {
         private final ItemStack rifle;
-        private final int speed;
+        private final float speed;
         /** See {@link #advance}. */
-        private int ticks;
+        private float age;
         /** Ticks since the launch, 0 before it. */
         private int launched;
         private boolean released;
@@ -140,13 +140,18 @@ public final class Ssiar {
         return isSsiar(stack) && SURGE_GRIP.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.GRIP));
     }
 
-    public static int chargeSpeed(ItemStack stack) {
+    public static float chargeSpeed(ItemStack stack) {
         return hasSurgeGrip(stack) ? GRIP_SPEED : 1;
     }
 
     /** Lets a charge grow for one tick. Its age counts in ticks of a rifle without the grip. Once it is red there is nothing left to speed up but what the rifle shows. */
-    public static int advance(int ticks, int speed) {
-        return ticks + (isRed(ticks) ? 1 : speed);
+    public static float advance(float age, float speed) {
+        return age + (isRed(age) ? 1 : speed);
+    }
+
+    /** With the surge grip a tap goes off at once. */
+    public static boolean canLaunch(float age, float speed) {
+        return speed > 1 || age >= CHARGE_TICKS;
     }
 
     /** Nobody whom the shooter's lightning should hurt: the shooter, their mount, team and pets, and players they may not fight. */
@@ -204,14 +209,19 @@ public final class Ssiar {
         SsiarNetwork.sendHum(player, false);
     }
 
+    /** Did a charge get to this age in the last tick? */
+    public static boolean reached(float before, float now, float age) {
+        return before < age && now >= age;
+    }
+
     /** From 0 for a tap to 1 when the key was held long enough. */
-    public static float power(int ticks) {
-        return Mth.clamp((ticks - CHARGE_TICKS) / (float) FULL_TICKS, 0, 1);
+    public static float power(float age) {
+        return Mth.clamp((age - CHARGE_TICKS) / FULL_TICKS, 0, 1);
     }
 
     /** Held for so long that it turned red? */
-    public static boolean isRed(int ticks) {
-        return ticks >= CHARGE_TICKS + FULL_TICKS + RED_TICKS;
+    public static boolean isRed(float age) {
+        return age >= CHARGE_TICKS + FULL_TICKS + RED_TICKS;
     }
 
     @SubscribeEvent
@@ -230,16 +240,17 @@ public final class Ssiar {
             }
             return;
         }
-        charge.ticks = advance(charge.ticks, charge.speed);
+        float before = charge.age;
+        charge.age = advance(before, charge.speed);
         if (player.getMainHandItem() != charge.rifle || !isReady(player)) {
             callOff(player);
-        } else if (charge.released && charge.ticks >= CHARGE_TICKS - EARLY_TICKS * charge.speed) {
+        } else if (charge.released && canLaunch(charge.age + EARLY_TICKS, charge.speed)) {
             charge.launched = 1;
             SsiarNetwork.sendHum(player, false);
-            launch(player, charge.rifle, power(charge.ticks), isRed(charge.ticks + RED_EARLY_TICKS * charge.speed));
-        } else if (charge.ticks == CHARGE_TICKS + FULL_TICKS) {
+            launch(player, charge.rifle, power(charge.age), isRed(charge.age + RED_EARLY_TICKS * charge.speed));
+        } else if (reached(before, charge.age, CHARGE_TICKS + FULL_TICKS)) {
             player.level().playSound(null, player, CHARGE_FULL.get(), SoundSource.PLAYERS, 1, 1);
-        } else if (charge.ticks == CHARGE_TICKS + FULL_TICKS + RED_TICKS) {
+        } else if (reached(before, charge.age, CHARGE_TICKS + FULL_TICKS + RED_TICKS)) {
             player.level().playSound(null, player, SURGE.get(), SoundSource.PLAYERS, 2, 1);
         }
     }

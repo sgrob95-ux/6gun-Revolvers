@@ -6,7 +6,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -20,13 +19,15 @@ import java.util.Set;
 
 /**
  * What an overcharged {@link StormOrb} leaves behind: a front that runs outwards from the blast. It kills everything alive within the radius of the {@link Blast}
- * and throws everything alive within its reach into the air, through walls too. It spares only whoever fired it and what they ride, and of all blocks it breaks only glass.
+ * and throws everything alive within its reach into the air. With the surge grip it is deadly for mobs all the way, through walls too. It spares only whoever fired it and what they ride, and of all blocks it breaks only glass.
  * Whoever fired it is thrown as well, but lands softly, see {@link SoftLanding}. Behind it nothing spawns for a while, see {@link DeadZones}.
  * It does not load any land. What is not loaded when the front gets there is found dead and broken later, see {@link Aftermath}.
  */
 public final class Shockwave {
     /** At the middle, and less the farther away. */
     private static final float DAMAGE = 9000;
+    /** To mobs that the shockwave gets to beyond the blast, with the surge grip. */
+    private static final float WAVE_DAMAGE = 5000;
     /** Some creatures only take a part of what they are dealt, or save themselves once with a totem. */
     private static final int TRIES = 5;
     private static final double THROW_HEIGHT = 40;
@@ -41,8 +42,6 @@ public final class Shockwave {
     private final double throwSpeed;
     private final Set<Entity> reached = new HashSet<>();
     private double radius;
-    private final List<ChunkPos> chunks;
-    private int chunksDone;
 
     private Shockwave(ServerLevel level, StormOrb orb, Blast blast) {
         this.level = level;
@@ -50,7 +49,6 @@ public final class Shockwave {
         this.owner = orb.getOwner();
         this.blast = blast;
         this.throwSpeed = throwSpeed(THROW_HEIGHT * blast.power());
-        this.chunks = Aftermath.chunksAround(blast);
     }
 
     static void start(ServerLevel level, StormOrb orb, Blast blast) {
@@ -81,6 +79,7 @@ public final class Shockwave {
     }
 
     private boolean tick() {
+        double before = this.radius;
         this.radius = Math.min(this.blast.reach(), this.radius + this.blast.speed());
         List<LivingEntity> now = new ArrayList<>();
         for (Entity entity : this.level.getAllEntities()) {
@@ -97,17 +96,15 @@ public final class Shockwave {
             double strength = 1 - this.distance(target) / this.blast.radius();
             if (strength > 0) {
                 this.kill(target, (float) (DAMAGE * this.blast.power() * strength));
+            } else if (this.distance(target) <= this.blast.deadly() && !(target instanceof Player)) {
+                this.orb.blast(this.level, target, WAVE_DAMAGE);
             }
             this.toss(target);
         }
-        for (; this.chunksDone < this.chunks.size() && Aftermath.distance(this.chunks.get(this.chunksDone), this.blast.at()) <= this.radius; this.chunksDone++) {
-            ChunkPos pos = this.chunks.get(this.chunksDone);
-            LevelChunk chunk = this.level.getChunkSource().getChunkNow(pos.x, pos.z);
-            if (chunk != null) {
-                Aftermath.breakGlass(this.level, chunk, this.blast.at(), this.blast.radius());
-                // its date tells that the blast has been here
-                chunk.setUnsaved(true);
-            }
+        for (LevelChunk chunk : Aftermath.chunksBetween(this.level, this.blast.at(), before, Math.min(this.radius, this.blast.deadly()))) {
+            Aftermath.breakGlass(this.level, chunk, this.blast.at(), this.blast.radius());
+            // its date tells that the blast has been here
+            chunk.setUnsaved(true);
         }
         return this.radius >= this.blast.reach();
     }

@@ -56,7 +56,7 @@ def reload(empty):
 
 # ---- the charged shot: the orb is ready after RELEASE seconds and grows for another FULL while the key is held, see CHARGE_TICKS and FULL_TICKS in Ssiar
 RELEASE, FULL = .8, 3.0
-FAST = 4                                        # times as fast with the surge grip, see GRIP_SPEED in Ssiar
+FAST = 5.6                                      # times as fast with the surge grip, see GRIP_SPEED in Ssiar
 HELD = ((-3, 13, 64), (2, 3.2, -5))            # rolled over, so that the orb shows past the side of the gun
 READY, GROWN = 1.8, 5.6                         # size of the orb after RELEASE and at the end
 SPIN = 360*8                                    # of the rotor once the orb is ready, degrees a second
@@ -135,6 +135,11 @@ def launch():
     return {'animation_length': L, 'bones': {'root': {'rotation': keys(r), 'position': keys(p)}, 'camera': {'rotation': keys(cam)}, 'tine_top': fork(1), 'tine_low': fork(-1), 'rotor': {'rotation': keys({t: (0, 0, 288*(1-((L-t)/L)**2)) for t in np.linspace(0, L, 15)}, False)}, 'righthand': hands({0: rh(HELD), .5: RH, L: RH}), 'lefthand': LH,
         'orb_illuminated': ZERO, 'trigger': {'rotation': keys({0: (16, 0, 0), .15: (16, 0, 0), .25: Z3, L: Z3}, False)}}}
 
+def launch_tap():                  # from the hip, with no charge before it
+    A = launch(); L = A['animation_length']; b = A['bones']
+    b['root'] = {'rotation': keys({0: Z3, .03: (-6, 1.5, -4), .1: (-4.5, -.8, 2.5), .22: (1.2, .2, -.6), .4: (-.3, 0, .2), L: Z3}), 'position': keys({0: Z3, .03: (0, .4, 3.6), .1: (0, .5, 2.6), .22: (0, -.1, -.4), .4: Z3, L: Z3})}
+    b['righthand'] = RH; return A
+
 def inspect():
     L = 4.6; A1, P1 = (-8, -36, -14), (5.5, 1.6, -9); A2, P2 = (-6, 46, 16), (0, 2.4, -9); L2 = dict(LH, scale=[LONG[0], 3.4, LONG[2]]); R2 = dict(RH, scale=[.8, 2.4, .8])
     return {'animation_length': L, 'bones': {'root': {'rotation': keys({0: Z3, .14: (2, 4, 3), .55: A1, 1.3: np.array(A1)+(2, 3, 3), 1.9: np.array(A1)+(-1, -2, -2), 2.4: (-3, 10, 4), 2.9: A2, 3.4: np.array(A2)+(3, 4, -3), 3.8: np.array(A2)+(0, 0, 1), 4.3: (1, -2, -1.5), L: Z3}),
@@ -148,7 +153,7 @@ def ssiar():
     T = .22; tw = lambda s: {'rotation': keys({0: Z3, .015: (s*-2.2, 0, 0), .09: (s*.4, 0, 0), T: Z3})}
     A['shoot'] = {'animation_length': T, 'bones': {'root': {'rotation': keys({0: Z3, .015: (-.9, .35, -.9), .05: (-.7, -.15, .5), .11: (.25, 0, -.15), T: Z3}), 'position': keys({0: Z3, .015: (0, .03, 1.0), .05: (0, .06, .55), .11: (0, -.03, -.1), T: Z3})}, 'tine_top': tw(1), 'tine_low': tw(-1), 'trigger': {'rotation': keys({0: (16, 0, 0), .06: (16, 0, 0), .12: Z3, T: Z3}, False)},
         'camera': {'rotation': keys({0: Z3, .015: (-.2, .06, .3), .05: (.14, 0, -.2), .1: (-.05, 0, .08), T: Z3})}}}
-    A['charge_fast'] = charge(FAST); A['charge_red_grip'] = charge_red(True); A['charge'], A['charge_full'], A['launch'], A['surge'], A['charge_red'], A['launch_red'] = charge(), charge_full(), launch(), surge(), charge_red(), launch_red()
+    A['launch_tap'] = launch_tap(); A['charge_fast'] = charge(FAST); A['charge_red_grip'] = charge_red(True); A['charge'], A['charge_full'], A['launch'], A['surge'], A['charge_red'], A['launch_red'] = charge(), charge_full(), launch(), surge(), charge_red(), launch_red()
     A['draw'] = {'animation_length': .6, 'bones': {'root': {'rotation': keys({0: (44, -12, 24), .2: (18, -7, 13), .38: (-5, 1, -3), .48: (1.2, -.3, .8), .6: Z3}), 'position': keys({0: (-2, -18, 4), .2: (-.6, -5, 1.4), .38: (0, .6, -.2), .6: Z3})}, 'lefthand': hands({0: AWAY, .16: AWAY, .4: LH, .6: LH}), 'rotor': {'rotation': keys(spin(0, .6, 1, 8), False)}}, 'sound_effects': SND({.02: 'handle', .2: 'power_up'})}
     A['put_away'] = {'animation_length': .45, 'bones': {'root': {'rotation': keys({0: Z3, .1: (-3, 2, -2), .26: (18, -8, 13), .45: (46, -18, 26)}), 'position': keys({0: Z3, .1: (0, .3, 0), .26: (-.7, -5, 1.4), .45: (-2, -20, 4)})}, 'lefthand': hands({0: LH, .12: LH, .32: AWAY, .45: AWAY})}}
     A['reload_tactical'], A['reload_empty'] = reload(0), reload(1); A['inspect'] = A['inspect_empty'] = inspect()

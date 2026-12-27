@@ -10,7 +10,7 @@
   "ssiar.attachment.guidance_laser.name": "Guidance Laser",
   "ssiar.attachment.guidance_laser.desc": "For the SSIAR. Storm orbs keep steering to where you point, for as long as you hold the rifle.",
   "ssiar.attachment.surge_grip.name": "Surge Grip",
-  "ssiar.attachment.surge_grip.desc": "For the SSIAR. Storm orbs charge up four times as fast, and overcharge four times as fast as well. They hurt, reach and fly twice as much, go ten times as far and cost 1 round.",
+  "ssiar.attachment.surge_grip.desc": "For the SSIAR. A tap launches a storm orb at once, and orbs charge up and overcharge 5.6 times as fast. They hurt, reach and fly twice as much, go ten times as far and cost 1 round.",
   "subtitles.ssiar.stream": "Lightning thrower roars",
   "death.attack.ssiar.thrower": "%1$s was fried by a lightning thrower",
   "death.attack.ssiar.thrower.player": "%1$s was fried by %2$s",

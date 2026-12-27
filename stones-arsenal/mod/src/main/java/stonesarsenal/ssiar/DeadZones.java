@@ -33,13 +33,13 @@ public final class DeadZones extends SavedData {
     private static final Map<ResourceKey<Level>, List<Zone>> ACTIVE = new ConcurrentHashMap<>();
 
     /** The blasts of older versions have no height: they only keep things from spawning. */
-    private record Zone(double x, double y, double z, long until, int power) {
+    private record Zone(double x, double y, double z, long until, int power, double deadly) {
         private boolean isBlast() {
             return !Double.isNaN(this.y);
         }
 
         private Blast blast() {
-            return new Blast(new Vec3(this.x, this.y, this.z), this.power);
+            return new Blast(new Vec3(this.x, this.y, this.z), this.power, this.deadly);
         }
 
         private long start() {
@@ -57,7 +57,8 @@ public final class DeadZones extends SavedData {
         List<Zone> zones = new ArrayList<>();
         for (Tag entry : tag.getList("zones", Tag.TAG_COMPOUND)) {
             CompoundTag zone = (CompoundTag) entry;
-            zones.add(new Zone(zone.getDouble("x"), zone.contains("y") ? zone.getDouble("y") : Double.NaN, zone.getDouble("z"), zone.getLong("until"), zone.contains("power") ? zone.getInt("power") : 1));
+            int power = zone.contains("power") ? zone.getInt("power") : 1;
+            zones.add(new Zone(zone.getDouble("x"), zone.contains("y") ? zone.getDouble("y") : Double.NaN, zone.getDouble("z"), zone.getLong("until"), power, zone.contains("deadly") ? zone.getDouble("deadly") : Blast.radius(power)));
         }
         data.zones = List.copyOf(zones);
         return data;
@@ -75,6 +76,7 @@ public final class DeadZones extends SavedData {
             entry.putDouble("z", zone.z);
             entry.putLong("until", zone.until);
             entry.putInt("power", zone.power);
+            entry.putDouble("deadly", zone.deadly);
             list.add(entry);
         }
         tag.put("zones", list);
@@ -86,7 +88,7 @@ public final class DeadZones extends SavedData {
         long now = level.getGameTime();
         List<Zone> zones = new ArrayList<>(data.zones);
         zones.removeIf(zone -> !zone.isBlast() && zone.until <= now);
-        zones.add(new Zone(blast.at().x, blast.at().y, blast.at().z, now + TICKS, blast.power()));
+        zones.add(new Zone(blast.at().x, blast.at().y, blast.at().z, now + TICKS, blast.power(), blast.deadly()));
         data.zones = List.copyOf(zones);
         data.setDirty();
         ACTIVE.put(level.dimension(), data.zones);
@@ -106,7 +108,7 @@ public final class DeadZones extends SavedData {
         for (Zone zone : ACTIVE.getOrDefault(level.dimension(), List.of())) {
             Blast blast = zone.blast();
             double distance = Aftermath.distance(chunk, blast.at());
-            if (zone.isBlast() && distance <= blast.radius() && (lastSaved < 0 ? level.getGameTime() < zone.until : lastSaved < zone.start() + distance / blast.speed())) {
+            if (zone.isBlast() && distance <= blast.deadly() && (lastSaved < 0 ? level.getGameTime() < zone.until : lastSaved < zone.start() + distance / blast.speed())) {
                 missed.add(blast);
             }
         }

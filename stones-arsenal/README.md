@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.26.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.26.1.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -134,9 +134,9 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **Gyro Stock:** an attachment for the stock slot. No recoil, and next to no spread even from the hip, but you move 30% slower. The Scatter Cell still spreads with it, less than half as much.
 - **Guidance Laser:** an attachment for the laser slot. Storm orbs keep steering to where you point until they burst, for as long as you hold the rifle. They even turn around. An overcharged one is so fast that it makes wide turns, about 20 blocks in radius.
 - **Surge Grip:** an attachment for the grip slot, for charged shots only.
-  - They charge four times as fast: ready after 0.2 seconds, full after 0.95 and red after 1.95.
+  - A tap launches a small one at once. Held, they charge 5.6 times as fast: full after 0.7 seconds and red after 1.4.
   - Damage, radius and speed are doubled. Lightning does 24 to 80 damage within 40 blocks, and the burst 160 damage and reaches 35 blocks, or 56 with a full charge.
-  - An overcharged one does 18000 damage in the middle and kills everything within 1400 blocks. Its shockwave runs out to 2600 blocks at twice the speed, throws everything about 80 blocks into the air and shakes the screen twice as hard. While you hold it, it goes slowly from red to dark red, back and on to light red.
+  - An overcharged one does 18000 damage in the middle and kills everything within 1400 blocks. The fireball swells to 864 blocks instead of 72, and red lightning jumps off it. The shockwave runs out to 5000 blocks at twice the speed and does 5000 damage to every mob it reaches, pets, villagers and farm animals too. It throws everything about 80 blocks into the air, other players as well, and shakes the screen twice as hard. Nothing spawns within those 5000 blocks for 10 minutes. As without the grip, land that is not loaded is hit all the same when somebody gets there. While you hold it, it goes slowly from red to dark red, back and on to light red.
   - A charged shot costs 1 round instead of 10.
   - Every orb flies up to 3000 blocks. Over land that has never been visited it has to wait for the game to make it, so it is slower there.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
