@@ -2,5 +2,10 @@
   "m150:scope_1_48x",
   "#tacz:scope",
   "#tacz:scope_scope",
-  "#tacz:scope_sight"
+  "#tacz:scope_sight",
+  "ssiar:scatter_cell",
+  "ssiar:lance_cell",
+  "ssiar:thrower_cell",
+  "ssiar:precision_stock",
+  "ssiar:guidance_laser"
 ]

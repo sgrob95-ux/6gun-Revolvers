@@ -51,6 +51,7 @@ public final class SsiarClient {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Ssiar.ORB.get(), StormOrbRenderer::new));
         MinecraftForge.EVENT_BUS.register(SsiarClient.class);
         MinecraftForge.EVENT_BUS.register(ShockwaveRenderer.class);
+        MinecraftForge.EVENT_BUS.register(LightningRenderer.class);
     }
 
     @SubscribeEvent
@@ -132,7 +133,7 @@ public final class SsiarClient {
         SsiarNetwork.send(SsiarNetwork.Action.START);
     }
 
-    private static void trigger(LocalPlayer player, String input) {
+    static void trigger(LocalPlayer player, String input) {
         TimelessAPI.getGunDisplay(player.getMainHandItem()).ifPresent(display -> {
             var machine = display.getAnimationStateMachine();
             if (machine != null && machine.isInitialized()) {

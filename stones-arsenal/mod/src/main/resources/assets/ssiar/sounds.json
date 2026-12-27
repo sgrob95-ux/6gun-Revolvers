@@ -1,4 +1,13 @@
 {
+  "stream": {
+    "subtitle": "subtitles.ssiar.stream",
+    "sounds": [
+      {
+        "name": "ssiar:stream",
+        "attenuation_distance": 48
+      }
+    ]
+  },
   "charge": {
     "subtitle": "subtitles.ssiar.charge",
     "sounds": [

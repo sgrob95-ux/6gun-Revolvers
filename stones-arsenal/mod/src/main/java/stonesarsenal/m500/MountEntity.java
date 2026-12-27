@@ -26,6 +26,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 import stonesarsenal.bipod.GunRest;
+import stonesarsenal.ssiar.Cell;
 
 import javax.annotation.Nullable;
 
@@ -36,7 +37,7 @@ import javax.annotation.Nullable;
 public final class MountEntity extends Entity implements GunRest {
     /** Height of the point the rifle turns around, in blocks. */
     public static final float PIVOT = 1.4F;
-    private static final float SPREAD = 0.1F;
+    private static final float SPREAD = 0.1F, SPREAD_PELLETS = 0.7F;
     private static final float KICK = 0.2F;
     /** Where the shooter stands: this far behind the pivot, and this far to its left, so that the stock is at the right shoulder. */
     private static final double BEHIND = 1.6;
@@ -90,7 +91,9 @@ public final class MountEntity extends Entity implements GunRest {
 
     @Override
     public float spread() {
-        return SPREAD;
+        Player shooter = this.shooter();
+        // a shotgun has to stay one
+        return shooter != null && Cell.of(shooter.getMainHandItem()) == Cell.SCATTER ? SPREAD_PELLETS : SPREAD;
     }
 
     @Override
@@ -117,7 +120,7 @@ public final class MountEntity extends Entity implements GunRest {
     private void standBehind(Player player) {
         ItemStack rifle = this.rifle();
         if (rifle.isEmpty()) {
-            if (M500.isM500(player.getMainHandItem())) {
+            if (Mount.fits(player.getMainHandItem())) {
                 player.startRiding(this);
             } else {
                 player.displayClientMessage(Component.translatable("m500.tripod.empty"), true);
@@ -190,7 +193,7 @@ public final class MountEntity extends Entity implements GunRest {
         }
         this.aim(player.getYRot(), player.getXRot());
         ItemStack held = player.getMainHandItem();
-        if (!this.isRemoved() && player.isAlive() && !player.isRemoved() && player.isShiftKeyDown() && this.rifle().isEmpty() && M500.isM500(held)) {
+        if (!this.isRemoved() && player.isAlive() && !player.isRemoved() && player.isShiftKeyDown() && this.rifle().isEmpty() && Mount.fits(held)) {
             this.setRifle(held.copy());
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             this.playSound(SoundEvents.ARMOR_EQUIP_NETHERITE, 1F, 0.7F);
@@ -244,7 +247,7 @@ public final class MountEntity extends Entity implements GunRest {
         }
         this.damage = Math.max(0, this.damage - 0.05F);
         Player shooter = this.shooter();
-        if (shooter != null && !M500.isM500(shooter.getMainHandItem())) {
+        if (shooter != null && !Mount.fits(shooter.getMainHandItem())) {
             shooter.stopRiding();
         }
     }

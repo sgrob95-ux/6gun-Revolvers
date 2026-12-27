@@ -4,7 +4,7 @@
   "extended_mag_ammo_amount": [
     60,
     60,
-    60
+    120
   ],
   "bolt": "open_bolt",
   "rpm": 750,
@@ -141,6 +141,9 @@
     }
   },
   "allow_attachment_types": [
-    "scope"
+    "scope",
+    "stock",
+    "extended_mag",
+    "laser"
   ]
 }

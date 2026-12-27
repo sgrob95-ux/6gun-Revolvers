@@ -1,0 +1,24 @@
+{
+  "weight": 0.5,
+  "extended_mag_level": 1,
+  "rpm": {
+    "multiplier": 0.12
+  },
+  "damage": {
+    "multiplier": 8.88888888888889
+  },
+  "effective_range": {
+    "multiplier": 0.25
+  },
+  "inaccuracy": {
+    "multiplier": 1.4
+  },
+  "recoil": {
+    "pitch": {
+      "multiplier": 4
+    },
+    "yaw": {
+      "multiplier": 4
+    }
+  }
+}

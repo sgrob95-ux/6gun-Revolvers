@@ -135,7 +135,7 @@ def ssiar():
     A['put_away'] = {'animation_length': .45, 'bones': {'root': {'rotation': keys({0: Z3, .1: (-3, 2, -2), .26: (18, -8, 13), .45: (46, -18, 26)}), 'position': keys({0: Z3, .1: (0, .3, 0), .26: (-.7, -5, 1.4), .45: (-2, -20, 4)})}, 'lefthand': hands({0: LH, .12: LH, .32: AWAY, .45: AWAY})}}
     A['reload_tactical'], A['reload_empty'] = reload(0), reload(1); A['inspect'] = A['inspect_empty'] = inspect()
     A['melee_push'] = {'animation_length': .7, 'bones': {'root': {'rotation': keys({0: Z3, .12: (6, 6, 4), .24: (-4, -8, -4), .4: (-1, -3, -1), .7: Z3}), 'position': keys({0: Z3, .12: (0, -.6, 2.8), .24: (0, .6, -6.5), .4: (0, .2, -2.5), .7: Z3})}}}
-    return stepped(A)
+    return cells(stepped(A))
 def stepped(A):                    # see STEP in guns.py: the bone that carries a hidden part takes its position and a fixed share of its size
     H = ['orb_illuminated', 'orb_red_illuminated', *(n for k in WARN.values() for n in k)]
     less = lambda v: {k: less(x) for k, x in v.items()} if isinstance(v, dict) else [x/STEP for x in v] if isinstance(v, list) else v
@@ -146,5 +146,9 @@ def stepped(A):                    # see STEP in guns.py: the bone that carries 
             a['bones'][n] = {**{k: v for k, v in c.items() if k != 'position'}, 'scale': less(c['scale'])}
             if 'position' in c: a['bones'][f'grow_{n}'] = {'position': c['position'], 'scale': [STEP]*3}
     A['static_idle']['bones'].update({f'grow_{n}': {'position': [0]*3, 'scale': [STEP]*3} for n in H})
+    return A
+def cells(A):                      # the glow of every cell goes out like that of the rifle's own
+    for a in A.values():
+        if 'cell_illuminated' in a['bones']: a['bones'].update({n: a['bones']['cell_illuminated'] for n in ('cell_scatter_illuminated', 'cell_lance_illuminated', 'cell_thrower_illuminated')})
     return A
 def dump(path): json.dump({'format_version': '1.8.0', 'animations': ssiar()}, open(path, 'w'), separators=(',', ':'))

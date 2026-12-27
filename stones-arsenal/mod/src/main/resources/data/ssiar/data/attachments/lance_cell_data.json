@@ -1,0 +1,39 @@
+{
+  "weight": 0.5,
+  "extended_mag_level": 2,
+  "rpm": {
+    "multiplier": 0.064
+  },
+  "damage": {
+    "multiplier": 15.555555555555555
+  },
+  "effective_range": {
+    "multiplier": 5
+  },
+  "ammo_speed": {
+    "multiplier": 3
+  },
+  "inaccuracy": {
+    "multiplier": 1.2
+  },
+  "aim_inaccuracy": {
+    "multiplier": 0.1
+  },
+  "armor_ignore": {
+    "addend": 0.4
+  },
+  "head_shot": {
+    "addend": 1
+  },
+  "pierce": {
+    "addend": 3
+  },
+  "recoil": {
+    "pitch": {
+      "multiplier": 6
+    },
+    "yaw": {
+      "multiplier": 6
+    }
+  }
+}

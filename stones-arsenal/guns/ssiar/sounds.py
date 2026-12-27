@@ -21,6 +21,21 @@ def shot():
     """A plucked string an octave and a fifth apart, a short thump below and a hiss of sparks above."""
     t = t_(.3); f = 310+900*np.exp(-t/.018); s = sweep(f)+.6*sweep(f*1.5+7)+.25*np.sign(sweep(f*.5)); s = np.tanh(1.8*s)*env(t, .0008, .05)
     return room(.75*s+1.1*sweep(62+150*np.exp(-t/.02))*env(t, .001, .055)+.9*band(noise(.3, 1), 2500, 12000)*env(t, .0005, .018), .22, .35)
+def scatter():
+    """Ten strings plucked almost at once over a heavy thump."""
+    L = .55; t = t_(L); r = np.random.default_rng(71); s = sum(np.concatenate([np.zeros(k), sweep(f+700*np.exp(-t/.02))*env(t, .0008, .06)])[:len(t)] for f, k in zip(r.uniform(170, 420, 10), r.integers(0, 700, 10)))/4
+    return room(np.tanh(1.6*s)*.8+np.tanh(2.5*sweep(48+190*np.exp(-t/.03)))*env(t, .001, .11)*1.4+band(noise(L, 72), 300, 9000)*env(t, .0006, .04)*2.2+crackle(L, 14, 73)*.5, .35, .7)
+def lance():
+    """A whip crack that sweeps down, and a long ring after it."""
+    L = 1.5; t = t_(L); ring = sum(np.sin(2*np.pi*f*t)*np.exp(-t/d) for f, d in ((1180, .28), (1770, .2), (590, .35)))*.13
+    return room(np.sign(sweep(110+3600*np.exp(-t/.022)))*env(t, .0005, .06)*.55+np.tanh(3*sweep(40+260*np.exp(-t/.035)))*env(t, .001, .2)*1.3+band(noise(L, 74), 900, 14000)*env(t, .0004, .03)*2.4+ring+crackle(L, 26, 75)*.5, .5, 1.6)
+def stream():
+    """The roar of the lightning thrower: a torn mains buzz with sparks all over it. It goes round without a seam."""
+    L = 2.; N = int(SR*L); t = t_(L); w = 2*np.pi*t; r = np.random.default_rng(76); buzz = np.tanh(3*(np.sin(100*w+1.5*np.sin(7*w))+.6*np.sin(200*w+2*np.sin(11*w))+.4*np.sin(50*w)))
+    X = np.fft.rfft(r.normal(0, 1, N)); f = np.fft.rfftfreq(N, 1/SR); hiss = np.fft.irfft(X/(1+(f/7000)**4)/(1+(500/np.maximum(f, 1))**4), N); hiss /= hiss.std(); gate = np.maximum(0, np.sin(100*w+1.5*np.sin(7*w)))**2
+    o = .45*buzz*(1+.3*np.sin(5*w))+.4*hiss*gate*(1+.5*np.sin(3*w)*np.sin(13*w))
+    for _ in range(110): d = r.uniform(.002, .009); q = t_(d*6); i = r.integers(0, N); np.add.at(o, (i+np.arange(len(q))) % N, band(r.normal(0, 1, len(q)), 900, 12000)*np.exp(-q/d)*r.uniform(.5, 1.6))
+    return np.tanh(.9*o)
 def charge():
     """A low mains hum that goes round without a seam: every part of it fits a whole number of times into the two seconds. The mod turns it up while the orb grows."""
     L = 2.; t = t_(L); w = 2*np.pi*t; hum = sum(a*np.sin(60*n*w+n*n*.7) for n, a in ((1, 1), (2, .9), (3, .45), (4, .5), (5, .2), (6, .28), (8, .16), (10, .1), (12, .06)))
@@ -55,9 +70,9 @@ def handle(): return at(.35, (0, band(noise(.25, 17), 250, 2200)*env(t_(.25), .0
 def slap(): return at(.25, (0, band(noise(.12, 19), 120, 1500)*env(t_(.12), .001, .02)*2), (.005, click(260, .03, 20)*.7))
 def dry(): t = t_(.16); return at(.25, (0, click(1100, .007, 21)*.6), (.02, np.sign(np.sin(2*np.pi*140*t))*env(t, .004, .035)*.3))
 
-GUN = {'shoot': (shot, .8), 'shoot_3p': (lambda: band(shot(), 40, 5000), .8), 'handle': (handle, .35), 'cell_out': (cell_out, .6), 'cell_in': (cell_in, .7), 'power_up': (power_up, .4), 'slap': (slap, .6), 'dry_fire': (dry, .5)}
-WORLD = {'charge': (charge, .8), 'charge_full': (charge_full, .6), 'alarm': (alarm, .75), 'surge': (surge, .95), **{f'arc_{i}': (lambda i=i: arc(50+2*i), .8) for i in (1, 2, 3, 4)}, 'red_burst': (red_burst, .98), 'orb_launch': (orb_launch, .95), 'orb_burst': (burst, .95), **{f'orb_zap_{i}': (lambda i=i: zap(30+i), .7) for i in (1, 2, 3)}}
-LOOPS = 'charge', 'alarm'
+GUN = {'shoot': (shot, .8), 'shoot_3p': (lambda: band(shot(), 40, 5000), .8), 'shoot_scatter': (scatter, .7), 'shoot_scatter_3p': (lambda: band(scatter(), 40, 5000), .7), 'shoot_lance': (lance, .92), 'shoot_lance_3p': (lambda: band(lance(), 40, 6000), .92), 'handle': (handle, .35), 'cell_out': (cell_out, .6), 'cell_in': (cell_in, .7), 'power_up': (power_up, .4), 'slap': (slap, .6), 'dry_fire': (dry, .5)}
+WORLD = {'stream': (stream, .8), 'charge': (charge, .8), 'charge_full': (charge_full, .6), 'alarm': (alarm, .75), 'surge': (surge, .95), **{f'arc_{i}': (lambda i=i: arc(50+2*i), .8) for i in (1, 2, 3, 4)}, 'red_burst': (red_burst, .98), 'orb_launch': (orb_launch, .95), 'orb_burst': (burst, .95), **{f'orb_zap_{i}': (lambda i=i: zap(30+i), .7) for i in (1, 2, 3)}}
+LOOPS = 'charge', 'alarm', 'stream'
 def write(folder, group):
     os.makedirs(folder, exist_ok=True)
     for n, (f, peak) in group.items():

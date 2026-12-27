@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.attachment.thrower_cell.name",
+  "tooltip": "ssiar.attachment.thrower_cell.desc",
+  "display": "ssiar:thrower_cell_display",
+  "data": "ssiar:thrower_cell_data",
+  "type": "extended_mag",
+  "sort": 1022
+}

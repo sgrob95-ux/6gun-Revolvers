@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import stonesarsenal.m500.M500;
+import stonesarsenal.m500.Mount;
 import stonesarsenal.m500.MountEntity;
 
 /**
@@ -23,7 +23,7 @@ public abstract class ItemInHandLayerMixin {
             at = @At("HEAD"), cancellable = true, remap = false)
     private void m500$onTheTripod(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity entity, float swing, float swingAmount, float partialTick,
                                   float age, float headYaw, float headPitch, CallbackInfo info) {
-        if (entity.getVehicle() instanceof MountEntity && M500.isM500(entity.getMainHandItem())) {
+        if (entity.getVehicle() instanceof MountEntity && Mount.fits(entity.getMainHandItem())) {
             // the guns that TaCZ shows on the back come at the end of the method, so they have to be drawn here
             HumanoidOffhandRender.renderGun(entity, pose, buffers, light);
             info.cancel();

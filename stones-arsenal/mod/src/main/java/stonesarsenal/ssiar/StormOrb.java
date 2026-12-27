@@ -20,7 +20,6 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -42,6 +41,7 @@ import java.util.List;
  * The charged shot of the SSIAR: a slow ball of lightning. On its way it strikes monsters and players near it again and again,
  * and it bursts at the first thing it touches. It never hurts whoever fired it, their pets or their team, and of all blocks it breaks only glass.
  * The longer it was charged, the larger it is, the farther its burst reaches and the harder and faster its lightning strikes.
+ * With the guidance laser on the rifle it keeps turning towards the point that the shooter looks at.
  * Overcharged it is red, goes for everything alive but whoever fired it, friends and pets too, and ends in a {@link Shockwave}.
  */
 public final class StormOrb extends Projectile {
@@ -52,6 +52,8 @@ public final class StormOrb extends Projectile {
     /** Blocks per tick, and blocks until it bursts by itself. */
     private static final double SPEED = 0.4875, SPEED_RED = SPEED * 6;
     private static final double RANGE = 300;
+    /** How far the guidance laser can turn it, in radians per tick. A red one is so fast that this still makes for wide turns. */
+    private static final double TURN = Math.toRadians(9), TURN_RED = Math.toRadians(8);
     /** From 0 for a quick shot to 1 for a full charge. Synced, as the renderer needs it too. */
     private static final EntityDataAccessor<Float> POWER = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> RED = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.BOOLEAN);
@@ -99,14 +101,46 @@ public final class StormOrb extends Projectile {
         if (shooter.level().clip(new ClipContext(eye, start, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter)).getType() != HitResult.Type.MISS) {
             start = eye;
         }
-        // only as far as the land is loaded for the shooter, or the game would stop to load the rest
-        double range = Math.min(RANGE, 16 * (shooter.getServer().getPlayerList().getViewDistance() - 1));
-        HitResult seen = shooter.level().clip(new ClipContext(eye, eye.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
-        Vec3 aim = seen.getType() == HitResult.Type.MISS ? eye.add(look.scale(RANGE)) : seen.getLocation();
+        Vec3 aim = aim(shooter);
         Vec3 way = aim.distanceTo(eye) < 3 ? look : aim.subtract(start).normalize();
         orb.setPos(start.x, start.y - orb.getBbHeight() / 2, start.z);
         orb.setDeltaMovement(way.scale(red ? SPEED_RED : SPEED));
         shooter.level().addFreshEntity(orb);
+    }
+
+    /** The block that the shooter looks at, or a point far away. */
+    private static Vec3 aim(Player shooter) {
+        Vec3 eye = shooter.getEyePosition();
+        Vec3 look = shooter.getLookAngle();
+        // only as far as the land is loaded for the shooter, or the game would stop to load the rest
+        double range = Math.min(RANGE, 16 * (shooter.getServer().getPlayerList().getViewDistance() - 1));
+        HitResult seen = shooter.level().clip(new ClipContext(eye, eye.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
+        return seen.getType() == HitResult.Type.MISS ? eye.add(look.scale(RANGE)) : seen.getLocation();
+    }
+
+    /** Turns towards what the shooter looks at right now, be it a block or somebody in front of it. */
+    private void steer(Player shooter) {
+        Vec3 eye = shooter.getEyePosition();
+        Vec3 aim = aim(shooter);
+        EntityHitResult seen = ProjectileUtil.getEntityHitResult(this.level(), shooter, eye, aim, new AABB(eye, aim).inflate(1), this::canTouch, 0.3F);
+        Vec3 wanted = (seen == null ? aim : seen.getEntity().getBoundingBox().getCenter()).subtract(this.center());
+        Vec3 motion = this.getDeltaMovement();
+        if (wanted.lengthSqr() < 1.0E-4) {
+            return;
+        }
+        Vec3 way = motion.normalize();
+        Vec3 to = wanted.normalize();
+        double angle = Math.acos(Mth.clamp(way.dot(to), -1, 1));
+        if (angle < 1.0E-3) {
+            return;
+        }
+        Vec3 side = to.subtract(way.scale(way.dot(to)));
+        // straight behind it: any way around will do
+        side = side.lengthSqr() < 1.0E-6 ? way.cross(Math.abs(way.y) < 0.9 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0)).normalize() : side.normalize();
+        double turn = Math.min(angle, this.isRed() ? TURN_RED : TURN);
+        this.setDeltaMovement(way.scale(Math.cos(turn)).add(side.scale(Math.sin(turn))).scale(motion.length()));
+        // has the game tell the players about it at once
+        this.hasImpulse = true;
     }
 
     @Override
@@ -135,6 +169,9 @@ public final class StormOrb extends Projectile {
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide && this.getOwner() instanceof Player shooter && shooter.level() == this.level() && Ssiar.hasGuidance(shooter.getMainHandItem())) {
+            this.steer(shooter);
+        }
         Vec3 from = this.center();
         Vec3 step = this.getDeltaMovement();
         if (this.level() instanceof ServerLevel level) {
@@ -181,9 +218,7 @@ public final class StormOrb extends Projectile {
         if (this.isRed()) {
             return owner != null && (entity == owner || entity.isPassengerOfSameVehicle(owner));
         }
-        return owner != null && (entity == owner || entity.isPassengerOfSameVehicle(owner) || owner.isAlliedTo(entity)
-                || entity instanceof OwnableEntity pet && owner.getUUID().equals(pet.getOwnerUUID())
-                || entity instanceof Player other && owner instanceof Player player && !player.canHarmPlayer(other));
+        return owner != null && Ssiar.isFriend(owner, entity);
     }
 
     /** What the lightning goes for right now, the closest first. The renderer asks the same, so the bolts are seen where the damage is. */

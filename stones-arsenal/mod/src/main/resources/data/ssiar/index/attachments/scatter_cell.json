@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.attachment.scatter_cell.name",
+  "tooltip": "ssiar.attachment.scatter_cell.desc",
+  "display": "ssiar:scatter_cell_display",
+  "data": "ssiar:scatter_cell_data",
+  "type": "extended_mag",
+  "sort": 1020
+}

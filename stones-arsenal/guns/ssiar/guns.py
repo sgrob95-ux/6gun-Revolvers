@@ -64,15 +64,58 @@ def both(m, bone, x0, x1, lo, hi, mat, **k):
 def chamfer(m, bone, x, y, w, z0, z1, mat, up=1):
     for s in (-1, 1): m.box(bone, (s*x-w/2, y-.09, z0), (s*x+w/2, y+.09, z1), mat, rot=(0, 0, -s*45*up), pivot=(s*x, y, 0))
 
-def cell(m, b, lit, o):
-    """A power cell, top at o, standing upright: three glass columns in a copper-capped cage."""
+def cell(m, b, o):
+    """The cage that every cell has, top at o, standing upright."""
     x, y, z = o
     m.box(b, (x-.85, y-.5, z-1.5), (x+.85, y+.3, z+1.5), 'frame2'); m.box(b, (x-.6, y+.28, z-1.1), (x+.6, y+.5, z+1.1), 'copper')
     m.box(b, (x-1.0, y-5.6, z-1.7), (x+1.0, y-4.6, z+1.7), 'shell'); m.box(b, (x-.85, y-5.85, z-1.5), (x+.85, y-5.55, z+1.5), 'frame3'); m.box(b, (x-1.06, y-4.85, z-1.76), (x+1.06, y-4.6, z+1.76), 'copper2')
-    m.box(b, (x-.22, y-4.7, z-1.4), (x+.22, y-.4, z+1.4), 'frame2')
     for dz in (-1.62, 1.36): m.box(b, (x-.8, y-4.7, z+dz), (x+.8, y-.4, z+dz+.26), 'frame')
+def pulse_core(m, b, lit, o):
+    """The rifle's own: three glass columns."""
+    x, y, z = o; m.box(b, (x-.22, y-4.7, z-1.4), (x+.22, y-.4, z+1.4), 'frame2')
     for dz in (-.88, 0, .88): m.box(lit, (x-.62, y-4.6, z+dz-.3), (x+.62, y-.5, z+dz+.3), 'glow'); m.box(lit, (x-.66, y-4.5, z+dz-.1), (x+.66, y-.6, z+dz+.1), 'core')
     for dy in (-1.8, -3.2): m.box(b, (x-.74, y+dy-.14, z-1.6), (x+.74, y+dy+.14, z+1.6), 'copper2')
+def scatter_core(m, b, lit, o):
+    """Shotgun: ten beads that leave together."""
+    x, y, z = o; m.box(b, (x-.3, y-4.7, z-1.4), (x+.3, y-.4, z+1.4), 'dark')
+    for i in range(10):
+        r, c = divmod(i, 2); cy, cz = y-.95-r*.8, z+(-.62 if c else .62)+(.12 if r % 2 else -.12)
+        for g in (0, 45): m.box(lit, (x-.68-.01*(g > 0), cy-.27, cz-.27), (x+.68+.01*(g > 0), cy+.27, cz+.27), 'glow', rot=(g, 0, 0), pivot=(x, cy, cz))
+        m.box(lit, (x-.74, cy-.13, cz-.13), (x+.74, cy+.13, cz+.13), 'core')
+    both(m, b, x+.7, x+1.12, (y-1.2, z-1.8), (y-.6, z+1.8), 'copper2'); both(m, b, x+.7, x+1.12, (y-4.6, z-1.8), (y-4.2, z+1.8), 'copper')
+def lance_core(m, b, lit, o):
+    """Sniper: a single rod that sticks out below."""
+    x, y, z = o; m.box(b, (x-.3, y-4.7, z-1.4), (x+.3, y-.4, z-.62), 'steel'); m.box(b, (x-.3, y-4.7, z+.62), (x+.3, y-.4, z+1.4), 'steel')
+    m.box(lit, (x-.6, y-4.7, z-.42), (x+.6, y-.4, z+.42), 'glow'); m.box(lit, (x-.66, y-4.7, z-.16), (x+.66, y-.4, z+.16), 'core')
+    for i in range(5): m.box(b, (x-.8, y-1.2-i*.72, z-.75), (x+.8, y-.98-i*.72, z+.75), 'copper')
+    for s in (0, 45): m.box(b, (x-.62, y-6.5, z-.62), (x+.62, y-5.8, z+.62), 'copper2', rot=(0, s, 0), pivot=(x, y, z)); m.box(lit, (x-.34, y-7.1, z-.34), (x+.34, y-6.45, z+.34), 'glow', rot=(0, s, 0), pivot=(x, y, z)); m.box(b, (x-.46, y-7.4, z-.46), (x+.46, y-7.0, z+.46), 'copper', rot=(0, s, 0), pivot=(x, y, z))
+def thrower_core(m, b, lit, o):
+    """Lightning thrower: a caged bolt above a drum with twice the charge."""
+    x, y, z = o; m.box(b, (x-.45, y-4.7, z-1.4), (x+.45, y-.4, z+1.4), 'dark')
+    P = [(-.5, .5), (-1.3, -.75), (-1.75, .35), (-2.7, -.6), (-3.1, .7), (-4.5, -.2)]
+    for (y0, z0), (y1, z1) in zip(P, P[1:]): bar(m, lit, (y+y0, z+z0), (y+y1, z+z1), 1.3, .34, 'glow', x=x); bar(m, lit, (y+y0, z+z0), (y+y1, z+z1), 1.38, .14, 'core', x=x)
+    cy = y-6.9; n = 10; h = lambda r: r*math.tan(math.pi/n)
+    for r, w, mat, bone in ((1.75, 1.5, 'shell2', b), (1.9, .35, 'copper', b), (1.1, 1.62, 'frame2', b), (.62, 1.7, 'glow', lit), (.3, 1.74, 'core', lit)):
+        for i in range(n//2): j = .004*i; m.box(bone, (x-w+j, cy-h(r), z-r), (x+w-j, cy+h(r), z+r), mat, rot=(360/n*i, 0, 0), pivot=(x, cy, z))
+    for s in (-1, 1):
+        for i in range(n//2): m.box(b, (x+min(s*1.2, s*1.45), cy-h(1.86), z-1.86), (x+max(s*1.2, s*1.45), cy+h(1.86), z+1.86), 'copper2', rot=(360/n*i, 0, 0), pivot=(x, cy, z))
+# the bones that TaCZ shows for the attachment in the ammo slot, by its extended_mag_level
+CORES = {'mag_standard': ('cell_illuminated', pulse_core), 'mag_extended_1': ('cell_scatter_illuminated', scatter_core), 'mag_extended_2': ('cell_lance_illuminated', lance_core), 'mag_extended_3': ('cell_thrower_illuminated', thrower_core)}
+def core(m, n, parent): lit, f = CORES[n]; m.bone(n, parent, CELL); m.bone(lit, n, CELL); f(m, n, lit, CELL)
+
+STOCK = np.array([0, 7.6, REAR+.45])                # where the precision stock is put on
+def precision_stock():
+    """Reaches farther back, with a cheek rest and two gyros that spin in a ring below. Its front is z = 0."""
+    m = Model('precision_stock', dict(MATS), 512); b = 'stock'; m.bone(b); G = 'stock_illuminated'; m.bone(G, b)
+    m.box(b, (-1.3, -4.4, -.35), (1.3, 4.2, .35), 'frame'); m.box(b, (-1.36, 2.2, -.4), (1.36, 2.6, .4), 'copper2'); m.box(b, (-1.36, -2.9, -.4), (1.36, -2.5, .4), 'copper2')
+    m.box(b, (-.95, 1.6, .2), (.95, 3.6, 4.6), 'shell'); m.box(b, (-1.1, 3.4, -2.2), (1.1, 4.35, 4.0), 'rubber'); chamfer(m, b, .95, 4.3, .6, -2.1, 3.9, 'rubber')
+    bar(m, b, (-3.6, .2), (-2.2, 4.6), 1.5, .95, 'shell2'); m.box(b, (-1.0, -4.6, 4.3), (1.0, 4.0, 5.1), 'frame3'); m.box(b, (-1.15, -4.9, 5.0), (1.15, 4.2, 5.75), 'rubber')
+    for i in range(7): m.box(b, (-1.19, -4.5+i*1.2, 5.7), (1.19, -3.9+i*1.2, 5.85), 'frame2')
+    cy, cz, n = -.55, 2.45, 12
+    for r, w, mat, bone in ((1.75, .62, 'copper', b), (1.5, .7, 'dark', b), (1.12, .76, 'glow', G), (.86, .8, 'frame2', b), (.4, .92, 'steel', b), (.2, .97, 'core', G)):
+        h = r*math.tan(math.pi/n)
+        for i in range(n//2): j = .004*i; m.box(bone, (-w+j, cy-h, cz-r), (w-j, cy+h, cz+r), mat, rot=(360/n*i, 0, 0), pivot=(0, cy, cz))
+    both(m, G, .95, 1.0, (2.5, .7), (2.7, 4.0), 'glow'); return m
 
 def tine(m, b, lit, s):
     """One prong of the fork, s = 1 above and -1 below the beam line."""
@@ -100,8 +143,17 @@ def arcs(m):
                 m.box(n, c-h, c+h, 'red_ray', rot=(math.degrees(math.asin(z)), 0, math.degrees(math.atan2(-x, y))), pivot=c)
     return names
 
+LASER = np.array([0, 4.6, -10.4])                    # below the front of the hand guard
+def guidance_laser():
+    """A dish that watches over the storm orb, with the laser in its middle. Its top is y = 0."""
+    m = Model('guidance_laser', dict(MATS), 512); b = 'laser'; m.bone(b); G = 'laser_illuminated'; m.bone(G, b); c = -1.35
+    m.box(b, (-.7, -.4, -1.3), (.7, .1, 1.3), 'frame2'); m.box(b, (-.95, -2.0, -1.1), (.95, -.35, 1.5), 'shell'); m.box(b, (-1.02, -1.6, -.6), (1.02, -1.45, 1.2), 'copper2'); m.box(b, (-.7, -2.2, -.8), (.7, -1.95, 1.2), 'frame3')
+    m.cyl(b, 0, c, 1.0, -1.9, -1.05, 'copper', 12); m.cyl(b, 0, c, .84, -1.98, -1.85, 'dark', 12); m.cyl(b, 0, c, .3, -2.5, -1.9, 'steel', 8); m.cyl(G, 0, c, .17, -2.56, -2.45, 'core', 8)
+    for a in range(0, 360, 60): m.box(G, (-.07, c+.48, -2.0), (.07, c+.74, -1.95), 'glow', rot=(0, 0, a), pivot=(0, c, 0))
+    both(m, G, .93, .99, (-1.2, -.3), (-.95, 1.1), 'glow'); m.bone('laser_beam', None, (0, c, -2.6)); return m
+
 def ssiar():
-    m = Gun('ssiar', dict(MATS), 1024); m.bone('root', None, (0, 7, 1)); m.bone('gun', 'root', (0, 7, 1)); b = 'body'; m.bone(b, 'gun', (0, B, 0)); G = 'body_illuminated'; m.bone(G, b, (0, B, 0))
+    m = Gun('ssiar', dict(MATS), 2048); m.bone('root', None, (0, 7, 1)); m.bone('gun', 'root', (0, 7, 1)); b = 'body'; m.bone(b, 'gun', (0, B, 0)); G = 'body_illuminated'; m.bone(G, b, (0, B, 0))
     # ---- fork
     for n, s in (('tine_top', 1), ('tine_low', -1)): m.bone(n, 'gun', (0, B+s*1.8, -8.8)); m.bone(n+'_illuminated', n, (0, B, -8.8)); tine(m, n, n+'_illuminated', s)
     m.box(b, (-1.55, 6.3, -9.2), (1.55, 12.6, -6.2), 'frame'); m.box(b, (-1.7, 6.7, -8.7), (1.7, 12.25, -7.9), 'frame3'); m.cyl(b, 0, B, .95, -10.0, -9.1, 'copper', 12); m.cyl(b, 0, B, .55, -10.3, -9.9, 'frame2', 8); m.cyl(G, 0, B, .3, -10.4, -10.25, 'core', 8)
@@ -136,7 +188,9 @@ def ssiar():
     # housing of the counter that faces the shooter
     both(m, b, 1.5, 1.62, (9.2, 10.4), (10.6, 11.0), 'copper2'); m.box(b, (-1.0, 12.0, 5.4), (1.0, 12.9, 9.4), 'frame'); m.box(b, (-.85, 12.2, 9.35), (.85, 12.85, 9.5), 'dark')
     # ---- the cell
-    m.bone('cell', 'gun', CELL, (LEAN, 0, 0)); m.bone('cell_illuminated', 'cell', CELL); cell(m, 'cell', 'cell_illuminated', CELL)
+    m.bone('cell', 'gun', CELL, (LEAN, 0, 0)); cell(m, 'cell', CELL)
+    for n in CORES: core(m, n, 'cell')
+    m.bone('stock_pos', 'gun', STOCK); m.bone('laser_pos', 'gun', LASER)
     # ---- rail and sights
     m.box(b, (-.8, 12.4, -7.6), (.8, TOP-.3, 5.6), 'frame'); rail(m, b, TOP, -7.4, 5.4)
     y = TOP; i_ = 'sight'; m.bone(i_, 'gun', (0, y, 0)); m.box(i_, (-.5, y-.1, 3.9), (.5, y+.25, 4.8), 'frame2'); m.box(i_, (-.5, y-.1, -7.2), (.5, y+.25, -6.3), 'frame2')
@@ -154,7 +208,7 @@ def ssiar():
     m.bone('lefthand', 'root', (-6, 19, 0)); m.bone('lefthand_pos', 'lefthand', (0, 8, 0)); m.bone('righthand', 'root', (6, 19, 0)); m.bone('righthand_pos', 'righthand', (0, 8, 0)); m.bone('constraint', 'root', (0, 9.6, -2))
     m.bone('positioning'); m.bone('fixed', 'positioning', (1.0, 7.0, -4.0), (0, 90, 0)); m.bone('ground', 'positioning', (0, 3.4, -3)); m.bone('thirdperson_hand', 'positioning', (0, 3.6, 3.2))
     m.bone('view'); m.bone('iron_view', 'view', (0, TOP+1.02, 16)); m.bone('idle_view', 'view', IDLE)
-    for n, p_, ro in (('refit_view', (38, 7, -4), (0,89.9,0)), ('refit_scope_view', (13,19,13), (0,40,0)), ('refit_muzzle_view', (24,10,-20), (0,90,0))): m.bone(n, 'view', p_, ro)
+    for n, p_, ro in (('refit_view', (38, 7, -4), (0,89.9,0)), ('refit_scope_view', (13,19,13), (0,40,0)), ('refit_muzzle_view', (24,10,-20), (0,90,0)), ('refit_extended_mag_view', (17,3.5,2), (-8,65,0)), ('refit_stock_view', (18,10,18), (8,60,0)), ('refit_laser_view', (15,3,-17), (-6,120,0))): m.bone(n, 'view', p_, ro)
     m.bone('camera', None, IDLE); return m
 
 if __name__ == '__main__':

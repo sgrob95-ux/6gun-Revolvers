@@ -1,8 +1,11 @@
 package stonesarsenal.ssiar;
 
+import net.minecraft.core.Direction;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -12,13 +15,15 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import stonesarsenal.StonesArsenal;
 import stonesarsenal.ssiar.client.ChargeHum;
+import stonesarsenal.ssiar.client.LightningRenderer;
 import stonesarsenal.ssiar.client.ShockwaveRenderer;
 
+import java.util.List;
 import java.util.Optional;
 
-/** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum, and where a red orb went off. */
+/** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum, where a red orb went off, and what the lightning thrower does. */
 public final class SsiarNetwork {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(StonesArsenal.ID, "ssiar"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     public enum Action {
@@ -32,6 +37,13 @@ public final class SsiarNetwork {
     }
 
     private record Wave(double x, double y, double z) {
+    }
+
+    /** This player's lightning thrower fires right now. */
+    private record Stream(int player) {
+    }
+
+    private record Arcs(List<List<LightningThrower.Landing>> lanes) {
     }
 
     private SsiarNetwork() {
@@ -57,6 +69,34 @@ public final class SsiarNetwork {
             context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.start(new Vec3(message.x, message.y, message.z))));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(3, Stream.class, (message, buffer) -> buffer.writeVarInt(message.player), buffer -> new Stream(buffer.readVarInt()), (message, context) -> {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LightningRenderer.stream(message.player)));
+            context.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(4, Arcs.class, SsiarNetwork::write, SsiarNetwork::read, (message, context) -> {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LightningRenderer.arcs(message.lanes)));
+            context.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    private static void write(Arcs arcs, FriendlyByteBuf buffer) {
+        buffer.writeCollection(arcs.lanes, (out, lane) -> out.writeCollection(lane, (to, landing) -> {
+            to.writeVector3f(landing.at().toVector3f());
+            to.writeEnum(landing.face());
+        }));
+    }
+
+    private static Arcs read(FriendlyByteBuf buffer) {
+        return new Arcs(buffer.readList(in -> in.readList(from -> new LightningThrower.Landing(new Vec3(from.readVector3f()), from.readEnum(Direction.class)))));
+    }
+
+    /** The shooter's own game knows it already. */
+    static void sendStream(Player shooter) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> shooter), new Stream(shooter.getId()));
+    }
+
+    static void sendArcs(Player shooter, List<List<LightningThrower.Landing>> lanes) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> shooter), new Arcs(lanes));
     }
 
     public static void send(Action action) {

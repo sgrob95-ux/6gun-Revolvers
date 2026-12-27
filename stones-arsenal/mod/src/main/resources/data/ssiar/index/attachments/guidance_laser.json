@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.attachment.guidance_laser.name",
+  "tooltip": "ssiar.attachment.guidance_laser.desc",
+  "display": "ssiar:guidance_laser_display",
+  "data": "ssiar:guidance_laser_data",
+  "type": "laser",
+  "sort": 1024
+}

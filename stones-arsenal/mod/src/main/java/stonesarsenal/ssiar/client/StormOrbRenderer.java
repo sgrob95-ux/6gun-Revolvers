@@ -20,8 +20,8 @@ import java.util.Random;
 /** Draws a storm orb out of light alone: soft discs that face the camera, bolts that dance around it and bolts to whatever it strikes. */
 public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
     private static final int SIDES = 20;
-    private static final float[] WHITE = {0.88F, 0.96F, 1};
-    private static final float[] BLUE = {0.16F, 0.5F, 1};
+    static final float[] WHITE = {0.88F, 0.96F, 1};
+    static final float[] BLUE = {0.16F, 0.5F, 1};
     private static final float[] RED_WHITE = {1, 0.8F, 0.72F};
     private static final float[] RED = {1, 0.07F, 0.04F};
     /** Ticks from one shape of the lightning to the next. */
@@ -67,12 +67,12 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         pose.popPose();
     }
 
-    private static Vec3 direction(Random random) {
+    static Vec3 direction(Random random) {
         return new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
     }
 
     /** Bright in the middle and clear at the edge. */
-    private static void disc(VertexConsumer out, Matrix4f matrix, float radius, float[] color, float alpha, float z) {
+    static void disc(VertexConsumer out, Matrix4f matrix, float radius, float[] color, float alpha, float z) {
         for (int i = 0; i < SIDES; i++) {
             float a = Mth.TWO_PI * i / SIDES;
             float b = Mth.TWO_PI * (i + 1) / SIDES;
@@ -90,7 +90,7 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
     }
 
     /** A jagged line of light from a to b, once wide and colored and once thin and almost white. */
-    private static void bolt(VertexConsumer out, Matrix4f matrix, Vec3 a, Vec3 b, Vec3 eye, float width, int parts, double jag, Random random, float[] color, float[] core) {
+    static void bolt(VertexConsumer out, Matrix4f matrix, Vec3 a, Vec3 b, Vec3 eye, float width, int parts, double jag, Random random, float[] color, float[] core) {
         Vec3 from = a;
         for (int i = 1; i <= parts; i++) {
             Vec3 to = a.lerp(b, i / (double) parts);
@@ -103,7 +103,7 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         }
     }
 
-    private static void ribbon(VertexConsumer out, Matrix4f matrix, Vec3 a, Vec3 b, Vec3 eye, float width, float[] color, float alpha) {
+    static void ribbon(VertexConsumer out, Matrix4f matrix, Vec3 a, Vec3 b, Vec3 eye, float width, float[] color, float alpha) {
         Vec3 side = b.subtract(a).cross(eye.subtract(a)).normalize().scale(width);
         vertex(out, matrix, a.subtract(side), color, alpha);
         vertex(out, matrix, a.add(side), color, alpha);

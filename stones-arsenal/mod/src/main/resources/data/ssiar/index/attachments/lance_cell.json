@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.attachment.lance_cell.name",
+  "tooltip": "ssiar.attachment.lance_cell.desc",
+  "display": "ssiar:lance_cell_display",
+  "data": "ssiar:lance_cell_data",
+  "type": "extended_mag",
+  "sort": 1021
+}

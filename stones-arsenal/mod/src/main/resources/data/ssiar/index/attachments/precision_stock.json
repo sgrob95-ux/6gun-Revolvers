@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.attachment.precision_stock.name",
+  "tooltip": "ssiar.attachment.precision_stock.desc",
+  "display": "ssiar:precision_stock_display",
+  "data": "ssiar:precision_stock_data",
+  "type": "stock",
+  "sort": 1023
+}

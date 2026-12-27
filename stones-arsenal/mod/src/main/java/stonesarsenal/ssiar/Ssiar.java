@@ -4,14 +4,17 @@ import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.GunReloadEvent;
 import com.tacz.guns.api.event.common.GunShootEvent;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.attachment.AttachmentType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -25,6 +28,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import stonesarsenal.bipod.BipodHandler;
 import stonesarsenal.ssiar.client.SsiarClient;
 
 import java.util.HashMap;
@@ -36,6 +40,7 @@ public final class Ssiar {
     /** Namespace of its resources. Guns in existing worlds are saved under this name, so it must stay. */
     public static final String ID = "ssiar";
     public static final ResourceLocation RIFLE = new ResourceLocation(ID, "ssiar");
+    private static final ResourceLocation GUIDANCE_LASER = new ResourceLocation(ID, "guidance_laser");
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
     public static final int COST = 10;
     /** Until the orb can be launched, and how much longer it grows while the key is held: RELEASE and FULL in guns/ssiar/anims.py. */
@@ -61,6 +66,8 @@ public final class Ssiar {
     public static final RegistryObject<SoundEvent> RED_BURST = sound("red_burst");
     private static final RegistryObject<SoundEvent> SURGE = sound("surge");
     private static final RegistryObject<SoundEvent> CHARGE_FULL = sound("charge_full");
+    /** Goes round while the lightning thrower fires, see client/StreamSound. */
+    public static final RegistryObject<SoundEvent> STREAM = sound("stream");
     static final RegistryObject<SoundEvent> LAUNCH = sound("orb_launch");
     static final RegistryObject<SoundEvent> ZAP = sound("orb_zap");
     static final RegistryObject<SoundEvent> BURST = sound("orb_burst");
@@ -93,6 +100,9 @@ public final class Ssiar {
         SOUNDS.register(bus);
         SsiarNetwork.register();
         MinecraftForge.EVENT_BUS.register(Ssiar.class);
+        BipodHandler.add(BipodHandler.Bipod.restOnly(ID, Ssiar::isSsiar));
+        MinecraftForge.EVENT_BUS.register(Cell.class);
+        MinecraftForge.EVENT_BUS.register(LightningThrower.class);
         MinecraftForge.EVENT_BUS.register(Shockwave.class);
         MinecraftForge.EVENT_BUS.register(DeadZones.class);
         MinecraftForge.EVENT_BUS.register(SoftLanding.class);
@@ -110,6 +120,18 @@ public final class Ssiar {
         IGunOperator operator = IGunOperator.fromLivingEntity(player);
         return isSsiar(player.getMainHandItem()) && player.isAlive() && !player.isSpectator() && !operator.getSynReloadState().getStateType().isReloading()
                 && operator.getSynDrawCoolDown() == 0 && operator.getSynMeleeCoolDown() == 0;
+    }
+
+    /** With the guidance laser in the laser slot a storm orb flies to where its shooter points. */
+    static boolean hasGuidance(ItemStack stack) {
+        return isSsiar(stack) && GUIDANCE_LASER.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.LASER));
+    }
+
+    /** Nobody whom the shooter's lightning should hurt: the shooter, their mount, team and pets, and players they may not fight. */
+    static boolean isFriend(Entity shooter, Entity entity) {
+        return entity == shooter || entity.isPassengerOfSameVehicle(shooter) || shooter.isAlliedTo(entity)
+                || entity instanceof OwnableEntity pet && shooter.getUUID().equals(pet.getOwnerUUID())
+                || entity instanceof Player other && shooter instanceof Player player && !player.canHarmPlayer(other);
     }
 
     public static boolean hasRounds(Player player) {
