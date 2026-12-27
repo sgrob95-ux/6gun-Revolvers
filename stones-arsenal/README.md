@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.25.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.26.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -26,6 +26,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | Mossberg 590 (12 gauge) | no | every shell is live or a blank, and a blank only clicks |
 | SIG M250 Enhanced LMG (6.8x51mm) | yes | bipod on blocks or while crawling, overheats, pushes you back |
 | SIG M250 (Creative) | yes | never overheats or pushes back, no recipe |
+| MG3 (.308) | no | fully automatic, up to 1300 rounds a minute from a 120-round belt drum; bipod on blocks or while crawling, and it fits the M500's tripod; the hot barrel is changed for a new one |
 | M150 Sniper Rifle (150 caliber) | no | one round, then reload, or 8 with the sideways magazine; bipod on blocks or while crawling; 200 damage, 500 to the head |
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod, and a tripod to set it up on; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
@@ -44,6 +45,17 @@ Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Tripl
 - It takes TaCZ's pistol sights.
 - Made at the gun smith table from 28 iron and 4 gold.
 
+### MG3
+The German machine gun, with the belt drum on the left and a bipod that folds back under the barrel.
+
+- **Firing:** fully automatic only, up to 1300 rounds a minute. 9 damage up to 50 blocks and less beyond, 1.5 times as much to the head, through up to 2 targets. TaCZ's own .308 rounds. From the hip it scatters a lot, so rest it on something.
+- **Bipod:** built in. Lie down, or stand or crouch still behind a block that the legs can stand on. It then is four times as accurate and has about a fifth of the recoil.
+- **Tripod:** right-click the [tripod of the M500](#m500-anti-tripod-rifle) with the MG3 in your hand. Its spread is ten times smaller there.
+- **Barrel:** it gets hot and starts to glow. After 100 rounds without a pause it is too hot to go on, and it is pulled out and changed for a new one, which takes 3.7 seconds. Short bursts let it cool down by itself.
+- **Reload:** 120 rounds, or 150, 200 and 300 with TaCZ's extended magazines. The cover goes up and a new drum is hung on. 4.65 seconds, or 6 when empty.
+- It takes the M150's 1-48x Thermal Scope and TaCZ's scopes and sights.
+- Made at the gun smith table from 144 iron, 16 gold, 4 diamonds, 4 blaze rods and 4 logs.
+
 ### M150 Sniper Rifle
 - **Bipod:** built in. Lie down, or stand or crouch still behind a block that the legs can stand on. It then is three times as accurate (200% more), kicks less and does not push you back.
 - **1-48x Thermal Scope:** an attachment that also fits the M500 and the Modular Rifle. 1x, 2x, 4x, 8x, 16x, 20x, 32x and 48x. While aiming, the mouse wheel zooms in and out, and TaCZ's zoom key (V) goes to the next step. N switches thermal on and off, which can be changed under Controls. The lens shows the distance in blocks, the zoom and the mode.
@@ -60,7 +72,7 @@ A rifle for five-inch shells, made to bring down the tripods of the mod "Ground 
 - **Against everything else:** 1200 damage, 2400 to the head, through any armor and through up to 20 targets in a row.
 - **Tripod:** an item of its own, made at a normal crafting table from an iron block above 5 iron ingots (three in the middle row, two in the corners below). It is in the creative tab "Stone's Arsenal". It takes a tripod to kill a tripod.
   - Sneak and right-click the floor to set it up.
-  - Right-click it with the M500 or the [SSIAR](#ssiar) in your hand to stand behind it. You turn around it in a full circle, aim, fire and reload as usual. The spread is ten times smaller, there is little recoil and nothing pushes you back.
+  - Right-click it with the M500, the [SSIAR](#ssiar) or the [MG3](#mg3) in your hand to stand behind it. You turn around it in a full circle, aim, fire and reload as usual. The spread is ten times smaller, there is little recoil and nothing pushes you back.
   - Sneak to step away. The rifle stays on the tripod, loaded as it was. Right-click with an empty hand, or with a free place in your hotbar, to get behind it again.
   - Sneak and right-click it to take the rifle off, and once more to pick up the tripod.
   - Enough damage breaks it, and both drop. If you die behind it, the rifle drops with your other things.
@@ -190,7 +202,7 @@ He carries every gun of this mod and fights you with all of them.
 
 **Calling him:** make a **Netherite Totem** at a normal crafting table: a diamond block in the middle of the top row as its head, three netherite ingots across the middle row and one below the middle. Right-click the ground with it, somewhere with open sky. He does not come on peaceful difficulty, or while another one is within 160 blocks. He needs a few seconds to go through all of his guns before he starts, and takes no damage until then.
 
-- **Guns:** he scrolls to one that suits the distance to you: shotguns up close, then revolvers, the USP Match, the M250s, the modular rifle and the SSIAR, and the M202, the M150 and the M500 from far away. He keeps moving nearer and farther away, so all of them come up. The bar at the top of the screen names the gun and the attachment he has just changed.
+- **Guns:** he scrolls to one that suits the distance to you: shotguns up close, then revolvers, the USP Match, the M250s, the MG3, the modular rifle and the SSIAR, and the M202, the M150 and the M500 from far away. He keeps moving nearer and farther away, so all of them come up. The bar at the top of the screen names the gun and the attachment he has just changed.
 - **Attachments:** he changes them in the middle of the fight: sights, muzzles, grips, magazines, the under-barrel weapons, and the cells of the SSIAR. The launchers on his back change theirs as well.
 - **On his back** he wears the Gun Harness with the Swarm-32 and the mortar, and fires them while he shoots. An orange ring on the ground shows where the mortar comes down. Hiding behind a wall makes him use it more.
 - **Red line and a beep:** he takes aim with a sniper rifle, the M202 or an M250. The line stops following you just before the shot, so step aside then.

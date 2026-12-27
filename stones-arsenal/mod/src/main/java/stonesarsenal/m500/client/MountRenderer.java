@@ -24,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import stonesarsenal.m500.M500;
 import stonesarsenal.m500.Mount;
 import stonesarsenal.m500.MountEntity;
+import stonesarsenal.mg3.Mg3;
 import stonesarsenal.ssiar.Ssiar;
 
 /** Draws the tripod and the rifle on it, also while somebody holds it: see ItemInHandLayerMixin. The model is made by guns/m500/tripod.py. */
@@ -32,8 +33,8 @@ public final class MountRenderer extends EntityRenderer<MountEntity> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(M500.ID, "textures/entity/tripod.png");
     /** Size of the rifle, the same as in a player's hands, and the place in its model that sits in the cradle. */
     private static final float SCALE = 0.75F;
-    private static final float BORE = 8.5F, BORE_SSIAR = 9.6F;
-    private static final float TRUNNION = -6.5F, TRUNNION_SSIAR = -14.2F;
+    private static final float BORE = 8.5F, BORE_SSIAR = 9.6F, BORE_MG3 = 9.4F;
+    private static final float TRUNNION = -6.5F, TRUNNION_SSIAR = -14.2F, TRUNNION_MG3 = -12.5F;
     /** The column rises when the rifle points up, so that the stock stays near the shoulder. */
     private static final float LIFT = 0.9F;
     private static final float LIFT_MIN = -0.12F;
@@ -81,7 +82,8 @@ public final class MountRenderer extends EntityRenderer<MountEntity> {
         pose.mulPose(Axis.XP.rotationDegrees(-pitch));
         pose.scale(SCALE, SCALE, SCALE);
         boolean ssiar = Ssiar.isSsiar(rifle);
-        pose.translate(0, -(ssiar ? BORE_SSIAR : BORE) / 16, -(ssiar ? TRUNNION_SSIAR : TRUNNION) / 16);
+        boolean mg3 = Mg3.isMg3(rifle);
+        pose.translate(0, -(ssiar ? BORE_SSIAR : mg3 ? BORE_MG3 : BORE) / 16, -(ssiar ? TRUNNION_SSIAR : mg3 ? TRUNNION_MG3 : TRUNNION) / 16);
         // TaCZ keeps the time of the last shot, for the flash at the muzzle, with the one who holds the gun
         ThirdPersonMuzzleParticleManager.currentEntity = shooter;
         MuzzleFlashRender.isSelf = ShellRender.isSelf = shooter != null && shooter == minecraft.player;

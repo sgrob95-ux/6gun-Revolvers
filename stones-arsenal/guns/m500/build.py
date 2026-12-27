@@ -63,8 +63,8 @@ w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('M500 Sniper'), f'pa
   f'{NS}.gun.m500.name': 'M500 Anti-Tripod Rifle', f'{NS}.gun.m500.desc': 'One 500 caliber shell at a time. Lie down, rest it on a block or put it on its tripod, or it throws you back. Bursts the shield of a tripod.',
   f'{NS}.ammo.500cal.name': '§6500 Caliber', f'{NS}.bipod.down': 'Bipod down', f'{NS}.bipod.up': 'Bipod up',
   f'item.{NS}.tripod': 'M500 Tripod', f'entity.{NS}.tripod': 'M500 Tripod', f'{NS}.tripod.joke': 'It takes a tripod to kill a tripod.',
-  f'{NS}.tripod.tip.place': '%s + %s on the floor: set it up', f'{NS}.tripod.tip.mount': '%s on it with the M500 or the SSIAR: stand behind it', f'{NS}.tripod.tip.leave': '%s: step away, the rifle stays on it', f'{NS}.tripod.tip.take': '%s + %s on it: take the rifle, then the tripod',
-  f'{NS}.tripod.sneak': 'Hold %s to set it up on the floor', f'{NS}.tripod.floor': 'It needs a flat floor to stand on', f'{NS}.tripod.room': 'There is not enough room here', f'{NS}.tripod.empty': 'Right-click it with the M500 or the SSIAR in your hand', f'{NS}.tripod.hand': 'You need a free place in your hotbar'})
+  f'{NS}.tripod.tip.place': '%s + %s on the floor: set it up', f'{NS}.tripod.tip.mount': '%s on it with the M500, the SSIAR or the MG3: stand behind it', f'{NS}.tripod.tip.leave': '%s: step away, the rifle stays on it', f'{NS}.tripod.tip.take': '%s + %s on it: take the rifle, then the tripod',
+  f'{NS}.tripod.sneak': 'Hold %s to set it up on the floor', f'{NS}.tripod.floor': 'It needs a flat floor to stand on', f'{NS}.tripod.room': 'There is not enough room here', f'{NS}.tripod.empty': 'Right-click it with the M500, the SSIAR or the MG3 in your hand', f'{NS}.tripod.hand': 'You need a free place in your hotbar'})
 arsenal.pack_info(NS)
 L = Image.new('RGBA', (128, 128), (44, 38, 30, 255)); c = crop(side, (122, 60)); L.paste(c, (3, 12), c); im = Image.open(f'{A}/textures/ammo/slot/500cal.png').resize((60, 60), Image.LANCZOS); L.paste(im, (34, 64), im); L.save(f'{A}/textures/pack.png')
 print('files', sum(len(f) for p in (A, D) for _, _, f in os.walk(p)))

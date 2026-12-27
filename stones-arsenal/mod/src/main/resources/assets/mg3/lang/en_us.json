@@ -1,0 +1,8 @@
+{
+  "pack.mg3.name": "MG3 (Stone's Arsenal)",
+  "pack.mg3.desc": "The German MG3, one of the fastest-firing machine guns there are.",
+  "mg3.gun.mg3.name": "MG3",
+  "mg3.gun.mg3.desc": "1300 rounds a minute. Lie down or rest it on a block for the bipod, or set it up on a tripod. After 100 rounds without a pause the barrel has to be changed.",
+  "mg3.bipod.down": "Bipod down",
+  "mg3.bipod.up": "Bipod up"
+}

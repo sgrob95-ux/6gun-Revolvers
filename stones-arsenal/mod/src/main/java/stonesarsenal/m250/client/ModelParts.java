@@ -23,10 +23,7 @@ public final class ModelParts {
 
     public static void install(BedrockGunModel model) {
         for (String side : new String[]{"", "_l"}) {
-            for (int i = 1; i <= GLOW_STEPS; i++) {
-                int step = i;
-                show(model, "heat" + i + side + "_illuminated", stack -> glow(stack) == step);
-            }
+            installGlow(model, side);
             show(model, "extended_mag_default" + side, stack -> attachment(model, AttachmentType.EXTENDED_MAG).isEmpty()
                     || magazineLevel(model) == 0 && M250.bigMagazine(stack) == 0);
         }
@@ -48,6 +45,14 @@ public final class ModelParts {
         for (int i = 1; i <= 3; i++) {
             int level = i;
             show(model, "mag_extended_" + i + "_l", stack -> magazineLevel(model) == level);
+        }
+    }
+
+    /** For models with the bones heat1_illuminated to heat5_illuminated: one of them is shown, depending on how hot the gun is. */
+    public static void installGlow(BedrockGunModel model, String side) {
+        for (int i = 1; i <= GLOW_STEPS; i++) {
+            int step = i;
+            show(model, "heat" + i + side + "_illuminated", stack -> glow(stack) == step);
         }
     }
 

@@ -8,6 +8,7 @@
   "client": ["harness.CapeLayerMixin", "m150.BedrockGunModelMixin", "m150.EntityMixin", "m150.ExternalGunItemVboRendererMixin", "m150.ScopeLensConfigMixin", "m202.EntityBulletRendererMixin",
     "m250.BedrockGunModelMixin", "m250.ExternalGunItemVboRendererMixin", "m250.LocalPlayerShootMixin",
     "m500.AnimationManagerMixin", "m500.ItemInHandLayerMixin",
+    "mg3.BedrockGunModelMixin",
     "modular.BedrockGunModelMixin", "modular.DisplayGunModelInstanceMixin", "modular.ExternalGunItemVboRendererMixin", "modular.GunAttachmentSlotMixin",
     "ssiar.SoundPlayManagerMixin",
     "swarm.BedrockGunModelMixin", "swarm.ExternalGunItemVboRendererMixin"],

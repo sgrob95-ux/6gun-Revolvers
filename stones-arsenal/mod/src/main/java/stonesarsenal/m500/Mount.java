@@ -15,9 +15,10 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import stonesarsenal.ArsenalTab;
 import stonesarsenal.m500.client.MountClient;
+import stonesarsenal.mg3.Mg3;
 import stonesarsenal.ssiar.Ssiar;
 
-/** The tripod of the M500, which holds the SSIAR too. The code calls it a mount, because "tripod" is already what the rifle is made to shoot at. */
+/** The tripod of the M500, which holds the SSIAR and the MG3 too. The code calls it a mount, because "tripod" is already what the rifle is made to shoot at. */
 public final class Mount {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, M500.ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, M500.ID);
@@ -31,7 +32,7 @@ public final class Mount {
 
     /** The guns that can be set up on it. */
     public static boolean fits(ItemStack stack) {
-        return M500.isM500(stack) || Ssiar.isSsiar(stack);
+        return M500.isM500(stack) || Ssiar.isSsiar(stack) || Mg3.isMg3(stack);
     }
 
     static void setup() {

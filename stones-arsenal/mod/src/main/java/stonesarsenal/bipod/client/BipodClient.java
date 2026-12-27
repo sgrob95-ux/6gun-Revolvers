@@ -55,19 +55,24 @@ public final class BipodClient {
 
     /** For models with a bone "bipod" whose children are the legs, folded forward in the model. */
     public static void install(BedrockGunModel model) {
+        install(model, LEGS_DOWN);
+    }
+
+    /** The same for legs that need another turn to stand, for example a negative one if they are folded backward. */
+    public static void install(BedrockGunModel model, float legsDown) {
         model.setFunctionalRenderer("bipod", part -> {
-            placeLegs(part);
+            placeLegs(part, legsDown);
             return null;
         });
     }
 
     /** In first person the animation moves the legs; everywhere else they follow the state of whoever holds the gun. */
-    private static void placeLegs(BedrockPart bipod) {
+    private static void placeLegs(BedrockPart bipod, float legsDown) {
         LivingEntity holder = ThirdPersonMuzzleParticleManager.currentEntity;
         if (holder == null && MuzzleFlashRender.isSelf) {
             return;
         }
-        float angle = holder != null && BipodHandler.isOnLegs(holder) ? LEGS_DOWN : 0;
+        float angle = holder != null && BipodHandler.isOnLegs(holder) ? legsDown : 0;
         for (BedrockPart leg : bipod.children) {
             leg.additionalQuaternion.set(Axis.XP.rotationDegrees(angle));
         }

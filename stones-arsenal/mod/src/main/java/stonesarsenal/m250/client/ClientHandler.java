@@ -5,6 +5,7 @@ import com.tacz.guns.api.item.IGun;
 import stonesarsenal.ArsenalConfig;
 import stonesarsenal.bipod.BipodHandler;
 import stonesarsenal.m250.M250;
+import stonesarsenal.mg3.Mg3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** Blowback and smoke from an overheated barrel. */
+/** Blowback, and smoke from an overheated barrel, also that of the MG3. */
 public final class ClientHandler {
     private static final double GROUND_PUSH = 0.17;
     private static final double AIR_PUSH = 0.045;
@@ -60,12 +61,12 @@ public final class ClientHandler {
     private static void smoke(Minecraft minecraft, Player player) {
         ItemStack stack = player.getMainHandItem();
         String variant = M250.variant(stack);
-        if (variant == null || !IGun.getIGunOrNull(stack).isOverheatLocked(stack) || player.tickCount % 2 != 0) {
+        if (variant == null && !Mg3.isMg3(stack) || !IGun.getIGunOrNull(stack).isOverheatLocked(stack) || player.tickCount % 2 != 0) {
             return;
         }
         Vec3 look = player.getLookAngle();
         Vec3 right = Vec3.directionFromRotation(0, player.getYRot() + 90);
-        for (int side = M250.isAkimbo(variant) ? -1 : 1; side <= 1; side += 2) {
+        for (int side = variant != null && M250.isAkimbo(variant) ? -1 : 1; side <= 1; side += 2) {
             Vec3 at = player.getEyePosition().add(look.scale(1.5 + 0.7 * player.getRandom().nextDouble())).add(right.scale(0.3 * side)).add(0, -0.3, 0);
             minecraft.level.addParticle(ParticleTypes.SMOKE, at.x, at.y, at.z, 0, 0.03, 0);
         }
