@@ -94,6 +94,7 @@ public final class Ssiar {
         SsiarNetwork.register();
         MinecraftForge.EVENT_BUS.register(Ssiar.class);
         MinecraftForge.EVENT_BUS.register(Shockwave.class);
+        MinecraftForge.EVENT_BUS.register(DeadZones.class);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> SsiarClient::setup);
     }
 

@@ -17,7 +17,7 @@ import java.util.Set;
 
 /**
  * What an overcharged {@link StormOrb} leaves behind: a front that runs outwards from the blast. It kills everything alive up to BLAST blocks away
- * and throws everything alive up to REACH blocks away into the air, through walls too. It spares only whoever fired it and what they ride, and it leaves blocks whole.
+ * and throws everything alive up to REACH blocks away into the air, through walls too. It spares only whoever fired it and what they ride, and it leaves blocks whole. Behind it nothing spawns for a while, see {@link DeadZones}.
  * It does not load any land: what is not loaded when the front gets there is not hit.
  */
 public final class Shockwave {
@@ -51,6 +51,7 @@ public final class Shockwave {
 
     static void start(ServerLevel level, StormOrb orb, Vec3 at) {
         WAVES.add(new Shockwave(level, orb, at));
+        DeadZones.add(level, at);
         SsiarNetwork.sendWave(level, at);
     }
 
