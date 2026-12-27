@@ -25,6 +25,10 @@ public final class ArsenalConfig {
             .comment("How much the boss can take. 1 = normal, 2 = the fight takes twice as long. On a server, the server's value counts.")
             .defineInRange("bossToughness", 1.0, 0.1, 10.0);
 
+    public static final ForgeConfigSpec.BooleanValue WHITE_CRATER = COMMON.pop().push("ssiar")
+            .comment("Whether a white storm orb of the SSIAR leaves a crater 1000 blocks across. Craters that are there already stay. On a server, the server's value counts.")
+            .define("whiteCrater", true);
+
     /** config/stonesarsenal-client.toml */
     public static final ForgeConfigSpec.DoubleValue BLOWBACK = CLIENT.push("m250")
             .comment("How hard firing the M250 without its bipod pushes you backwards. 1 = normal, 0 = off.")

@@ -13,6 +13,7 @@ MATS = {
  'steel': dict(c=(126,130,138), n=.02, brush=.03, edge=.16), 'copper': dict(c=(202,122,74), n=.025, brush=.03, edge=.16), 'copper2': dict(c=(160,92,56), n=.03, brush=.03, edge=.16),
  'glow': dict(c=(48,140,255), n=.04, edge=0), 'core': dict(c=(200,232,255), n=.02, edge=0),
  'red': dict(c=(255,38,26), n=.03, edge=0), 'red_low': dict(c=(120,14,12), n=.04, edge=0), 'red_core': dict(c=(255,62,44), n=.03, edge=0), 'red_ray': dict(c=(255,168,140), n=.02, edge=0),
+ 'white': dict(c=(214,232,255), n=.015, edge=0), 'white_ray': dict(c=(255,255,255), n=0, edge=0),
  'logo': dict(art=text_art('SSIAR', (168, 206, 240), SHELL)),
 }
 B = 9.6                                             # beam line
@@ -38,7 +39,8 @@ DOT = .02
 # what is hidden like that hangs on a bone of its own that is always STEP times as large, because mods that copy the animations to other views of the player skip a bone that grows more than 16 times
 STEP = 10
 def stepped(m, n, parent, pivot): m.bone(f'grow_{n}', parent, pivot); m.bone(n, f'grow_{n}', pivot)
-ALARM = {'lit': (('glow', 'core'), 'red', .03), 'low': (('shell', 'shell2', 'shell3'), 'red_low', .015), 'high': (('shell', 'shell2', 'shell3'), 'red', .02)}
+ALARM = {'lit': (('glow', 'core'), 'red', .03), 'low': (('shell', 'shell2', 'shell3'), 'red_low', .015), 'high': (('shell', 'shell2', 'shell3'), 'red', .02),
+         'wlit': (('glow', 'core'), 'white_ray', .04), 'whigh': (('shell', 'shell2', 'shell3'), 'white', .025)}       # and white ones for the white charge
 PARTS = {'body': ('body', 'body_illuminated'), 'tine_top': ('tine_top', 'tine_top_illuminated'), 'tine_low': ('tine_low', 'tine_low_illuminated'), 'rotor': ('rotor_illuminated',), 'cell': ('cell', 'cell_illuminated'), 'sight': ('sight_illuminated',)}
 class Gun(Model):
     """Remembers its boxes, so that they can be copied."""
@@ -133,21 +135,21 @@ def tine(m, b, lit, s):
     for x in (-1, 1): lo, hi = Y(1.7, 1.95); m.box(lit, (x*1.12, lo, -16.1), (x*1.18, hi, -12.4), 'glow')
     lo, hi = Y(.92, 1.02); m.box(lit, (-.3, lo, TIP+1.2), (.3, hi, -8.9), 'glow')
 
-ARCS = 18
-def arcs(m):
+ARCS, WHITE_ARCS = 18, 28
+def arcs(m, kind='arc', count=ARCS, mats=('red', 'red_ray'), seed=12, off=10, big=1):
     """Jagged bolts that jump off the rifle and the orb while it is overcharged, hidden at rest like the rest of the warning."""
-    rng = np.random.default_rng(12); names = []; P = np.array([0, B, 1.])
-    for i in range(ARCS):
-        n = f'arc_{i}_illuminated'; stepped(m, n, 'gun', P); names.append(n); s = 1 if i % 2 else -1; far = i % 3 == 2
-        if far: way = rng.normal(0, 1, 3)+(0, 0, .5); way /= np.linalg.norm(way); at = ORB+way*10; size = 2.1       # off the orb, which is about this large by then
-        else: way = np.array([s*rng.uniform(.6, 1), rng.uniform(-.7, 1), rng.uniform(-.8, .8)]); way /= np.linalg.norm(way); at = np.array([s*1.5, rng.uniform(6.5, 12), rng.uniform(-6, 10)]); size = 1
+    rng = np.random.default_rng(seed); names = []; P = np.array([0, B, 1.])
+    for i in range(count):
+        n = f'{kind}_{i}_illuminated'; stepped(m, n, 'gun', P); names.append(n); s = 1 if i % 2 else -1; far = i % 3 == 2
+        if far: way = rng.normal(0, 1, 3)+(0, 0, .5); way /= np.linalg.norm(way); at = ORB+way*off; size = 2.1*big       # off the orb, which is about this large by then
+        else: way = np.array([s*rng.uniform(.6, 1), rng.uniform(-.7, 1), rng.uniform(-.8, .8)]); way /= np.linalg.norm(way); at = np.array([s*1.5, rng.uniform(6.5, 12), rng.uniform(-6, 10)]); size = big
         for k in range(7):          # out, and bent back at the end
             d = way*(1-.1*k)+rng.normal(0, .42, 3); d /= np.linalg.norm(d); L = rng.uniform(1.3, 2.6)*size; to = at+d*L; mid = (at+to)/2; x, y, z = d*(1, -1, 1); w = (.17-.015*k)*size
             rot = (math.degrees(math.asin(z)), 0, math.degrees(math.atan2(-x, y))); h = np.array([w, L/2+w*.7, w])*DOT; c = P+(mid-P)*DOT
-            m.box(n, c-h, c+h, 'red_ray' if k % 2 else 'red', rot=rot, pivot=c); at = to
+            m.box(n, c-h, c+h, mats[k % 2], rot=rot, pivot=c); at = to
             if k in (2, 4):         # a side branch
                 q = d+rng.normal(0, .9, 3); q /= np.linalg.norm(q); l = L*.8; c = P+(at+q*l/2-P)*DOT; x, y, z = q*(1, -1, 1); h = np.array([w*.7, l/2, w*.7])*DOT
-                m.box(n, c-h, c+h, 'red_ray', rot=(math.degrees(math.asin(z)), 0, math.degrees(math.atan2(-x, y))), pivot=c)
+                m.box(n, c-h, c+h, mats[1], rot=(math.degrees(math.asin(z)), 0, math.degrees(math.atan2(-x, y))), pivot=c)
     return names
 
 LASER = np.array([0, 4.6, -10.4])                    # below the front of the hand guard
@@ -172,6 +174,20 @@ def surge_grip():
         while k-.3 > y+.2: column(G, z, .6, k-.28, k, 'glow'); column(b, z, .66, k-.5, k-.3, 'copper'); k -= .55
     bar(m, b, (-3.5, -1.55), (-2.35, 1.6), 1.5, .42, 'shell2'); bar(m, b, (-3.72, -1.6), (-2.57, 1.65), 1.2, .16, 'rubber')
     m.box(b, (-.7, -3.6, -2.0), (.7, -.5, -1.72), 'shell2'); m.box(G, (-.12, -3.0, -2.04), (.12, -.9, -1.98), 'core'); return m
+
+def quiet_storm():
+    """The silencer: a clamp that closes the fork, and an eight-sided barrel of coils in front of it that swallows the noise and feeds it back into the charge. Its origin is on the beam line at the tips of the tines."""
+    m = Model('quiet_storm', dict(MATS), 512); b = 'muzzle'; m.bone(b); G = 'muzzle_illuminated'; m.bone(G, b); tube = lambda r, t, z0, z1, mat, n=8, bone=b: ring(m, bone, 0, 0, r, t, z0, z1, mat, n)
+    for s in (-1, 1):                               # jaws around both tips
+        lo, hi = sorted((s*1.2, s*2.55)); m.box(b, (-1.0, lo, -.5), (1.0, hi, 1.7), 'frame'); m.box(b, (-1.08, lo+.2, .2), (1.08, hi-.2, .55), 'copper2'); m.box(b, (-.7, min(s*2.45, s*2.75), -.3), (.7, max(s*2.45, s*2.75), 1.5), 'shell3')
+        bar(m, b, (s*2.35, -.3), (s*1.6, -1.7), 1.3, .5, 'shell2')
+        m.box(b, (s*.78, -1.4, -.7), (s*1.3, 1.4, .1), 'frame3')
+    tube(1.75, .45, -1.5, -.6, 'shell'); tube(1.62, .3, -8.4, -1.4, 'frame', 8); tube(1.86, .3, -1.9, -1.5, 'copper')
+    for i in range(4):                              # coils with the charge showing between them
+        z = -2.6-i*1.35; tube(1.7, .12, z-.38, z+.12, 'glow', 8, G); tube(1.88, .34, z-.86, z-.38, 'copper' if i % 2 else 'copper2')
+    for a in range(45, 360, 90): m.box(b, (-.42, 1.72, -7.6), (.42, 2.08, -1.7), 'shell', rot=(0, 0, a), pivot=(0, 0, 0)); m.box(b, (-.3, 2.02, -7.0), (.3, 2.16, -2.3), 'shell3', rot=(0, 0, a), pivot=(0, 0, 0))
+    tube(1.95, .7, -8.5, -7.6, 'shell'); tube(1.6, .5, -8.9, -8.4, 'copper'); tube(1.12, .2, -8.95, -8.3, 'dark', 8); tube(.98, .08, -8.86, -8.7, 'core', 8, G)
+    m.bone('muzzle_flash', None, (0, 0, -9.4)); return m
 
 SY = 2.35                                           # line of sight of the scope over the rail, as on the M150's, so that the eye comes to the same place
 def storm_scope():
@@ -263,11 +279,11 @@ def ssiar():
     o = 'orb_illuminated'; stepped(m, o, 'gun', NEST); k = SPECK
     for g in ((0, 0, 0), (45, 0, 0), (0, 45, 0), (0, 0, 45)): m.box(o, NEST-k, NEST+k, 'core', rot=g, pivot=NEST)
     for g in ((20, 0, 30), (70, 0, 100), (110, 40, 60), (150, 10, 10), (40, 0, 150)): m.box(o, NEST-np.array([.09, 2.1, .09])*k, NEST+np.array([.09, 2.1, .09])*k, 'glow', rot=g, pivot=NEST)
-    for o, mat, ray in (('orb_red_illuminated', 'red_core', 'red_ray'), *((f'orb_shade_{i}_illuminated', f'shade_core_{i}', f'shade_ray_{i}') for i in range(SHADES))):
+    for o, mat, ray in (('orb_red_illuminated', 'red_core', 'red_ray'), ('orb_white_illuminated', 'white_ray', 'white'), *((f'orb_shade_{i}_illuminated', f'shade_core_{i}', f'shade_ray_{i}') for i in range(SHADES))):
         stepped(m, o, 'gun', NEST)
         for g in ((0, 0, 0), (45, 0, 0), (0, 45, 0), (0, 0, 45)): m.box(o, NEST-k, NEST+k, mat, rot=g, pivot=NEST)
         for g in ((20, 0, 30), (70, 0, 100), (110, 40, 60), (150, 10, 10), (40, 0, 150), (80, 20, 20), (10, 60, 75)): m.box(o, NEST-np.array([.07, 1.9, .07])*k, NEST+np.array([.07, 1.9, .07])*k, ray, rot=g, pivot=NEST)
-    m.alarm = {**alarm(m), 'arc': arcs(m)}
+    m.alarm = {**alarm(m), 'arc': arcs(m), 'warc': arcs(m, 'warc', WHITE_ARCS, ('white', 'white_ray'), 31, 12, 1.5)}
     m.bone('scope_pos', 'gun', (0, TOP, .4)); m.bone('muzzle_pos', 'gun', (0, B, TIP)); m.bone('muzzle_flash', 'gun', (0, B, TIP-.8)); m.bone('ammo_text', 'gun', (0, 12.32, 9.52))
     m.bone('lefthand', 'root', (-6, 19, 0)); m.bone('lefthand_pos', 'lefthand', (0, 8, 0)); m.bone('righthand', 'root', (6, 19, 0)); m.bone('righthand_pos', 'righthand', (0, 8, 0)); m.bone('constraint', 'root', (0, 9.6, -2))
     m.bone('positioning'); m.bone('fixed', 'positioning', (1.0, 7.0, -4.0), (0, 90, 0)); m.bone('ground', 'positioning', (0, 3.4, -3)); m.bone('thirdperson_hand', 'positioning', (0, 3.6, 3.2))

@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.attachment.quiet_storm.name",
+  "tooltip": "ssiar.attachment.quiet_storm.desc",
+  "display": "ssiar:quiet_storm_display",
+  "data": "ssiar:quiet_storm_data",
+  "type": "muzzle",
+  "sort": 1027
+}

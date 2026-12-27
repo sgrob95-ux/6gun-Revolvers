@@ -43,6 +43,7 @@ public final class Ssiar {
     public static final ResourceLocation RIFLE = new ResourceLocation(ID, "ssiar");
     private static final ResourceLocation GUIDANCE_LASER = new ResourceLocation(ID, "guidance_laser");
     private static final ResourceLocation SURGE_GRIP = new ResourceLocation(ID, "surge_grip");
+    private static final ResourceLocation SILENCER = new ResourceLocation(ID, "quiet_storm");
     public static final ResourceLocation SCOPE = new ResourceLocation(ID, "storm_scope");
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
     private static final int COST = 10, GRIP_COST = 1;
@@ -50,12 +51,18 @@ public final class Ssiar {
     static final int GRIP_POWER = 2;
     /** How many times as fast an orb grows and overcharges with the surge grip: FAST in guns/ssiar/anims.py. */
     private static final float GRIP_SPEED = 5.6F;
+    /** The same for the silencer. Together with the grip it is both times each other: MUZZLE in guns/ssiar/anims.py. */
+    private static final float SILENCER_SPEED = 2;
     /** Until the orb can be launched, unless the rifle has the surge grip, and how much longer it grows while the key is held: RELEASE and FULL in guns/ssiar/anims.py. */
     public static final int CHARGE_TICKS = 16;
     public static final int FULL_TICKS = 60;
     /** Held for this much longer it is overcharged and turns red. That takes SURGE_TICKS to show, the length of surge() in anims.py. */
     public static final int RED_TICKS = 80;
     public static final int SURGE_TICKS = 10;
+    /** With the silencer a red charge that is held for this much longer turns white. The silencer and the grip make that shorter too. */
+    private static final int WHITE_TICKS = 400;
+    /** Age at which a charge turns red. */
+    public static final int RED_AGE = CHARGE_TICKS + FULL_TICKS + RED_TICKS;
     /** After the launch, until the rifle can do something else again. */
     public static final int RECOVER_TICKS = 14;
     /** Packets do not always arrive in the tick they were sent for, so a launch may come this much early. */
@@ -72,6 +79,12 @@ public final class Ssiar {
     public static final RegistryObject<SoundEvent> ARC = sound("arc");
     public static final RegistryObject<SoundEvent> RED_BURST = sound("red_burst");
     private static final RegistryObject<SoundEvent> SURGE = sound("surge");
+    /** All of these belong to the white charge. The first three go round while it is held. */
+    public static final RegistryObject<SoundEvent> WHITE_ALARM = sound("white_alarm");
+    public static final RegistryObject<SoundEvent> SIREN = sound("siren");
+    public static final RegistryObject<SoundEvent> SYNTH = sound("synth");
+    public static final RegistryObject<SoundEvent> WHITE_BURST = sound("white_burst");
+    private static final RegistryObject<SoundEvent> WHITE_SURGE = sound("white_surge");
     private static final RegistryObject<SoundEvent> CHARGE_FULL = sound("charge_full");
     /** Goes round while the lightning thrower fires, see client/StreamSound. */
     public static final RegistryObject<SoundEvent> STREAM = sound("stream");
@@ -85,6 +98,7 @@ public final class Ssiar {
     private static final class Charge {
         private final ItemStack rifle;
         private final float speed;
+        private final float whiteAge;
         /** See {@link #advance}. */
         private float age;
         /** Ticks since the launch, 0 before it. */
@@ -94,6 +108,7 @@ public final class Ssiar {
         private Charge(ItemStack rifle) {
             this.rifle = rifle;
             this.speed = chargeSpeed(rifle);
+            this.whiteAge = whiteAge(rifle);
         }
     }
 
@@ -117,6 +132,7 @@ public final class Ssiar {
         MinecraftForge.EVENT_BUS.register(DeadZones.class);
         MinecraftForge.EVENT_BUS.register(SoftLanding.class);
         MinecraftForge.EVENT_BUS.register(Aftermath.class);
+        Crater.setup(bus);
         MinecraftForge.EVENT_BUS.register(FireControl.class);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> SsiarClient::setup);
     }
@@ -147,17 +163,27 @@ public final class Ssiar {
     }
 
     public static float chargeSpeed(ItemStack stack) {
-        return hasSurgeGrip(stack) ? GRIP_SPEED : 1;
+        return (hasSurgeGrip(stack) ? GRIP_SPEED : 1) * (hasSilencer(stack) ? SILENCER_SPEED : 1);
     }
 
-    /** Lets a charge grow for one tick. Its age counts in ticks of a rifle without the grip. Once it is red there is nothing left to speed up but what the rifle shows. */
+    /** The silencer makes the shots quiet, charges faster, and lets them turn white. */
+    public static boolean hasSilencer(ItemStack stack) {
+        return isSsiar(stack) && SILENCER.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.MUZZLE));
+    }
+
+    /** Age at which a charge of this rifle turns white, more than it ever gets to without the silencer. */
+    public static float whiteAge(ItemStack stack) {
+        return hasSilencer(stack) ? RED_AGE + WHITE_TICKS / chargeSpeed(stack) : Float.MAX_VALUE;
+    }
+
+    /** Lets a charge grow for one tick. Its age counts in ticks of a rifle without the grip. Once it is red it counts real ticks, as what the rifle shows then takes the same time with every grip. */
     public static float advance(float age, float speed) {
         return age + (isRed(age) ? 1 : speed);
     }
 
     /** With the surge grip a tap goes off at once. */
     public static boolean canLaunch(float age, float speed) {
-        return speed > 1 || age >= CHARGE_TICKS;
+        return speed >= GRIP_SPEED || age >= CHARGE_TICKS;
     }
 
     /** Nobody whom the shooter's lightning should hurt: the shooter, their mount, team and pets, and players they may not fight. */
@@ -227,7 +253,7 @@ public final class Ssiar {
 
     /** Held for so long that it turned red? */
     public static boolean isRed(float age) {
-        return age >= CHARGE_TICKS + FULL_TICKS + RED_TICKS;
+        return age >= RED_AGE;
     }
 
     @SubscribeEvent
@@ -253,15 +279,21 @@ public final class Ssiar {
         } else if (charge.released && canLaunch(charge.age + EARLY_TICKS, charge.speed)) {
             charge.launched = 1;
             SsiarNetwork.sendHum(player, false);
-            launch(player, charge.rifle, power(charge.age), isRed(charge.age + RED_EARLY_TICKS * charge.speed));
+            StormOrb.Heat heat = charge.age + RED_EARLY_TICKS >= charge.whiteAge ? StormOrb.Heat.WHITE : isRed(charge.age + RED_EARLY_TICKS * charge.speed) ? StormOrb.Heat.RED : StormOrb.Heat.BLUE;
+            launch(player, charge.rifle, power(charge.age), heat);
         } else if (reached(before, charge.age, CHARGE_TICKS + FULL_TICKS)) {
             player.level().playSound(null, player, CHARGE_FULL.get(), SoundSource.PLAYERS, 1, 1);
-        } else if (reached(before, charge.age, CHARGE_TICKS + FULL_TICKS + RED_TICKS)) {
+        } else if (reached(before, charge.age, RED_AGE)) {
             player.level().playSound(null, player, SURGE.get(), SoundSource.PLAYERS, 2, 1);
+        } else if (reached(before, charge.age, charge.whiteAge)) {
+            player.level().playSound(null, player, WHITE_SURGE.get(), SoundSource.PLAYERS, 3, 1);
+        }
+        if (charge.launched == 0 && charge.age >= charge.whiteAge && CHARGES.get(player.getUUID()) == charge) {
+            WhiteArcs.tick(player);
         }
     }
 
-    private static void launch(ServerPlayer player, ItemStack stack, float power, boolean red) {
+    private static void launch(ServerPlayer player, ItemStack stack, float power, StormOrb.Heat heat) {
         if (!hasRounds(player)) {
             return;
         }
@@ -269,9 +301,10 @@ public final class Ssiar {
             IGun gun = IGun.getIGunOrNull(stack);
             gun.setCurrentAmmoCount(stack, gun.getCurrentAmmoCount(stack) - cost(stack));
         }
-        StormOrb.launch(player, power, red, hasSurgeGrip(stack) ? GRIP_POWER : 1);
+        StormOrb.launch(player, power, heat, hasSurgeGrip(stack) ? GRIP_POWER : 1);
+        boolean red = heat != StormOrb.Heat.BLUE;
         // deeper for a bigger one
-        player.level().playSound(null, player, LAUNCH.get(), SoundSource.PLAYERS, red ? 4 : 1 + power, red ? 0.6F : 1 - 0.25F * power);
+        player.level().playSound(null, player, LAUNCH.get(), SoundSource.PLAYERS, red ? 4 : 1 + power, heat == StormOrb.Heat.WHITE ? 0.5F : red ? 0.6F : 1 - 0.25F * power);
     }
 
     /** No normal shots and no reload while the orb grows. The shooter's own game has its own timer for that, see SsiarClient. */

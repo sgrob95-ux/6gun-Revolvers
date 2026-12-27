@@ -46,6 +46,50 @@ def alarm():
     """The hum gone bad, with a low buzzer twice a second in step with the red flashes. It goes round like the hum."""
     L = 1.; t = t_(L); w = 2*np.pi*t; hum = sum(a*np.sin(f*w+i) for i, (f, a) in enumerate(((60, 1), (90, .8), (120, .7), (127, .5), (180, .4), (247, .25)))); q = t % .5; gate = np.minimum(1, q/.012)*np.clip((.2-q)/.03, 0, 1)
     buzz = np.tanh(2.2*(np.sin(220*w)+.7*np.sin(330*w)+.4*np.sin(440*w)))*gate; return np.tanh(1.1*hum)*.7+buzz*.5
+def fold(x, L):                   # what rings on beyond the end of a loop goes to its start
+    n = int(SR*L); o = np.zeros(n); np.add.at(o, np.arange(len(x)) % n, x); return o
+def white_alarm():
+    """The bad hum louder, torn, with a buzzer four times a second in step with the white flashes."""
+    L = 1.; t = t_(L); w = 2*np.pi*t; hum = sum(a*np.sin(f*w+i) for i, (f, a) in enumerate(((50, 1), (100, 1), (150, .8), (157, .6), (200, .6), (301, .5), (450, .3)))); q = t % .25; gate = np.minimum(1, q/.008)*np.clip((.13-q)/.02, 0, 1)
+    return np.tanh(2.6*hum)*.6+np.tanh(4*(np.sin(277*w)+.8*np.sin(415*w)+.5*np.sin(554*w)))*gate*.75
+def siren():
+    """An air raid siren of our own: two rotors a fifth apart that wind up and down, with the echo of a town around them. Goes round without a seam."""
+    L = 8.; t = t_(L); up = .5-.5*np.cos(2*np.pi*t/L); f = 205+235*np.minimum(1, up*1.35)**.8; n = np.round(f.mean()*L); f *= n/L/f.mean(); ph = 2*np.pi*np.cumsum(f)/SR
+    horn = lambda p: sum(np.sin(k*p)/k**1.1 for k in range(1, 8)); a = np.tanh(1.3*(horn(ph)+.7*horn(1.5*ph) if n % 2 == 0 else horn(ph)+.7*horn(2*ph)))*(.55+.45*up)*(1+.12*np.sin(2*np.pi*9*t)); a = band(np.tile(a, 3), 180, 2600)[len(t):2*len(t)]
+    return a+.35*np.roll(a, int(.31*SR))+.22*np.roll(a, int(.67*SR))
+def synth():
+    """Eight bars of dark electronic music, our own: a driving bass, a kick on every beat, a fast arpeggio with echoes, a wide pad and a melody over the second half."""
+    beat = 60/116; L = 32*beat; N = int(SR*L); out = np.zeros(N+3*SR); hz = lambda n: 440*2**((n-69)/12)
+    def put(s, x, g): i = int(s*beat*SR); x = x[:len(out)-i]; out[i:i+len(x)] += x*g
+    def saw(f, L_, bright, k=14): t = t_(L_); return sum(np.sin(2*np.pi*f*j*t+j)/j*np.exp(-j/bright) for j in range(1, k) if f*j < 9000)
+    chords = [(45, (57, 60, 64)), (45, (57, 60, 64)), (41, (57, 60, 65)), (41, (57, 60, 65)), (38, (57, 62, 65)), (38, (57, 62, 65)), (40, (56, 59, 64)), (40, (56, 59, 62))]
+    kick = sweep(46+170*np.exp(-t_(.32)/.03))*env(t_(.32), .001, .1); sn = (band(noise(.22, 91), 900, 8000)*1.3+np.sin(2*np.pi*190*t_(.22)))*env(t_(.22), .001, .06); hat = band(noise(.05, 92), 6000, 14000)*env(t_(.05), .0005, .012)
+    for bar, (root, tri) in enumerate(chords):
+        b = bar*4
+        for k in range(4): put(b+k, np.tanh(2*kick), 1.0)
+        for k in (1, 3): put(b+k, sn, .4)
+        for k in range(8): put(b+k/2+.25, hat, .5)
+        for k in range(16):       # bass in sixteenths that leaves room for the kick
+            if k % 4: L_ = beat*.24; put(b+k/4, np.tanh(1.8*saw(hz(root-12+(12 if k in (6, 14) else 0)), L_, 3+3*(k % 4 == 2)))*env(t_(L_), .004, .16), .42)
+        for k in range(16):       # arpeggio over two octaves
+            n = (tri+tuple(x+12 for x in tri))[(0, 3, 1, 4, 2, 5, 4, 3)[k % 8]]+12; L_ = .3; x = saw(hz(n), L_, 3.5, 8)*env(t_(L_), .002, .07)
+            for d, g in ((0, .2), (.75, .09), (1.5, .045)): put(b+k/4+d, x, g)
+        L_ = beat*4+.35; t = t_(L_); pad = sum(saw(hz(n)*(1+c), L_, 2.4, 9) for n in tri for c in (-.004, .0037))*np.minimum(1, t/.25)*np.clip((L_-t)/.35, 0, 1); put(b, pad*(1-.45*np.exp(-(t % beat)/.13)), .05)
+    for s, l, n in ((16, 1.5, 76), (17.5, .5, 74), (18, 2, 72), (20, 1.5, 74), (21.5, .5, 72), (22, 2, 69), (24, 1.5, 71), (25.5, .5, 72), (26, 1, 74), (27, 1, 77), (28, 2, 76), (30, 2, 80)):
+        L_ = l*beat+.2; t = t_(L_); x = np.tanh(1.2*(sweep(hz(n)*(1+.004*np.sin(2*np.pi*5.5*t)*np.minimum(1, t/.3)))+.5*saw(hz(n), L_, 4, 9)))*np.minimum(1, t/.02)*np.clip((L_-t)/.2, 0, 1)
+        put(s, x, .2); put(s+.75, x, .06)
+    return np.tanh(1.15*fold(out, L))
+def white_surge():
+    """Everything is sucked in, and then a crack and a chord that hangs in the air."""
+    t = t_(2.2); suck = band(noise(.35, 95), 400, 9000)*np.linspace(0, 1, int(SR*.35))**2*1.5; u = np.maximum(0, t-.12); on = t > .12; hit = on*(np.tanh(4*sweep(np.where(on, 55+900*np.exp(-u/.05), 0)))*np.exp(-u/.4)+sum(np.sin(2*np.pi*f*t)*np.exp(-u/.7)*.22 for f in (440, 660, 880, 1318, 1976))+band(noise(2.2, 96), 500, 14000)*np.exp(-u/.06)*2)
+    return room(at(2.2, (0, suck[-int(.12*SR):]), (0, hit))+crackle(2.2, 90, 97)*1.6, .5, 1.5)
+def white_burst():
+    """A crack, a moment of nothing, and then a blast that goes on and on."""
+    L = 11.; t = t_(L); u = np.maximum(0, t-.45); on = t > .45; roll = band(noise(L, 98), 20, 300)*np.exp(-u/3.6)*(1+.6*np.sin(2*np.pi*(2.1*t+.9*np.sin(1.3*t))))*7*on*np.minimum(1, u/.05)
+    crack = band(noise(L, 99), 500, 15000)*env(t, .0005, .05)*4; boom = on*np.tanh(4*sweep(np.where(on, 20+210*np.exp(-u/.16), 0)))*np.exp(-u/2.2)*2; tear = on*band(noise(L, 100), 250, 7000)*np.exp(-u/.35)*3
+    return np.tanh(1.3*room(crack+boom+roll+tear, .6, 3.5))
+def quiet(f, lo, hi, boom):       # a shot through the silencer: no crack, only a soft thump and the hum of the coils
+    x = band(f(), 60, lo); t = t_(len(x)/SR); return x*.7+sweep(np.full(len(t), 520.)+260*np.exp(-t/.02))*env(t, .001, .03)*.18+band(noise(len(x)/SR, 101), 1200, hi)*env(t, .001, .02)*.35+sweep(58+boom*np.exp(-t/.02))*env(t, .001, .04)*.4
 def arc(seed):
     """One arc: a hard snap and a few sparks after it."""
     r = np.random.default_rng(seed); L = r.uniform(.16, .3); t = t_(L); return room(band(noise(L, seed), 700, 12000)*env(t, .0006, .009)*1.6+crackle(L, 9, seed+1)*1.3+np.sign(sweep(r.uniform(90, 150)+60*np.exp(-t/.02)))*env(t, .001, .025)*.35, .15, .2)
@@ -70,9 +114,9 @@ def handle(): return at(.35, (0, band(noise(.25, 17), 250, 2200)*env(t_(.25), .0
 def slap(): return at(.25, (0, band(noise(.12, 19), 120, 1500)*env(t_(.12), .001, .02)*2), (.005, click(260, .03, 20)*.7))
 def dry(): t = t_(.16); return at(.25, (0, click(1100, .007, 21)*.6), (.02, np.sign(np.sin(2*np.pi*140*t))*env(t, .004, .035)*.3))
 
-GUN = {'shoot': (shot, .8), 'shoot_3p': (lambda: band(shot(), 40, 5000), .8), 'shoot_scatter': (scatter, .7), 'shoot_scatter_3p': (lambda: band(scatter(), 40, 5000), .7), 'shoot_lance': (lance, .92), 'shoot_lance_3p': (lambda: band(lance(), 40, 6000), .92), 'handle': (handle, .35), 'cell_out': (cell_out, .6), 'cell_in': (cell_in, .7), 'power_up': (power_up, .4), 'slap': (slap, .6), 'dry_fire': (dry, .5)}
-WORLD = {'stream': (stream, .8), 'charge': (charge, .8), 'charge_full': (charge_full, .6), 'alarm': (alarm, .75), 'surge': (surge, .95), **{f'arc_{i}': (lambda i=i: arc(50+2*i), .8) for i in (1, 2, 3, 4)}, 'red_burst': (red_burst, .98), 'orb_launch': (orb_launch, .95), 'orb_burst': (burst, .95), **{f'orb_zap_{i}': (lambda i=i: zap(30+i), .7) for i in (1, 2, 3)}}
-LOOPS = 'charge', 'alarm', 'stream'
+GUN = {'shoot': (shot, .8), 'shoot_3p': (lambda: band(shot(), 40, 5000), .8), 'shoot_scatter': (scatter, .7), 'shoot_scatter_3p': (lambda: band(scatter(), 40, 5000), .7), 'shoot_lance': (lance, .92), 'shoot_lance_3p': (lambda: band(lance(), 40, 6000), .92), 'silence': (lambda: quiet(shot, 900, 5000, 80), .32), 'silence_3p': (lambda: quiet(shot, 700, 3500, 60), .28), 'silence_scatter': (lambda: quiet(scatter, 700, 4500, 120), .36), 'silence_scatter_3p': (lambda: quiet(scatter, 550, 3500, 90), .3), 'silence_lance': (lambda: quiet(lance, 900, 6000, 140), .42), 'silence_lance_3p': (lambda: quiet(lance, 700, 4000, 110), .34), 'handle': (handle, .35), 'cell_out': (cell_out, .6), 'cell_in': (cell_in, .7), 'power_up': (power_up, .4), 'slap': (slap, .6), 'dry_fire': (dry, .5)}
+WORLD = {'stream': (stream, .8), 'charge': (charge, .8), 'charge_full': (charge_full, .6), 'alarm': (alarm, .75), 'surge': (surge, .95), **{f'arc_{i}': (lambda i=i: arc(50+2*i), .8) for i in (1, 2, 3, 4)}, 'white_alarm': (white_alarm, .95), 'siren': (siren, .5), 'synth': (synth, .75), 'white_surge': (white_surge, .97), 'white_burst': (white_burst, .99), 'red_burst': (red_burst, .98), 'orb_launch': (orb_launch, .95), 'orb_burst': (burst, .95), **{f'orb_zap_{i}': (lambda i=i: zap(30+i), .7) for i in (1, 2, 3)}}
+LOOPS = 'charge', 'alarm', 'stream', 'white_alarm', 'siren', 'synth'
 def write(folder, group):
     os.makedirs(folder, exist_ok=True)
     for n, (f, peak) in group.items():

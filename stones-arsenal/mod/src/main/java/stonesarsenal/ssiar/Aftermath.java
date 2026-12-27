@@ -3,6 +3,7 @@ package stonesarsenal.ssiar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -27,6 +28,7 @@ import net.minecraftforge.event.level.ChunkDataEvent;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import stonesarsenal.mixin.ssiar.ChunkMapAccessor;
 import stonesarsenal.quartermaster.Quartermaster;
 
 import java.util.ArrayList;
@@ -65,19 +67,11 @@ final class Aftermath {
     /** The loaded chunks whose middle is farther away than one distance, but not than the other. */
     static List<LevelChunk> chunksBetween(ServerLevel level, Vec3 at, double from, double to) {
         List<LevelChunk> chunks = new ArrayList<>();
-        // counted in chunks, from the middle of the one at x = 0, z = 0
-        double x0 = (at.x - 8) / 16, z0 = (at.z - 8) / 16;
-        for (int x = Mth.ceil(x0 - to / 16); x <= x0 + to / 16; x++) {
-            double outer = Math.sqrt(Mth.square(to / 16) - Mth.square(x - x0));
-            double inner = Math.sqrt(Math.max(0, Mth.square(from / 16) - Mth.square(x - x0)));
-            for (int z = Mth.ceil(z0 - outer); z <= z0 + outer; z++) {
-                if (Math.abs(z - z0) < inner) {
-                    // the hole in the middle of the ring
-                    z = Math.max(z, Mth.ceil(z0 + inner) - 1);
-                    continue;
-                }
-                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
-                if (chunk != null) {
+        for (ChunkHolder holder : ((ChunkMapAccessor) level.getChunkSource().chunkMap).ssiar$chunks()) {
+            LevelChunk chunk = holder.getFullChunk();
+            if (chunk != null) {
+                double distance = distance(chunk.getPos(), at);
+                if (distance <= to && (distance > from || from == 0)) {
                     chunks.add(chunk);
                 }
             }
@@ -185,6 +179,10 @@ final class Aftermath {
             ChunkPos pos = new ChunkPos(place.chunk);
             LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
             if (chunk == null) {
+                // told to be loaded, but not quite there yet
+                if (level.hasChunk(pos.x, pos.z)) {
+                    TO_BREAK.put(place, missed);
+                }
                 continue;
             }
             for (Blast blast : missed) {

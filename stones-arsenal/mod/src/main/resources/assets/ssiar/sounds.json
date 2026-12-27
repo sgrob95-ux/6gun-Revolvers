@@ -65,6 +65,51 @@
       }
     ]
   },
+  "white_alarm": {
+    "subtitle": "subtitles.ssiar.white_alarm",
+    "sounds": [
+      {
+        "name": "ssiar:white_alarm",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "siren": {
+    "subtitle": "subtitles.ssiar.siren",
+    "sounds": [
+      {
+        "name": "ssiar:siren",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "synth": {
+    "subtitle": "subtitles.ssiar.synth",
+    "sounds": [
+      {
+        "name": "ssiar:synth",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "white_surge": {
+    "subtitle": "subtitles.ssiar.white_surge",
+    "sounds": [
+      {
+        "name": "ssiar:white_surge",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "white_burst": {
+    "subtitle": "subtitles.ssiar.white_burst",
+    "sounds": [
+      {
+        "name": "ssiar:white_burst",
+        "attenuation_distance": 80
+      }
+    ]
+  },
   "red_burst": {
     "subtitle": "subtitles.ssiar.red_burst",
     "sounds": [

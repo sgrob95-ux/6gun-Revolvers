@@ -45,12 +45,19 @@ import java.util.List;
  * With the guidance laser on the rifle it keeps turning towards the point that the shooter looks at.
  * From a rifle with the surge grip everything about it is several times as strong, see {@link #strength}.
  * Overcharged it is red, goes for everything alive but whoever fired it, friends and pets too, and ends in a {@link Shockwave}.
+ * A white one does the same ten times as strong, and digs a {@link Crater}.
  */
 public final class StormOrb extends Projectile {
-    private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "storm_orb"));
+    /** What a charge has grown to when it is launched. */
+    public enum Heat {
+        BLUE, RED, WHITE
+    }
+
+    static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "storm_orb"));
     public static final ResourceKey<DamageType> RED_BLAST = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "red_blast"));
     private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.2F, 0.55F, 1), 3);
     private static final DustParticleOptions RED_GLOW = new DustParticleOptions(new Vector3f(1, 0.12F, 0.08F), 4);
+    private static final DustParticleOptions WHITE_GLOW = new DustParticleOptions(new Vector3f(0.92F, 0.97F, 1), 4);
     /** Blocks per tick, and blocks until it bursts by itself. */
     private static final double SPEED = 0.4875, SPEED_RED = SPEED * 6;
     private static final double RANGE = 300, RANGE_STRONG = RANGE * 10;
@@ -58,14 +65,14 @@ public final class StormOrb extends Projectile {
     private static final double TURN = Math.toRadians(9), TURN_RED = Math.toRadians(8);
     /** From 0 for a quick shot to 1 for a full charge. Synced, as the renderer needs it too. */
     private static final EntityDataAccessor<Float> POWER = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Boolean> RED = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> HEAT = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.INT);
     /** How many times as strong as one from a rifle without the surge grip. */
     private static final EntityDataAccessor<Integer> STRENGTH = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.INT);
     /** Its speed, as the game's own packets can't tell more than 3.9 blocks per tick. */
     private static final EntityDataAccessor<Vector3f> MOTION = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.VECTOR3);
     /** Lightning: how far it reaches, how many targets at once, how many strikes a tick and their damage, both without and with a full charge. */
     private static final double REACH = 20;
-    private static final int TARGETS = 40;
+    private static final int TARGETS = 40, TARGETS_WHITE = 400;
     private static final double ZAP_RATE = 4 / 20.0, ZAP_RATE_FULL = 8 / 20.0, ZAP_RATE_RED = 24 / 20.0;
     private static final float ZAP = 12, ZAP_FULL = 40;
     /** The sound is about this long, so more of them would only pile up. */
@@ -101,11 +108,11 @@ public final class StormOrb extends Projectile {
         this.setNoGravity(true);
     }
 
-    public static void launch(LivingEntity shooter, float power, boolean red, int strength) {
+    public static void launch(LivingEntity shooter, float power, Heat heat, int strength) {
         StormOrb orb = new StormOrb(Ssiar.ORB.get(), shooter.level());
         orb.setOwner(shooter);
         orb.entityData.set(POWER, power);
-        orb.entityData.set(RED, red);
+        orb.entityData.set(HEAT, heat.ordinal());
         orb.entityData.set(STRENGTH, strength);
         Vec3 eye = shooter.getEyePosition();
         Vec3 look = shooter.getLookAngle();
@@ -114,7 +121,7 @@ public final class StormOrb extends Projectile {
         if (shooter.level().clip(new ClipContext(eye, start, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter)).getType() != HitResult.Type.MISS) {
             start = eye;
         }
-        double speed = (red ? SPEED_RED : SPEED) * strength;
+        double speed = (orb.isRed() ? SPEED_RED : SPEED) * strength * orb.times();
         Vec3 lead = FireControl.lead(shooter, start, speed);
         Vec3 aim = lead == null ? aim(shooter, orb.range()) : lead;
         orb.fuze = FireControl.fuze(shooter);
@@ -158,14 +165,14 @@ public final class StormOrb extends Projectile {
         Vec3 side = to.subtract(way.scale(way.dot(to)));
         // straight behind it: any way around will do
         side = side.lengthSqr() < 1.0E-6 ? way.cross(Math.abs(way.y) < 0.9 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0)).normalize() : side.normalize();
-        double turn = Math.min(angle, (this.isRed() ? TURN_RED : TURN) * this.strength());
+        double turn = Math.min(angle, (this.isRed() ? TURN_RED : TURN) * this.strength() * this.times());
         this.head(way.scale(Math.cos(turn)).add(side.scale(Math.sin(turn))).scale(motion.length()));
     }
 
     @Override
     protected void defineSynchedData() {
         this.entityData.define(POWER, 0F);
-        this.entityData.define(RED, false);
+        this.entityData.define(HEAT, 0);
         this.entityData.define(STRENGTH, 1);
         this.entityData.define(MOTION, new Vector3f());
     }
@@ -174,8 +181,18 @@ public final class StormOrb extends Projectile {
         return this.entityData.get(POWER);
     }
 
+    /** Overcharged, so a white one is too. */
     public boolean isRed() {
-        return this.entityData.get(RED);
+        return this.entityData.get(HEAT) >= Heat.RED.ordinal();
+    }
+
+    public boolean isWhite() {
+        return this.entityData.get(HEAT) == Heat.WHITE.ordinal();
+    }
+
+    /** How many times as strong as a red one. */
+    private int times() {
+        return Blast.times(this.isWhite());
     }
 
     public int strength() {
@@ -183,16 +200,16 @@ public final class StormOrb extends Projectile {
     }
 
     private double range() {
-        return this.strength() > 1 ? RANGE_STRONG : RANGE;
+        return this.strength() > 1 || this.isWhite() ? RANGE_STRONG : RANGE;
     }
 
     private double reach() {
-        return REACH * this.strength();
+        return REACH * this.strength() * this.times();
     }
 
     /** How much larger than one without a charge. */
     public float size() {
-        return (1 + 2.08F * this.power()) * (this.isRed() ? 2 : 1);
+        return (1 + 2.08F * this.power()) * (this.isWhite() ? 5 : this.isRed() ? 2 : 1);
     }
 
     public Vec3 center() {
@@ -218,7 +235,7 @@ public final class StormOrb extends Projectile {
             }
             if (this.tickCount % TICKET_EVERY == 1 || !this.chunkPosition().equals(this.lastTicket)) {
                 this.lastTicket = this.chunkPosition();
-                level.getChunkSource().addRegionTicket(TICKET, this.lastTicket, !this.isRed() ? TICKET_DISTANCE : this.strength() > 1 ? TICKET_DISTANCE_STRONG_RED : TICKET_DISTANCE_RED, this.lastTicket);
+                level.getChunkSource().addRegionTicket(TICKET, this.lastTicket, !this.isRed() ? TICKET_DISTANCE : this.strength() > 1 && !this.isWhite() ? TICKET_DISTANCE_STRONG_RED : TICKET_DISTANCE_RED, this.lastTicket);
             }
             // or it would stop there for good, as nothing keeps the land under it once it is not ticked any more
             if (!level.isPositionEntityTicking(BlockPos.containing(this.position().add(step)))) {
@@ -282,7 +299,7 @@ public final class StormOrb extends Projectile {
         return this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(this.reach()), entity -> (this.isRed() && !(entity instanceof Player) || entity instanceof Enemy || entity instanceof Player player && !player.isCreative())
                         && entity.isAlive() && !entity.isSpectator() && !(entity instanceof ArmorStand) && !this.isFriend(entity)
                         && entity.getBoundingBox().getCenter().distanceTo(center) < this.reach() + entity.getBbWidth() / 2)
-                .stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(this))).filter(entity -> this.sees(center, entity)).limit(TARGETS).toList();
+                .stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(this))).filter(entity -> this.sees(center, entity)).limit(this.isWhite() ? TARGETS_WHITE : TARGETS).toList();
     }
 
     private boolean sees(Vec3 from, Entity entity) {
@@ -292,7 +309,7 @@ public final class StormOrb extends Projectile {
     private void zap(ServerLevel level) {
         List<LivingEntity> targets = this.targets();
         for (LivingEntity target : targets) {
-            this.strike(level, target, this.strength() * Mth.lerp(this.power(), ZAP, ZAP_FULL));
+            this.strike(level, target, this.strength() * this.times() * Mth.lerp(this.power(), ZAP, ZAP_FULL));
             Vec3 at = target.getBoundingBox().getCenter();
             if (!this.isRed() || this.random.nextInt(4) == 0) {
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.2, 0.3, 0.2, 0.3);
@@ -307,13 +324,13 @@ public final class StormOrb extends Projectile {
     private void burst(ServerLevel level, Vec3 at, Entity touched) {
         if (this.isRed()) {
             if (touched != null && !(touched instanceof LivingEntity)) {
-                this.strike(level, touched, BURST * this.strength());
+                this.strike(level, touched, BURST * this.strength() * this.times());
             }
-            Shockwave.start(level, this, Blast.of(at, this.strength()));
+            Shockwave.start(level, this, Blast.of(at, this.strength(), this.isWhite()));
             for (ServerPlayer player : level.players()) {
                 show(level, player, ParticleTypes.EXPLOSION_EMITTER, at, 12, 8 * this.strength(), 0);
                 show(level, player, ParticleTypes.ELECTRIC_SPARK, at, 400, 4, 5 * this.strength());
-                show(level, player, RED_GLOW, at, 500 * this.strength(), 18 * this.strength(), 0);
+                show(level, player, this.isWhite() ? WHITE_GLOW : RED_GLOW, at, 500 * this.strength(), 18 * this.strength(), 0);
             }
             this.discard();
             return;
@@ -373,7 +390,7 @@ public final class StormOrb extends Projectile {
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        return distance < 320 * 320;
+        return distance < 640 * 640;
     }
 
     /** With the lightning, which can be in view while the orb itself is not. */

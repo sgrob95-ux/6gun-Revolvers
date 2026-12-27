@@ -19,7 +19,7 @@ import java.util.Set;
 
 /**
  * What an overcharged {@link StormOrb} leaves behind: a front that runs outwards from the blast. It kills everything alive within the radius of the {@link Blast}
- * and throws everything alive within its reach into the air. With the surge grip it is deadly for mobs all the way, through walls too. It spares only whoever fired it and what they ride, and of all blocks it breaks only glass.
+ * and throws everything alive within its reach into the air. With the surge grip it is deadly for mobs all the way, through walls too. It spares only whoever fired it and what they ride, and of all blocks it breaks only glass, but a white one leaves a {@link Crater}.
  * Whoever fired it is thrown as well, but lands softly, see {@link SoftLanding}. Behind it nothing spawns for a while, see {@link DeadZones}.
  * It does not load any land. What is not loaded when the front gets there is found dead and broken later, see {@link Aftermath}.
  */
@@ -31,6 +31,8 @@ public final class Shockwave {
     /** Some creatures only take a part of what they are dealt, or save themselves once with a totem. */
     private static final int TRIES = 5;
     private static final double THROW_HEIGHT = 40;
+    /** Blocks per tick to the side at most. The game looks at every block on the way of what flies, which would take too long for the front of a white one. */
+    private static final double THROW_SPEED = 24;
 
     private static final List<Shockwave> WAVES = new ArrayList<>();
 
@@ -47,12 +49,12 @@ public final class Shockwave {
         this.orb = orb;
         this.owner = orb.getOwner();
         this.blast = blast;
-        this.throwSpeed = throwSpeed(THROW_HEIGHT * blast.power());
+        this.throwSpeed = throwSpeed(THROW_HEIGHT * blast.power() * Blast.times(blast.white()));
     }
 
     static void start(ServerLevel level, StormOrb orb, Blast blast) {
         WAVES.add(new Shockwave(level, orb, blast));
-        DeadZones.add(level, blast);
+        DeadZones.add(level, blast, blast.white() ? Crater.dig(level, blast.at()) : null);
         SsiarNetwork.sendWave(level, blast);
     }
 
@@ -92,17 +94,19 @@ public final class Shockwave {
                 this.toss(target);
                 continue;
             }
-            if (this.blast.power() > 1 && WarMachines.is(target)) {
+            if ((this.blast.power() > 1 || this.blast.white()) && WarMachines.is(target)) {
                 WarMachines.bringDown(this.level, this.orb, target);
                 continue;
             }
             double strength = 1 - this.distance(target) / this.blast.radius();
             if (strength > 0) {
-                this.kill(target, (float) (DAMAGE * this.blast.power() * strength));
+                this.kill(target, (float) (DAMAGE * this.blast.power() * Blast.times(this.blast.white()) * strength));
             } else if (this.distance(target) <= this.blast.deadly() && !(target instanceof Player)) {
-                this.orb.blast(this.level, target, WAVE_DAMAGE);
+                this.orb.blast(this.level, target, WAVE_DAMAGE * Blast.times(this.blast.white()));
             }
-            this.toss(target);
+            if (target.isAlive() || !this.blast.white()) {
+                this.toss(target);
+            }
         }
         for (LevelChunk chunk : Aftermath.chunksBetween(this.level, this.blast.at(), before, Math.min(this.radius, this.blast.deadly()))) {
             Aftermath.breakGlass(this.level, chunk, this.blast.at(), this.blast.radius());
@@ -141,7 +145,7 @@ public final class Shockwave {
         }
         Vec3 away = entity.position().subtract(this.blast.at()).multiply(1, 0, 1);
         // as fast as the front itself, until the air stops it after about 11 times as many blocks
-        Vec3 out = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(this.blast.speed());
+        Vec3 out = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(Math.min(THROW_SPEED, this.blast.speed()));
         entity.stopRiding();
         entity.setOnGround(false);
         entity.setDeltaMovement(out.x, this.throwSpeed, out.z);

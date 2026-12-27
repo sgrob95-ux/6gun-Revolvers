@@ -1,0 +1,9 @@
+{
+  "slot": "ssiar:attachment/slot/quiet_storm",
+  "model": "ssiar:attachment/quiet_storm_geo",
+  "texture": "ssiar:attachment/uv/quiet_storm",
+  "sounds": {
+    "install": "tacz:attachments/attachment_general_a",
+    "uninstall": "tacz:attachments/attachment_general_uninstall"
+  }
+}

@@ -16,7 +16,7 @@ import stonesarsenal.ssiar.Cell;
 public abstract class SoundPlayManagerMixin {
     private static final String GET_SOUNDS = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;";
 
-    @Redirect(method = "playShootSound", at = @At(value = "INVOKE", target = GET_SOUNDS), remap = false)
+    @Redirect(method = {"playShootSound", "playSilenceSound"}, at = @At(value = "INVOKE", target = GET_SOUNDS), remap = false)
     private static SoundData ssiar$own(GunDisplayInstance display, String name, LivingEntity shooter, GunDisplayInstance same, GunData data) {
         return display.getSounds(Cell.soundOf(shooter.getMainHandItem(), name));
     }

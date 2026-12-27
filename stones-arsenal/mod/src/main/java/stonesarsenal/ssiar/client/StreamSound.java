@@ -17,7 +17,7 @@ final class StreamSound extends AbstractTickableSoundInstance {
         this.player = player;
         this.looping = true;
         this.delay = 0;
-        this.volume = 0.9F;
+        this.volume = Ssiar.hasSilencer(player.getMainHandItem()) ? 0.25F : 0.9F;
         this.follow();
     }
 

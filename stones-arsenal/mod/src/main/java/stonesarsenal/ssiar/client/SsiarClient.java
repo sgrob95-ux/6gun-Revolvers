@@ -28,11 +28,16 @@ public final class SsiarClient {
     private static final KeyMapping CHARGE_KEY = new KeyMapping("key." + Ssiar.ID + ".charge", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.stonesarsenal");
     /** Handled by ssiar_state_machine.lua. */
     private static final String INPUT_CHARGE = "ssiar_charge";
-    private static final String INPUT_CHARGE_FAST = "ssiar_charge_fast";
+    private static final String INPUT_CHARGE_SILENCER = "ssiar_charge_silencer";
+    private static final String INPUT_CHARGE_GRIP = "ssiar_charge_fast";
+    private static final String INPUT_CHARGE_BOTH = "ssiar_charge_fastest";
     private static final String INPUT_FULL = "ssiar_full";
     private static final String INPUT_RED = "ssiar_red";
     private static final String INPUT_RED_HOLD = "ssiar_red_hold";
     private static final String INPUT_RED_HOLD_GRIP = "ssiar_red_hold_grip";
+    private static final String INPUT_WHITE = "ssiar_white";
+    private static final String INPUT_WHITE_HOLD = "ssiar_white_hold";
+    private static final String INPUT_LAUNCH_WHITE = "ssiar_launch_white";
     private static final String INPUT_LAUNCH = "ssiar_launch";
     private static final String INPUT_LAUNCH_RED = "ssiar_launch_red";
     /** For an orb that never got to the tips of the fork. */
@@ -40,7 +45,7 @@ public final class SsiarClient {
     private static final String INPUT_CANCEL = "ssiar_cancel";
     /** Age of the charge as in {@link Ssiar#advance}, -1 when nothing is going on. */
     private static float age = -1;
-    private static float speed;
+    private static float speed, whiteAge;
     /** Ticks since the launch, 0 before it. */
     private static int launched;
     /** The key was let go, maybe before the orb was ready. */
@@ -58,6 +63,7 @@ public final class SsiarClient {
         StormScope.setup();
         MinecraftForge.EVENT_BUS.register(ShockwaveRenderer.class);
         MinecraftForge.EVENT_BUS.register(LightningRenderer.class);
+        MinecraftForge.EVENT_BUS.register(WhiteArcsRenderer.class);
     }
 
     @SubscribeEvent
@@ -95,14 +101,18 @@ public final class SsiarClient {
             cancel(player, sameGun);
         } else if (released && Ssiar.canLaunch(age, speed)) {
             launched = 1;
-            trigger(player, Ssiar.isRed(age) ? INPUT_LAUNCH_RED : age < Ssiar.CHARGE_TICKS ? INPUT_LAUNCH_TAP : INPUT_LAUNCH);
+            trigger(player, age >= whiteAge ? INPUT_LAUNCH_WHITE : Ssiar.isRed(age) ? INPUT_LAUNCH_RED : age < Ssiar.CHARGE_TICKS ? INPUT_LAUNCH_TAP : INPUT_LAUNCH);
             SsiarNetwork.send(SsiarNetwork.Action.RELEASE);
         } else if (Ssiar.reached(before, age, Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS)) {
             trigger(player, INPUT_FULL);
-        } else if (Ssiar.reached(before, age, Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS)) {
+        } else if (Ssiar.reached(before, age, Ssiar.RED_AGE)) {
             trigger(player, INPUT_RED);
-        } else if (Ssiar.reached(before, age, Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS + Ssiar.SURGE_TICKS)) {
-            trigger(player, speed > 1 ? INPUT_RED_HOLD_GRIP : INPUT_RED_HOLD);
+        } else if (Ssiar.reached(before, age, Ssiar.RED_AGE + Ssiar.SURGE_TICKS)) {
+            trigger(player, Ssiar.canLaunch(0, speed) ? INPUT_RED_HOLD_GRIP : INPUT_RED_HOLD);
+        } else if (Ssiar.reached(before, age, whiteAge)) {
+            trigger(player, INPUT_WHITE);
+        } else if (Ssiar.reached(before, age, whiteAge + Ssiar.SURGE_TICKS)) {
+            trigger(player, INPUT_WHITE_HOLD);
         }
     }
 
@@ -135,9 +145,11 @@ public final class SsiarClient {
         age = 0;
         launched = 0;
         speed = Ssiar.chargeSpeed(player.getMainHandItem());
+        whiteAge = Ssiar.whiteAge(player.getMainHandItem());
         released = false;
         slot = player.getInventory().selected;
-        trigger(player, speed > 1 ? INPUT_CHARGE_FAST : INPUT_CHARGE);
+        boolean grip = Ssiar.canLaunch(0, speed), silencer = Ssiar.hasSilencer(player.getMainHandItem());
+        trigger(player, grip && silencer ? INPUT_CHARGE_BOTH : grip ? INPUT_CHARGE_GRIP : silencer ? INPUT_CHARGE_SILENCER : INPUT_CHARGE);
         SsiarNetwork.send(SsiarNetwork.Action.START);
     }
 

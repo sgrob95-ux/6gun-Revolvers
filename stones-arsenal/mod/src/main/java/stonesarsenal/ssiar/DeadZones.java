@@ -14,36 +14,38 @@ import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where a red storm orb went off nothing spawns for a while, as far as its {@link Shockwave} reached and at every height, so in the caves below too.
+ * Where a red or white storm orb went off nothing spawns for a while, as far as its {@link Shockwave} reached and at every height, so in the caves below too.
  * What somebody does on purpose still works: spawn eggs, commands, buckets, breeding and curing. The zones are saved with the world,
  * and stay there once they are over, as {@link Aftermath} needs to know where a blast has been.
  */
 public final class DeadZones extends SavedData {
-    /** 10 minutes of the game running. Sleeping does not make it shorter. */
-    private static final int TICKS = 10 * 60 * 20;
+    /** 10 minutes of the game running, and ten times as long after a white one. Sleeping does not make it shorter. */
+    static final int TICKS = 10 * 60 * 20;
     private static final String FILE = Ssiar.ID + "_dead_zones";
 
     /** What counts right now, by dimension. New land is made on other threads, which ask here too, so the lists in it are never changed. */
     private static final Map<ResourceKey<Level>, List<Zone>> ACTIVE = new ConcurrentHashMap<>();
 
     /** The blasts of older versions have no height: they only keep things from spawning. */
-    private record Zone(double x, double y, double z, long until, int power, double deadly) {
+    private record Zone(double x, double y, double z, long until, int power, double deadly, @Nullable Crater crater) {
         private boolean isBlast() {
             return !Double.isNaN(this.y);
         }
 
         private Blast blast() {
-            return new Blast(new Vec3(this.x, this.y, this.z), this.power, this.deadly);
+            return new Blast(new Vec3(this.x, this.y, this.z), this.power, this.crater != null, this.deadly);
         }
 
         private long start() {
-            return this.until - TICKS;
+            return this.until - this.blast().deadTicks();
         }
     }
 
@@ -58,7 +60,8 @@ public final class DeadZones extends SavedData {
         for (Tag entry : tag.getList("zones", Tag.TAG_COMPOUND)) {
             CompoundTag zone = (CompoundTag) entry;
             int power = zone.contains("power") ? zone.getInt("power") : 1;
-            zones.add(new Zone(zone.getDouble("x"), zone.contains("y") ? zone.getDouble("y") : Double.NaN, zone.getDouble("z"), zone.getLong("until"), power, zone.contains("deadly") ? zone.getDouble("deadly") : Blast.radius(power)));
+            zones.add(new Zone(zone.getDouble("x"), zone.contains("y") ? zone.getDouble("y") : Double.NaN, zone.getDouble("z"), zone.getLong("until"), power, zone.contains("deadly") ? zone.getDouble("deadly") : Blast.radius(power, false),
+                    zone.contains("crater") ? Crater.load(zone.getCompound("crater")) : null));
         }
         data.zones = List.copyOf(zones);
         return data;
@@ -77,18 +80,21 @@ public final class DeadZones extends SavedData {
             entry.putLong("until", zone.until);
             entry.putInt("power", zone.power);
             entry.putDouble("deadly", zone.deadly);
+            if (zone.crater != null) {
+                entry.put("crater", zone.crater.save());
+            }
             list.add(entry);
         }
         tag.put("zones", list);
         return tag;
     }
 
-    static void add(ServerLevel level, Blast blast) {
+    static void add(ServerLevel level, Blast blast, @Nullable Crater crater) {
         DeadZones data = level.getDataStorage().computeIfAbsent(DeadZones::load, DeadZones::new, FILE);
         long now = level.getGameTime();
         List<Zone> zones = new ArrayList<>(data.zones);
         zones.removeIf(zone -> !zone.isBlast() && zone.until <= now);
-        zones.add(new Zone(blast.at().x, blast.at().y, blast.at().z, now + TICKS, blast.power(), blast.deadly()));
+        zones.add(new Zone(blast.at().x, blast.at().y, blast.at().z, now + blast.deadTicks(), blast.power(), blast.deadly(), crater));
         data.zones = List.copyOf(zones);
         data.setDirty();
         ACTIVE.put(level.dimension(), data.zones);
@@ -113,6 +119,10 @@ public final class DeadZones extends SavedData {
             }
         }
         return missed;
+    }
+
+    static List<Crater> craters(ServerLevel level) {
+        return ACTIVE.getOrDefault(level.dimension(), List.of()).stream().map(Zone::crater).filter(Objects::nonNull).toList();
     }
 
     private static boolean isDead(ServerLevel level, double x, double z) {

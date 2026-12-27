@@ -149,6 +149,7 @@
   },
   "allow_attachment_types": [
     "scope",
+    "muzzle",
     "stock",
     "extended_mag",
     "laser",

@@ -22,6 +22,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
@@ -36,7 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/** Draws the blast of a red orb: a ball of fire that swells and fades, and the front of the shockwave, a thin shell all around it with a bright wall where it runs over the ground.
+/** Draws the blast of a red or white orb: a ball of fire that swells and fades, and the front of the shockwave, a thin shell all around it with a bright wall where it runs over the ground.
  * The screen trembles from the moment of the blast, and is shaken hard when the front comes past. The damage is done by {@link Shockwave}. */
 public final class ShockwaveRenderer {
     private static final int AROUND = 72, UPWARDS = 12;
@@ -46,6 +47,13 @@ public final class ShockwaveRenderer {
     private static final float FRONT_THIN = 0.13F, FRONT_EDGE = 0.75F;
     private static final float[] HOT = {1, 0.78F, 0.6F};
     private static final float[] RED = {1, 0.12F, 0.06F};
+    private static final float[] WHITE = {1, 1, 1}, PALE = {0.8F, 0.91F, 1};
+    /** A white blast is larger by this much, lasts longer by the other, and blinds whoever it reaches for this many ticks. */
+    private static final float WHITE_SIZE = 10, WHITE_TIME = 2;
+    private static final int BLIND_TICKS = 70;
+    private static final double BLIND_RANGE = 3000;
+    /** The screen would turn over with ten times the shake, so it is only twice as much, but for longer. */
+    private static final float WHITE_SHAKE = 2, WHITE_SHAKE_TIME = 3;
     /** The fire: how long it takes to swell and to burn out, and how large it gets, both without and with the surge grip. */
     private static final int SWELL_TICKS = 18, SWELL_TICKS_GRIP = 45, FIRE_TICKS = 60, FIRE_TICKS_GRIP = 130;
     private static final float FIRE_RADIUS = 72, FIRE_RADIUS_GRIP = FIRE_RADIUS * 2 * 6;
@@ -95,6 +103,47 @@ public final class ShockwaveRenderer {
             return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, under.getX(), under.getZ());
         }
 
+        private float[] hot() {
+            return this.blast.white() ? WHITE : HOT;
+        }
+
+        private float[] color() {
+            return this.blast.white() ? PALE : RED;
+        }
+
+        private float[] bolt() {
+            return this.blast.white() ? StormOrbRenderer.PALE : StormOrbRenderer.RED;
+        }
+
+        private float[] boltCore() {
+            return this.blast.white() ? StormOrbRenderer.BRIGHT : StormOrbRenderer.RED_WHITE;
+        }
+
+        private float time() {
+            return this.blast.white() ? WHITE_TIME : 1;
+        }
+
+        private float size() {
+            return this.blast.white() ? WHITE_SIZE : 1;
+        }
+
+        private float burnTicks() {
+            return (this.blast.power() > 1 ? FIRE_TICKS_GRIP : FIRE_TICKS) * this.time();
+        }
+
+        /** Lightning jumps off the fire. */
+        private boolean hasArcs() {
+            return this.blast.power() > 1 || this.blast.white();
+        }
+
+        private float shake() {
+            return this.blast.power() * (this.blast.white() ? WHITE_SHAKE : 1);
+        }
+
+        private float shakeTime() {
+            return this.blast.white() ? WHITE_SHAKE_TIME : 1;
+        }
+
         /** Of the front, or -1 once it is through. */
         private double radius(float partialTick) {
             double radius = (this.ticks + partialTick) * this.blast.speed();
@@ -117,7 +166,7 @@ public final class ShockwaveRenderer {
             WAVES.add(new Wave(level, blast));
             level.setSkyFlashTime(4);
             Vec3 at = blast.at();
-            level.playLocalSound(at.x, at.y, at.z, Ssiar.RED_BURST.get(), SoundSource.PLAYERS, VOLUME * blast.power(), blast.power() > 1 ? 0.8F : 1, false);
+            level.playLocalSound(at.x, at.y, at.z, (blast.white() ? Ssiar.WHITE_BURST : Ssiar.RED_BURST).get(), SoundSource.PLAYERS, VOLUME * blast.power() * (blast.white() ? WHITE_SIZE : 1), blast.power() > 1 ? 0.8F : 1, false);
         }
     }
 
@@ -133,10 +182,10 @@ public final class ShockwaveRenderer {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.END && !WAVES.isEmpty() && !minecraft.isPaused()) {
-            WAVES.removeIf(wave -> wave.level != minecraft.level || ++wave.ticks * wave.blast.speed() > wave.blast.reach() + JOLT_TICKS * wave.blast.speed());
+            WAVES.removeIf(wave -> wave.level != minecraft.level || ++wave.ticks * wave.blast.speed() > wave.blast.reach() + JOLT_TICKS * wave.shakeTime() * wave.blast.speed() && wave.ticks > wave.burnTicks());
             Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
             for (Wave wave : WAVES) {
-                if (wave.blast.power() > 1 && wave.ticks < FIRE_TICKS_GRIP && wave.ticks % 3 == 0 && camera.distanceTo(wave.at) < wave.blast.reach()) {
+                if (wave.hasArcs() && wave.ticks < wave.burnTicks() && wave.ticks % 3 == 0 && camera.distanceTo(wave.at) < wave.blast.reach()) {
                     crackle(wave.level, camera);
                 }
                 double front = wave.ticks * wave.blast.speed();
@@ -163,13 +212,13 @@ public final class ShockwaveRenderer {
     public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
         float swing = 0, most = 0;
         for (Wave wave : WAVES) {
-            most = Math.max(most, JOLT * 1.5F * wave.blast.power());
+            most = Math.max(most, JOLT * 1.5F * wave.shake());
             float age = wave.ticks + (float) event.getPartialTick();
             if (event.getCamera().getPosition().distanceTo(wave.at) <= wave.blast.reach()) {
-                swing += TREMBLE * wave.blast.power() * settle(age / TREMBLE_TICKS);
+                swing += TREMBLE * wave.shake() * settle(age / TREMBLE_TICKS / wave.shakeTime());
             }
             if (wave.hit >= 0) {
-                swing += JOLT * wave.blast.power() * wave.force * settle((age - wave.hit) / JOLT_TICKS);
+                swing += JOLT * wave.shake() * wave.force * settle((age - wave.hit) / JOLT_TICKS / wave.shakeTime());
             }
         }
         swing = Math.min(swing, most) * ArsenalConfig.SCREEN_SHAKE.get().floatValue();
@@ -178,6 +227,22 @@ public final class ShockwaveRenderer {
             event.setPitch(event.getPitch() + swing * 0.7F * noise(time, 2.3F, 3.7F));
             event.setYaw(event.getYaw() + swing * 0.6F * noise(time + 40, 1.9F, 3.1F));
             event.setRoll(event.getRoll() + swing * 0.8F * noise(time + 90, 1.4F, 2.6F));
+        }
+    }
+
+    /** A white blast blinds everybody who is near it, and the picture comes back slowly. */
+    @SubscribeEvent
+    public static void onGui(RenderGuiEvent.Pre event) {
+        float blind = 0;
+        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        for (Wave wave : WAVES) {
+            float left = 1 - (wave.ticks + event.getPartialTick()) / BLIND_TICKS;
+            if (wave.blast.white() && left > 0) {
+                blind = Math.max(blind, Math.min(1, 1.6F * left) * (float) Mth.clamp(2 - camera.distanceTo(wave.at) / BLIND_RANGE, 0, 1));
+            }
+        }
+        if (blind > 0) {
+            event.getGuiGraphics().fill(0, 0, event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight(), (int) (255 * blind) << 24 | 0xFFFFFF);
         }
     }
 
@@ -207,7 +272,7 @@ public final class ShockwaveRenderer {
         for (Wave wave : WAVES) {
             double radius = wave.radius(event.getPartialTick());
             if (radius > 0) {
-                front(bolts, pose.last().pose(), wave.at.subtract(camera), radius, wave.left(radius));
+                front(bolts, pose.last().pose(), wave.at.subtract(camera), radius, wave.left(radius), wave.color());
                 frontArcs(bolts, pose.last().pose(), wave, wave.at.subtract(camera), radius, wave.left(radius));
             }
         }
@@ -228,8 +293,8 @@ public final class ShockwaveRenderer {
                 // once it is past the camera it fades beyond the land that can be seen, or it would hang in the empty sky there
                 double land = Minecraft.getInstance().gameRenderer.getRenderDistance(), past = radius - camera.distanceTo(wave.at);
                 float left = wave.left(radius) * (float) Mth.clamp(2 - past / land, 0, 1);
-                wall(out, pose.last().pose(), middle, foot, HOT, 0.75F * left, WALL_HEIGHT * wave.blast.power() * 0.35F);
-                wall(out, pose.last().pose(), middle, foot * 0.985, RED, 0.6F * left, WALL_HEIGHT * wave.blast.power());
+                wall(out, pose.last().pose(), middle, foot, wave.hot(), 0.75F * left, WALL_HEIGHT * wave.size() * wave.blast.power() * 0.35F);
+                wall(out, pose.last().pose(), middle, foot * 0.985, wave.color(), 0.6F * left, WALL_HEIGHT * wave.size() * wave.blast.power());
             }
         }
         buffers.endBatch(RenderType.lightning());
@@ -242,12 +307,12 @@ public final class ShockwaveRenderer {
         for (Wave wave : WAVES) {
             float age = wave.ticks + partialTick;
             boolean grip = wave.blast.power() > 1;
-            int burn = grip ? FIRE_TICKS_GRIP : FIRE_TICKS;
-            if (age >= burn || lightning && !grip) {
+            float burn = wave.burnTicks();
+            if (age >= burn || lightning && !wave.hasArcs()) {
                 continue;
             }
             float fade = 1 - age / burn;
-            float fire = (grip ? FIRE_RADIUS_GRIP : FIRE_RADIUS) * (1 - (float) Math.pow(1 - Math.min(1, age / (grip ? SWELL_TICKS_GRIP : SWELL_TICKS)), 3));
+            float fire = wave.size() * (grip ? FIRE_RADIUS_GRIP : FIRE_RADIUS) * (1 - (float) Math.pow(1 - Math.min(1, age / wave.time() / (grip ? SWELL_TICKS_GRIP : SWELL_TICKS)), 3));
             float away = (float) camera.distanceTo(wave.at);
             // the game draws nothing beyond a certain distance, so a fire that large is drawn smaller and nearer, which looks the same
             float nearer = Math.min(1, 0.9F * Minecraft.getInstance().gameRenderer.getDepthFar() / (away + fire));
@@ -258,9 +323,9 @@ public final class ShockwaveRenderer {
             if (lightning) {
                 arcs(out, around, wave, fire, camera.subtract(wave.at), Mth.sqrt(fade));
             } else {
-                fire(out, around, fire * 0.55F, HOT, 0.8F * fade, away);
-                fire(out, around, fire * 0.8F, RED, 0.5F * fade, away);
-                fire(out, around, fire, RED, 0.3F * fade, away);
+                fire(out, around, fire * 0.55F, wave.hot(), 0.8F * fade, away);
+                fire(out, around, fire * 0.8F, wave.color(), 0.5F * fade, away);
+                fire(out, around, fire, wave.color(), 0.3F * fade, away);
             }
             pose.popPose();
         }
@@ -296,7 +361,7 @@ public final class ShockwaveRenderer {
      *
      * @param middle seen from the camera
      */
-    private static void front(VertexConsumer out, Matrix4f matrix, Vec3 middle, double radius, float strength) {
+    private static void front(VertexConsumer out, Matrix4f matrix, Vec3 middle, double radius, float strength, float[] color) {
         double away = middle.length();
         Vec3 axis = away < 1.0E-3 ? new Vec3(0, 1, 0) : middle.scale(-1 / away);
         Vec3 side = axis.cross(Math.abs(axis.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), other = axis.cross(side);
@@ -318,10 +383,10 @@ public final class ShockwaveRenderer {
                 alpha[k] = strength * ripple(way) * (float) (FRONT_THIN + (FRONT_EDGE - FRONT_THIN) * along * along * along);
             }
             for (int k = 0; last != null && k < FRONT_AROUND; k++) {
-                far(out, matrix, last[k], RED, lastAlpha[k]);
-                far(out, matrix, last[k + 1], RED, lastAlpha[k + 1]);
-                far(out, matrix, ring[k + 1], RED, alpha[k + 1]);
-                far(out, matrix, ring[k], RED, alpha[k]);
+                far(out, matrix, last[k], color, lastAlpha[k]);
+                far(out, matrix, last[k + 1], color, lastAlpha[k + 1]);
+                far(out, matrix, ring[k + 1], color, alpha[k + 1]);
+                far(out, matrix, ring[k], color, alpha[k]);
             }
             last = ring;
             lastAlpha = alpha;
@@ -353,8 +418,8 @@ public final class ShockwaveRenderer {
                 }
                 double nearer = nearer(next);
                 Vec3 a = last.scale(nearer(last)), b = next.scale(nearer);
-                StormOrbRenderer.ribbon(out, matrix, a, b, Vec3.ZERO, (float) (width * nearer * 2.6), StormOrbRenderer.RED, 0.6F * strength);
-                StormOrbRenderer.ribbon(out, matrix, a, b, Vec3.ZERO, (float) (width * nearer), StormOrbRenderer.RED_WHITE, 0.95F * strength);
+                StormOrbRenderer.ribbon(out, matrix, a, b, Vec3.ZERO, (float) (width * nearer * 2.6), wave.bolt(), 0.6F * strength);
+                StormOrbRenderer.ribbon(out, matrix, a, b, Vec3.ZERO, (float) (width * nearer), wave.boltCore(), 0.95F * strength);
                 last = next;
             }
         }
@@ -396,8 +461,8 @@ public final class ShockwaveRenderer {
                 next = next.scale(fire);
                 // thinner towards the loose end
                 float w = away ? width * (float) (1.1 - part) : width;
-                StormOrbRenderer.ribbon(out, matrix, last, next, eye, w * 2.6F, StormOrbRenderer.RED, 0.55F * alpha);
-                StormOrbRenderer.ribbon(out, matrix, last, next, eye, w, StormOrbRenderer.RED_WHITE, 0.95F * alpha);
+                StormOrbRenderer.ribbon(out, matrix, last, next, eye, w * 2.6F, wave.bolt(), 0.55F * alpha);
+                StormOrbRenderer.ribbon(out, matrix, last, next, eye, w, wave.boltCore(), 0.95F * alpha);
                 last = next;
             }
         }

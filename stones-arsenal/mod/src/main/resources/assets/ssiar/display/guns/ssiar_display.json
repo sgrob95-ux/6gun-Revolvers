@@ -48,10 +48,16 @@
   "sounds": {
     "shoot": "ssiar:shoot",
     "shoot_3p": "ssiar:shoot_3p",
+    "silence": "ssiar:silence",
+    "silence_3p": "ssiar:silence_3p",
     "shoot_scatter": "ssiar:shoot_scatter",
     "shoot_scatter_3p": "ssiar:shoot_scatter_3p",
     "shoot_lance": "ssiar:shoot_lance",
     "shoot_lance_3p": "ssiar:shoot_lance_3p",
+    "silence_scatter": "ssiar:silence_scatter",
+    "silence_scatter_3p": "ssiar:silence_scatter_3p",
+    "silence_lance": "ssiar:silence_lance",
+    "silence_lance_3p": "ssiar:silence_lance_3p",
     "dry_fire": "ssiar:dry_fire",
     "melee_push": "tacz:melee_stock/melee_stock_02"
   },

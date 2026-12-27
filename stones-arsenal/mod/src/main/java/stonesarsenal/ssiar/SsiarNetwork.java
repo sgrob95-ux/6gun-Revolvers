@@ -22,9 +22,9 @@ import stonesarsenal.ssiar.client.StormScope;
 import java.util.List;
 import java.util.Optional;
 
-/** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum, where a red orb went off, and what the lightning thrower does. */
+/** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum, where a red or white orb went off, and what the lightning thrower does. */
 public final class SsiarNetwork {
-    private static final String VERSION = "8";
+    private static final String VERSION = "9";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(StonesArsenal.ID, "ssiar"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     public enum Action {
@@ -37,7 +37,7 @@ public final class SsiarNetwork {
     private record Hum(int shooter, boolean on) {
     }
 
-    private record Wave(int power, double x, double y, double z) {
+    private record Wave(int power, boolean white, double x, double y, double z) {
     }
 
     /** The shockwave throws the player who gets this. */
@@ -77,8 +77,8 @@ public final class SsiarNetwork {
             context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ChargeHum.set(message.shooter, message.on)));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(2, Wave.class, (message, buffer) -> buffer.writeVarInt(message.power).writeDouble(message.x).writeDouble(message.y).writeDouble(message.z), buffer -> new Wave(buffer.readVarInt(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble()), (message, context) -> {
-            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.start(Blast.of(new Vec3(message.x, message.y, message.z), message.power))));
+        CHANNEL.registerMessage(2, Wave.class, (message, buffer) -> buffer.writeVarInt(message.power).writeBoolean(message.white).writeDouble(message.x).writeDouble(message.y).writeDouble(message.z), buffer -> new Wave(buffer.readVarInt(), buffer.readBoolean(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble()), (message, context) -> {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.start(Blast.of(new Vec3(message.x, message.y, message.z), message.power, message.white))));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(3, Stream.class, (message, buffer) -> buffer.writeVarInt(message.player), buffer -> new Stream(buffer.readVarInt()), (message, context) -> {
@@ -132,7 +132,7 @@ public final class SsiarNetwork {
     }
 
     static void sendWave(ServerLevel level, Blast blast) {
-        CHANNEL.send(PacketDistributor.DIMENSION.with(level::dimension), new Wave(blast.power(), blast.at().x, blast.at().y, blast.at().z));
+        CHANNEL.send(PacketDistributor.DIMENSION.with(level::dimension), new Wave(blast.power(), blast.white(), blast.at().x, blast.at().y, blast.at().z));
     }
 
     /** Hands the player's speed on to their own game. */

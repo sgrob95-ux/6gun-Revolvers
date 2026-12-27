@@ -1,5 +1,5 @@
--- The mod's code sends ssiar_charge when the charged shot starts, or ssiar_charge_fast with the surge grip, ssiar_full when the orb has grown as far as it can,
--- ssiar_red when it is overcharged, ssiar_red_hold or ssiar_red_hold_grip once that has been shown, ssiar_launch, ssiar_launch_tap or ssiar_launch_red when the key is let go and ssiar_cancel when the shot is called off.
+-- The mod's code sends ssiar_charge when the charged shot starts, ssiar_charge_silencer with the silencer, ssiar_charge_fast with the surge grip or ssiar_charge_fastest with both, ssiar_full when the orb has grown as far as it can,
+-- ssiar_red when it is overcharged, ssiar_red_hold or ssiar_red_hold_grip once that has been shown, ssiar_white and ssiar_white_hold when it turns white, ssiar_launch, ssiar_launch_tap, ssiar_launch_red or ssiar_launch_white when the key is let go and ssiar_cancel when the shot is called off.
 local default = require("tacz_default_state_machine")
 local main_track_states = default.main_track_states
 local idle = setmetatable({}, { __index = main_track_states.idle })
@@ -14,6 +14,14 @@ function idle.transition(this, context, input)
     end
     if (input == "ssiar_charge_fast") then
         context:runAnimation("charge_fast", main_track(context), false, PLAY_ONCE_HOLD, 0.05)
+        return this.main_track_states.charging
+    end
+    if (input == "ssiar_charge_silencer") then
+        context:runAnimation("charge_silencer", main_track(context), false, PLAY_ONCE_HOLD, 0.05)
+        return this.main_track_states.charging
+    end
+    if (input == "ssiar_charge_fastest") then
+        context:runAnimation("charge_fastest", main_track(context), false, PLAY_ONCE_HOLD, 0.05)
         return this.main_track_states.charging
     end
     -- nothing is thrown out, so there is no shell to eject
@@ -50,6 +58,18 @@ function charging.transition(this, context, input)
     end
     if (input == "ssiar_launch_red") then
         context:runAnimation("launch_red", main_track(context), false, PLAY_ONCE_STOP, 0.03)
+        return this.main_track_states.idle
+    end
+    if (input == "ssiar_white") then
+        context:runAnimation("surge_white", main_track(context), false, PLAY_ONCE_HOLD, 0)
+        return this.main_track_states.charging
+    end
+    if (input == "ssiar_white_hold") then
+        context:runAnimation("charge_white", main_track(context), false, LOOP, 0)
+        return this.main_track_states.charging
+    end
+    if (input == "ssiar_launch_white") then
+        context:runAnimation("launch_white", main_track(context), false, PLAY_ONCE_STOP, 0.03)
         return this.main_track_states.idle
     end
     if (input == "ssiar_cancel") then

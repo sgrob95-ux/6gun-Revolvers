@@ -140,7 +140,7 @@ public final class LightningRenderer {
     }
 
     /** About where the tips of the fork are seen. */
-    private static Vec3 muzzle(LivingEntity shooter, float partialTick) {
+    static Vec3 muzzle(LivingEntity shooter, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         Vec3 look = shooter.getViewVector(partialTick);
         Vec3 right = Vec3.directionFromRotation(0, shooter.getViewYRot(partialTick) + 90);

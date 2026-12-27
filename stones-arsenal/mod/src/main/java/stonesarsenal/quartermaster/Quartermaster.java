@@ -620,7 +620,7 @@ public final class Quartermaster extends Monster {
         }
         this.stopOrb();
         this.orbIn = 180 + this.random.nextInt(120);
-        StormOrb.launch(this, ORB_POWER, false, 1);
+        StormOrb.launch(this, ORB_POWER, StormOrb.Heat.BLUE, 1);
         this.sound(Ssiar.LAUNCH.get(), 1.4F, 0.9F);
         return true;
     }

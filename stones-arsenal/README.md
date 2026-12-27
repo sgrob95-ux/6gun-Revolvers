@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.27.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.28.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -31,7 +31,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod, and a tripod to set it up on; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
 | XM29 OICW (5.56x45mm and 20 mm) | no | assault rifle, 30 rounds, with a 6-round grenade launcher above it; the grenades burst in the air at the range you lock; computer sight with thermal built in |
-| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, and a grip makes the orbs charge faster and hit harder |
+| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, a grip makes the orbs charge faster and hit harder, and a silencer adds a white charge that digs a crater 1000 blocks across |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 | Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
 | BGL-3 Burst Grenade Launcher (40 mm) | no | bursts of 3, 12 rounds or 24 with the drum; also works as a mortar on the Gun Harness; does not break blocks |
@@ -68,7 +68,7 @@ A rifle for five-inch shells, made to bring down the tripods of the mod "Ground 
 
 - **Against a tripod:** the first hit bursts its shield and does half damage, 600 of its 1000 health. The second hit kills it. The shield stays down for 25 to 30 seconds, and a reload takes about 5. Hits on the legs count too. No other gun in this mod gets through the shield.
 - **One shot instead of two:** set `shieldLoss` to 0, see [Settings](#settings).
-- **The Colossus** can be hurt, but only that mod's own Singularity Cannon finishes it, as its maker intended. That and an overcharged shot of the [SSIAR](#ssiar) with the Surge Grip.
+- **The Colossus** can be hurt, but only that mod's own Singularity Cannon finishes it, as its maker intended. That and the [SSIAR](#ssiar), with an overcharged shot with the Surge Grip or a white one.
 - **Against everything else:** 1200 damage, 2400 to the head, through any armor and through up to 20 targets in a row.
 - **Tripod:** an item of its own, made at a normal crafting table from an iron block above 5 iron ingots (three in the middle row, two in the corners below). It is in the creative tab "Stone's Arsenal". It takes a tripod to kill a tripod.
   - Sneak and right-click the floor to set it up.
@@ -143,9 +143,18 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - **Lock on:** aim at something alive and press J. Orange corners mark it, and bullets and storm orbs go to where it will be when they arrive, as long as the crosshair is within 5 degrees of it. J on something else changes the lock, J away from everything lets go of it.
   - **Set the distance:** with nothing alive near the crosshair, J takes the distance you look at, from 8 to 1000 blocks. Storm orbs then burst there by themselves, in the air too. The mouse wheel moves it by a tenth while you sneak, and J clears it.
   - J can be changed under Controls. The game only sends mobs to you up to about 128 blocks away, so beyond that there is nothing to see or lock.
+- **Quiet Storm:** an attachment for the muzzle, made for this rifle only.
+  - It silences the shots, so they carry 48 blocks less far.
+  - It halves the time that charges take, on top of the Surge Grip: with both they charge 11.2 times as fast.
+  - **White charge:** keep holding a red charge for 10 more seconds, or 1.8 with the grip as well, and it turns glaring white. An air raid siren and synth music start and the buzzer gets louder. It costs no more rounds than any other charge.
+    - While you hold it, white arcs jump off the rifle and hit anyone alive within 9 blocks who is not behind a wall, 40 damage four times a second. That includes your friends and pets, but not you.
+    - It is ten times the red charge: speed, lightning damage and reach, 90000 damage in the middle, everything dead within 7000 blocks, a shockwave out to 13000 blocks that throws everything about 400 blocks up, and no spawns there for 100 minutes. The grip goes on top: 14000 and 50000 blocks, and 800 blocks up. Only the screen shake (twice as hard, three times as long), the throw to the side (about 270 blocks) and the range of the orb (3000 blocks) stay below ten times.
+    - It brings down the tripods and Colossi of "Ground Zero - Tripods Of Apocalypse" without the grip too.
+    - **Crater:** it digs a crater 1000 blocks across, down to the bottom of the world, with everything built there. **That is permanent, so make a backup of the world first.** Land that is not loaded is dug when somebody gets there. Bedrock stays. In a flat world the crater is only as deep as the ground. `whiteCrater` in `config/stonesarsenal-common.toml` turns it off.
+    - As with the red one, you and what you ride are spared, and you land without fall damage.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
 - It also takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
-- The Storm Scope is made at the attachment workbench from 24 iron, 32 copper, 2 diamonds, a spyglass and an ender eye.
+- The Storm Scope is made at the attachment workbench from 24 iron, 32 copper, 2 diamonds, a spyglass and an ender eye, the Quiet Storm from 24 iron, 48 copper, 4 diamonds and 4 lightning rods.
 - The cells, the stock and the laser are made at the attachment workbench from copper, amethyst, redstone, iron, diamonds, lightning rods or an ender eye.
 - The rifle is made at the gun smith table from 48 iron, 32 copper, 4 diamonds, 24 amethyst shards, 32 redstone and 2 lightning rods. 60 Pulse Charges take 12 copper at the ammo workbench.
 
@@ -211,7 +220,7 @@ He carries every gun of this mod and fights you with all of them.
 - **Attachments:** he changes them in the middle of the fight: sights, muzzles, grips, magazines, the under-barrel weapons, and the cells of the SSIAR. The launchers on his back change theirs as well.
 - **On his back** he wears the Gun Harness with the Swarm-32 and the mortar, and fires them while he shoots. An orange ring on the ground shows where the mortar comes down. Hiding behind a wall makes him use it more.
 - **Red line and a beep:** he takes aim with a sniper rifle, the M202 or an M250. The line stops following you just before the shot, so step aside then.
-- **Storm orbs:** he launches small blue ones with the SSIAR, never the red overcharge.
+- **Storm orbs:** he launches small blue ones with the SSIAR, never a red or white one.
 - **Three phases:** he has 1000 health. At two thirds and at one third he stops to refit for two seconds, takes no damage meanwhile and then fires missiles and mortar at once. He gets faster each time.
 - **What hurts him:** all guns do, at a quarter of their damage, and never more than 45 health in a second. A red overcharge takes 250, a quarter of his health, and throws him into the air. So it takes several to finish him, not one.
 - **What he does to you:** no single hit kills a player with full health. Netherite armor and golden apples are a good idea all the same.
@@ -227,8 +236,9 @@ He carries every gun of this mod and fights you with all of them.
 | `stonesarsenal-common.toml` | `shieldLoss` | part of the M500's damage that a tripod's shield takes away as it bursts. 0.5 = two shots per tripod, 0 = one shot. On a server, the server's setting counts |
 | `stonesarsenal-common.toml` | `bossDamage` | damage the Quartermaster does, 1 = normal, 2 = twice as much, 0 = none. On a server, the server's setting counts |
 | `stonesarsenal-common.toml` | `bossToughness` | how much the Quartermaster can take, 1 = normal, 2 = twice as much. On a server, the server's setting counts |
+| `stonesarsenal-common.toml` | `whiteCrater` | whether the SSIAR's white charge digs its crater, true or false. On a server, the server's setting counts |
 | `stonesarsenal-client.toml` | `blowback` | push of the M250, 1 = normal, 0 = off |
-| `stonesarsenal-client.toml` | `screenShake` | screen shake of the SSIAR's red blast, 1 = normal, 0 = off |
+| `stonesarsenal-client.toml` | `screenShake` | screen shake of the SSIAR's red and white blasts, 1 = normal, 0 = off |
 
 These replace `mossberg590-common.toml` and `m250-client.toml`. If you changed a value there, set it again here.
 

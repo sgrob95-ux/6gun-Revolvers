@@ -35,10 +35,10 @@ public enum Cell {
     private static final ResourceLocation STOCK = new ResourceLocation(Ssiar.ID, "precision_stock");
     /** TaCZ lets an attachment only make the shooter faster, so what the stock costs is set here. The same numbers are in guns/ssiar/build.py for its tooltip. */
     private static final MoveSpeed STOCK_SPEED = CommonAssetsManager.GSON.fromJson("{\"base\": -0.3, \"aim\": -0.3, \"reload\": -0.3}", MoveSpeed.class);
-    private static final String SHOOT = "shoot";
+    private static final String SHOOT = "shoot", SILENCE = "silence";
 
     private final ResourceLocation attachment;
-    /** Its shots are the sounds shoot_NAME and shoot_NAME_3p of the gun's display. */
+    /** Its shots are the sounds shoot_NAME and shoot_NAME_3p, and silence_NAME and silence_NAME_3p with the silencer, of the gun's display. */
     @Nullable
     private final String sound;
     public final int pellets;
@@ -67,10 +67,11 @@ public enum Cell {
         return null;
     }
 
-    /** The sound that this gun makes instead of one of TaCZ's: shoot or shoot_3p. */
+    /** The sound that this gun makes instead of one of TaCZ's: shoot, silence, shoot_3p or silence_3p. */
     public static String soundOf(ItemStack stack, String name) {
-        Cell cell = name.startsWith(SHOOT) ? of(stack) : null;
-        return cell == null || cell.sound == null ? name : SHOOT + "_" + cell.sound + name.substring(SHOOT.length());
+        String kind = name.startsWith(SHOOT) ? SHOOT : name.startsWith(SILENCE) ? SILENCE : null;
+        Cell cell = kind == null ? null : of(stack);
+        return cell == null || cell.sound == null ? name : kind + "_" + cell.sound + name.substring(kind.length());
     }
 
     /** TaCZ takes one round by itself. The last shot may be a weaker charge but still goes off. */

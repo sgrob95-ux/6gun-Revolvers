@@ -24,6 +24,10 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
     static final float[] BLUE = {0.16F, 0.5F, 1};
     static final float[] RED_WHITE = {1, 0.8F, 0.72F};
     static final float[] RED = {1, 0.07F, 0.04F};
+    /** Of the white orb, which goes over into plain white in the middle. */
+    static final float[] PALE = {0.72F, 0.86F, 1}, BRIGHT = {1, 1, 1};
+    /** Bolts to something far away have no more parts than this. */
+    private static final int MOST_PARTS = 40;
     /** With the surge grip a red one goes from red to dark red, back and on to light red, in this many ticks: shades() in guns/ssiar/guns.py. */
     private static final int SHADE_TICKS = 40;
     private static final float[] DARK = {0.3F, 0, 0.01F}, DARK_CORE = {0.6F, 0.12F, 0.1F}, LIGHT = {1, 0.42F, 0.34F}, LIGHT_CORE = {1, 0.95F, 0.92F};
@@ -39,37 +43,40 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         super.render(orb, yaw, partialTick, pose, buffers, light);
         VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         float age = orb.tickCount + partialTick;
-        boolean red = orb.isRed();
-        float[] color = red ? RED : BLUE;
-        float[] core = red ? RED_WHITE : WHITE;
-        if (red && orb.strength() > 1) {
+        boolean red = orb.isRed(), white = orb.isWhite();
+        float[] color = white ? PALE : red ? RED : BLUE;
+        float[] core = white ? BRIGHT : red ? RED_WHITE : WHITE;
+        if (red && !white && orb.strength() > 1) {
             float shade = Mth.sin(Mth.TWO_PI * age / SHADE_TICKS);
             color = mix(RED, shade > 0 ? DARK : LIGHT, Math.abs(shade));
             core = mix(RED_WHITE, shade > 0 ? DARK_CORE : LIGHT_CORE, Math.abs(shade));
         }
         // a red one is faster, so it can grow faster without getting into the shooter's eyes
-        float size = Math.min(orb.size(), 0.45F + age * (red ? 1.05F : 0.14F)) * (1 + 0.06F * Mth.sin(age * 1.3F));
+        float size = Math.min(orb.size(), 0.45F + age * (white ? 5 : red ? 1.05F : 0.14F)) * (1 + 0.06F * Mth.sin(age * 1.3F));
         Vec3 center = orb.getPosition(partialTick).add(0, orb.getBbHeight() / 2, 0);
         Vec3 eye = this.entityRenderDispatcher.camera.getPosition().subtract(center);
         pose.pushPose();
         pose.translate(0, orb.getBbHeight() / 2, 0);
         Matrix4f matrix = pose.last().pose();
         Random random = new Random(orb.getId() * 31L + orb.tickCount / FLICKER);
-        for (int i = 0; i < 6 + 6 * orb.power(); i++) {
+        for (int i = 0; i < (white ? 40 : 6 + 6 * orb.power()); i++) {
             Vec3 a = direction(random).scale(0.3 * size);
             Vec3 b = direction(random).scale((0.6 + 0.35 * random.nextDouble()) * size);
             bolt(out, matrix, a, b, eye, 0.011F * size, 4, 0.16 * size, random, color, core);
         }
         for (LivingEntity target : orb.targets()) {
             Vec3 to = target.getPosition(partialTick).add(0, target.getBbHeight() * 0.55, 0).subtract(center);
-            int parts = Math.max(8, (int) (to.length() * 1.5));
+            int parts = Mth.clamp((int) (to.length() * 1.5), 8, MOST_PARTS);
             for (int i = 0; i < 2; i++) {
-                bolt(out, matrix, to.normalize().scale(0.25), to, eye, 0.035F * (1 + 0.6F * orb.power()), parts, 0.28, random, color, core);
+                bolt(out, matrix, to.normalize().scale(0.25), to, eye, (white ? 0.15F : 0.035F) * (1 + 0.6F * orb.power()), parts, Math.max(0.28, 0.4 * to.length() / parts), random, color, core);
             }
         }
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
         Matrix4f facing = pose.last().pose();
-        disc(out, facing, 0.95F * size, color, 0.42F, 0.00F);
+        if (white) {
+            disc(out, facing, 2.2F * size, color, 0.35F, -0.02F);
+        }
+        disc(out, facing, 0.95F * size, color, white ? 0.8F : 0.42F, 0.00F);
         disc(out, facing, 0.55F * size, color, 0.75F, 0.02F);
         disc(out, facing, 0.34F * size, core, 1.0F, 0.04F);
         pose.popPose();
