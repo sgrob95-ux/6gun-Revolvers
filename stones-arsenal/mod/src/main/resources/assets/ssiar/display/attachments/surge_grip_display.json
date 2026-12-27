@@ -1,0 +1,9 @@
+{
+  "slot": "ssiar:attachment/slot/surge_grip",
+  "model": "ssiar:attachment/surge_grip_geo",
+  "texture": "ssiar:attachment/uv/surge_grip",
+  "sounds": {
+    "install": "tacz:attachments/attachment_general_a",
+    "uninstall": "tacz:attachments/attachment_general_uninstall"
+  }
+}

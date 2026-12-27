@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.23.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.24.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -29,7 +29,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | M150 Sniper Rifle (150 caliber) | no | one round, then reload, or 8 with the sideways magazine; bipod on blocks or while crawling; 200 damage, 500 to the head |
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod, and a tripod to set it up on; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
-| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower |
+| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, and a grip makes the orbs charge faster and hit harder |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 | Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
 | BGL-3 Burst Grenade Launcher (40 mm) | no | bursts of 3, 12 rounds or 24 with the drum; also works as a mortar on the Gun Harness; does not break blocks |
@@ -108,6 +108,11 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - **Lightning Thrower Cell**, 120 rounds, ten a second: a stream of lightning that goes through everything alive within 42 blocks, 8 damage with every round, and slows it down. The floor does not end it. Every shot at the floor sends out a wave of arcs that jump off it and land again farther on, ten times over about 44 blocks, 10 damage per wave. Aimed flat they run ahead of you, straight down they spread all around. They climb walls and steps. It never hurts you, your pets or your team.
 - **Gyro Stock:** an attachment for the stock slot. No recoil, and next to no spread even from the hip, but you move 30% slower. The Scatter Cell still spreads with it, less than half as much.
 - **Guidance Laser:** an attachment for the laser slot. Storm orbs keep steering to where you point until they burst, for as long as you hold the rifle. They even turn around. An overcharged one is so fast that it makes wide turns, about 20 blocks in radius.
+- **Surge Grip:** an attachment for the grip slot, for charged shots only.
+  - They charge four times as fast: ready after 0.2 seconds, full after 0.95 and red after 1.95.
+  - Damage, radius and speed are doubled. Lightning does 24 to 80 damage within 40 blocks, and the burst 160 damage and reaches 35 blocks, or 56 with a full charge.
+  - An overcharged one does 18000 damage in the middle and kills everything within 1400 blocks. Its shockwave runs out to 2600 blocks at twice the speed, throws everything about 80 blocks into the air and shakes the screen twice as hard. While you hold it, it goes slowly from red to dark red, back and on to light red.
+  - Every orb flies up to 3000 blocks. Over land that has never been visited it has to wait for the game to make it, so it is slower there.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
 - It takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
 - The cells, the stock and the laser are made at the attachment workbench from copper, amethyst, redstone, iron, diamonds, lightning rods or an ender eye.

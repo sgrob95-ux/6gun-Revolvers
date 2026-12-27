@@ -123,7 +123,7 @@ public class Driver {
             case "launchers" -> srv.submit(() -> { ItemStack h = new ItemStack(stonesarsenal.harness.Harness.HARNESS.get()); for (var w : stonesarsenal.harness.HarnessWeapons.all()) { ItemStack g = w.sample(); if (stonesarsenal.swarm.SwarmLauncher.isSwarm(g) || stonesarsenal.burstgl.BurstLauncher.is(g)) stonesarsenal.harness.HarnessItem.add(h, g); } sp().setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, h); }).join();
             case "launch" -> { var k = a[1].equals("1") ? stonesarsenal.harness.client.HarnessClient.FIRE_KEY : stonesarsenal.harness.client.HarnessClient.SECOND_FIRE_KEY; mc.submit(() -> { k.setDown(true); net.minecraft.client.KeyMapping.click(k.getKey()); }).join(); sleep(3); mc.submit(() -> k.setDown(false)).join(); }
             case "near" -> near = a.length < 5 ? null : java.util.Arrays.stream(a).skip(1).mapToDouble(Double::parseDouble).toArray();
-            case "orb" -> srv.submit(() -> stonesarsenal.ssiar.StormOrb.launch(sp(), Float.parseFloat(a[1]), a.length > 2)).join();
+            case "orb" -> srv.submit(() -> stonesarsenal.ssiar.StormOrb.launch(sp(), Float.parseFloat(a[1]), a.length > 2 && a[2].equals("red"), a.length > 3 ? Integer.parseInt(a[3]) : 1)).join();
             case "eye" -> track = a[1].equals("on");
             case "watch" -> watch = a[1].equals("on");
             case "cam" -> cam = a.length < 6 ? null : java.util.Arrays.stream(a).skip(1).mapToDouble(Double::parseDouble).toArray();

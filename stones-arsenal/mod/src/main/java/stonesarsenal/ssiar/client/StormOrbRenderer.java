@@ -24,6 +24,9 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
     static final float[] BLUE = {0.16F, 0.5F, 1};
     private static final float[] RED_WHITE = {1, 0.8F, 0.72F};
     private static final float[] RED = {1, 0.07F, 0.04F};
+    /** With the surge grip a red one goes from red to dark red, back and on to light red, in this many ticks: shades() in guns/ssiar/guns.py. */
+    private static final int SHADE_TICKS = 40;
+    private static final float[] DARK = {0.3F, 0, 0.01F}, DARK_CORE = {0.6F, 0.12F, 0.1F}, LIGHT = {1, 0.42F, 0.34F}, LIGHT_CORE = {1, 0.95F, 0.92F};
     /** Ticks from one shape of the lightning to the next. */
     private static final int FLICKER = 2;
 
@@ -39,6 +42,11 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         boolean red = orb.isRed();
         float[] color = red ? RED : BLUE;
         float[] core = red ? RED_WHITE : WHITE;
+        if (red && orb.strength() > 1) {
+            float shade = Mth.sin(Mth.TWO_PI * age / SHADE_TICKS);
+            color = mix(RED, shade > 0 ? DARK : LIGHT, Math.abs(shade));
+            core = mix(RED_WHITE, shade > 0 ? DARK_CORE : LIGHT_CORE, Math.abs(shade));
+        }
         // a red one is faster, so it can grow faster without getting into the shooter's eyes
         float size = Math.min(orb.size(), 0.45F + age * (red ? 1.05F : 0.14F)) * (1 + 0.06F * Mth.sin(age * 1.3F));
         Vec3 center = orb.getPosition(partialTick).add(0, orb.getBbHeight() / 2, 0);
@@ -65,6 +73,10 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         disc(out, facing, 0.55F * size, color, 0.75F, 0.02F);
         disc(out, facing, 0.34F * size, core, 1.0F, 0.04F);
         pose.popPose();
+    }
+
+    private static float[] mix(float[] from, float[] to, float part) {
+        return new float[]{Mth.lerp(part, from[0], to[0]), Mth.lerp(part, from[1], to[1]), Mth.lerp(part, from[2], to[2])};
     }
 
     static Vec3 direction(Random random) {

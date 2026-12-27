@@ -11,7 +11,7 @@ def crop(im, size, pad=1):
     o = Image.new('RGBA', size); o.paste(im, ((W-im.width)//2, (H-im.height)//2)); return o
 
 # what can be put on it. What TaCZ does not let an attachment change is in Cell.java: the ten pellets, the rounds per shot, and that the thrower fires no bullets
-PARTS = {'scatter_cell': 'mag_extended_1', 'lance_cell': 'mag_extended_2', 'thrower_cell': 'mag_extended_3', 'precision_stock': None, 'guidance_laser': None}
+PARTS = {'scatter_cell': 'mag_extended_1', 'lance_cell': 'mag_extended_2', 'thrower_cell': 'mag_extended_3', 'precision_stock': None, 'guidance_laser': None, 'surge_grip': None}
 
 # ---- the rifle
 geo, tex = f'{A}/geo_models/gun/{G}_geo.json', f'{A}/textures/gun/uv/{G}.png'; guns.ssiar().save(geo, tex); shutil.copy(geo, 'out/ssiar.geo.json'); shutil.copy(tex, 'out/ssiar.png'); anims.dump(f'{A}/animations/{G}.animation.json')
@@ -27,7 +27,7 @@ w(f'{D}/data/guns/{G}_data.json', {'ammo': f'{NS}:pulse_charge', 'ammo_amount': 
   'recoil': {'pitch': K((0,(.42,.5)),(.1,(.38,.45)),(.25,(-.05,-.05)),(.4,(0,0))), 'yaw': K((0,(-.22,.22)),(.15,(-.1,.1)),(.3,(0,0)))},
   'inaccuracy': {'stand': 3.0, 'move': 3.8, 'sneak': 1.8, 'lie': 1.2, 'aim': .15},
   'melee': {'distance': 1, 'cooldown': .8, 'default': {'animation_type': 'melee_push', 'distance': 1.0, 'range_angle': 30, 'damage': 4, 'knockback': .8, 'prep': .12}},
-  'allow_attachment_types': ['scope', 'stock', 'extended_mag', 'laser']})
+  'allow_attachment_types': ['scope', 'stock', 'extended_mag', 'laser', 'grip']})
 w(f'{D}/tacz_tags/attachments/allow_attachments/{G}.json', ['m150:scope_1_48x', '#tacz:scope', '#tacz:scope_scope', '#tacz:scope_sight', *(f'{NS}:{n}' for n in PARTS)])
 back = {'pos': [-4.5, 21, 5], 'rotate': [-90, -5, -90], 'scale': [.5]*3}; s = lambda n: f'{NS}:{n}'
 w(f'{A}/display/guns/{G}_display.json', {'ads_preset': 'tacz:renew', 'model': f'{NS}:gun/{G}_geo', 'texture': f'{NS}:gun/uv/{G}', 'hud': f'{NS}:gun/hud/{G}', 'slot': f'{NS}:gun/slot/{G}', 'animation': f'{NS}:{G}', 'use_default_animation': 'rifle', 'third_person_animation': 'default',
@@ -56,6 +56,7 @@ for n, b in PARTS.items():
     if b: m = guns.Gun(n, dict(guns.MATS), 512); m.bone('root'); m.bone('cell', 'root', guns.CELL); guns.cell(m, 'cell', guns.CELL); guns.core(m, b, 'cell'); icon(m, n, ((18, 8, -9), (14, 131, 0)))
 m = guns.precision_stock(); m.save(f'{A}/geo_models/attachment/precision_stock_geo.json', f'{A}/textures/attachment/uv/precision_stock.png'); icon(m, 'precision_stock', ((17, 6, -11), (17, 129, 0)))
 m = guns.guidance_laser(); m.save(f'{A}/geo_models/attachment/guidance_laser_geo.json', f'{A}/textures/attachment/uv/guidance_laser.png'); icon(m, 'guidance_laser', ((7, 1.5, -9.5), (12, 143, 0)))
+m = guns.surge_grip(); m.save(f'{A}/geo_models/attachment/surge_grip_geo.json', f'{A}/textures/attachment/uv/surge_grip.png'); icon(m, 'surge_grip', ((9, 1.5, -11.5), (14, 142, 0)))
 def attach(n, kind, sort, data, display={}, sound='extended_mag'):
     w(f'{A}/display/attachments/{n}_display.json', {'slot': f'{NS}:attachment/slot/{n}', **display, 'sounds': {'install': f'tacz:attachments/{sound}_install' if kind == 'extended_mag' else 'tacz:attachments/attachment_general_a', 'uninstall': f'tacz:attachments/{sound}_uninstall' if kind == 'extended_mag' else 'tacz:attachments/attachment_general_uninstall'}})
     w(f'{D}/index/attachments/{n}.json', {'name': f'{NS}.attachment.{n}.name', 'tooltip': f'{NS}.attachment.{n}.desc', 'display': f'{NS}:{n}_display', 'data': f'{NS}:{n}_data', 'type': kind, 'sort': sort}); w(f'{D}/data/attachments/{n}_data.json', data)
@@ -66,6 +67,7 @@ attach('lance_cell', 'extended_mag', 1021, {'weight': .5, 'extended_mag_level': 
 attach('thrower_cell', 'extended_mag', 1022, {'weight': 1, 'extended_mag_level': 3, 'rpm': m(600.5/1050)})
 attach('precision_stock', 'stock', 1023, {'inaccuracy': m(.04), 'sneak_inaccuracy': m(.05), 'lie_inaccuracy': m(.05), 'aim_inaccuracy': m(.2), 'recoil': kick(0), 'movement_speed': {'base': -.3, 'aim': -.3, 'reload': -.3}}, {'model': f'{NS}:attachment/precision_stock_geo', 'texture': f'{NS}:attachment/uv/precision_stock'})
 attach('guidance_laser', 'laser', 1024, {'weight': .3}, {'model': f'{NS}:attachment/guidance_laser_geo', 'texture': f'{NS}:attachment/uv/guidance_laser', 'laser': {'default_color': '0x3A9BFF', 'can_edit': True, 'length': 75, 'width': .008}})
+attach('surge_grip', 'grip', 1025, {'weight': .4}, {'model': f'{NS}:attachment/surge_grip_geo', 'texture': f'{NS}:attachment/uv/surge_grip'})
 
 # ---- sounds and damage of the charged shot, which is an entity of the mod and not a TaCZ bullet
 sounds.write(f'{A}/sounds', sounds.WORLD)
@@ -80,13 +82,14 @@ rec(f'gun/{G}', [mat('forge:ingots/iron', 48), mat('forge:ingots/copper', 32), m
 rec('ammo/pulse_charge', [mat('forge:gems/amethyst', 4), mat('forge:ingots/copper', 4), mat('forge:dusts/redstone', 8)], {'type': 'ammo', 'id': f'{NS}:pulse_charge', 'count': 60})
 for n, mats in {'scatter_cell': [mat('forge:ingots/copper', 24), mat('forge:gems/amethyst', 16), mat('forge:dusts/redstone', 16)], 'lance_cell': [mat('forge:ingots/copper', 24), mat('forge:gems/amethyst', 16), mat('forge:gems/diamond', 2)],
     'thrower_cell': [mat('forge:ingots/copper', 48), mat('forge:gems/amethyst', 24), item('minecraft:lightning_rod', 4)], 'precision_stock': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 12), mat('forge:gems/diamond', 1)],
-    'guidance_laser': [mat('forge:ingots/iron', 8), mat('forge:ingots/copper', 12), mat('forge:gems/amethyst', 8), item('minecraft:ender_eye', 1)]}.items(): rec(f'attachments/{n}', mats, {'type': 'attachment', 'id': f'{NS}:{n}'})
+    'guidance_laser': [mat('forge:ingots/iron', 8), mat('forge:ingots/copper', 12), mat('forge:gems/amethyst', 8), item('minecraft:ender_eye', 1)], 'surge_grip': [mat('forge:ingots/copper', 32), mat('forge:gems/amethyst', 16), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)]}.items(): rec(f'attachments/{n}', mats, {'type': 'attachment', 'id': f'{NS}:{n}'})
 w(f'{A}/lang/en_us.json', {
   f'{NS}.attachment.scatter_cell.name': 'Scatter Cell', f'{NS}.attachment.scatter_cell.desc': 'Turns the SSIAR into a shotgun: ten pulses per shot for 4 rounds.',
   f'{NS}.attachment.lance_cell.name': 'Lance Cell', f'{NS}.attachment.lance_cell.desc': 'Turns the SSIAR into a sniper rifle: one heavy beam per shot for 6 rounds.',
   f'{NS}.attachment.thrower_cell.name': 'Lightning Thrower Cell', f'{NS}.attachment.thrower_cell.desc': 'Turns the SSIAR into a lightning thrower with 120 rounds. Point it at the floor and every shot sends lightning running on along it.',
   f'{NS}.attachment.precision_stock.name': 'Gyro Stock', f'{NS}.attachment.precision_stock.desc': 'For the SSIAR. No recoil, and it hits where it points even from the hip, but you walk 30%% slower.',
   f'{NS}.attachment.guidance_laser.name': 'Guidance Laser', f'{NS}.attachment.guidance_laser.desc': 'For the SSIAR. Storm orbs keep steering to where you point, for as long as you hold the rifle.',
+  f'{NS}.attachment.surge_grip.name': 'Surge Grip', f'{NS}.attachment.surge_grip.desc': 'For the SSIAR. Storm orbs charge up four times as fast, and overcharge four times as fast as well. They hurt, reach and fly twice as much, and go ten times as far.',
   f'subtitles.{NS}.stream': 'Lightning thrower roars', f'death.attack.{NS}.thrower': '%1$s was fried by a lightning thrower', f'death.attack.{NS}.thrower.player': '%1$s was fried by %2$s',
   f'pack.{NS}.name': arsenal.title('SSIAR'), f'pack.{NS}.desc': "Stone's Standard Issue Automatic Rifle and its pulse charges.", f'{NS}.gun.{G}.name': 'SSIAR', f'{NS}.gun.{G}.desc': f"Stone's Standard Issue Automatic Rifle with a 7-round burst mode. Hold B to charge up a storm orb for {COST} rounds and let go to launch it.",
   f'{NS}.ammo.pulse_charge.name': 'Pulse Charge', f'entity.{NS}.storm_orb': 'Storm Orb', f'key.{NS}.charge': 'SSIAR: charged shot (hold)', f'{NS}.charge.empty': f'The charged shot needs {COST} rounds',

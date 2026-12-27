@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.attachment.surge_grip.name",
+  "tooltip": "ssiar.attachment.surge_grip.desc",
+  "display": "ssiar:surge_grip_display",
+  "data": "ssiar:surge_grip_data",
+  "type": "grip",
+  "sort": 1025
+}

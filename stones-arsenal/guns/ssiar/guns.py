@@ -21,6 +21,13 @@ REAR = 12.0
 TOP = 13.35                                         # top of the rail
 CH = (-6.2, -.6)                                    # storm chamber, front and rear
 CELL = np.array([0, 6.6, 6.9]); LEAN = 12           # mouth of the cell well; the cell leans back this much
+SHADES = 11                                         # with the surge grip the red orb goes through these, from dark over its usual red in the middle to light, see charge_red(True) in anims.py
+def shades():
+    mix = lambda a, b, k: tuple(round(x+(y-x)*k) for x, y in zip(a, b)); out = []
+    for i in range(SHADES):
+        k = 2*i/(SHADES-1)-1; far = ((74, 4, 8), (128, 22, 22)) if k < 0 else ((255, 146, 128), (255, 226, 214)); out.append((mix((255, 62, 44), far[0], abs(k)), mix((255, 168, 140), far[1], abs(k))))
+    return out
+for i, (c, r) in enumerate(shades()): MATS[f'shade_core_{i}'] = dict(c=c, n=.03, edge=0); MATS[f'shade_ray_{i}'] = dict(c=r, n=.02, edge=0)
 ORB = np.array([0, B, TIP-1.9])
 NEST, SPECK = np.array([0, B, -9.5]), .1             # where the orb waits, and its size there
 IDLE = (6.0, 17.2, 17.5)
@@ -152,6 +159,20 @@ def guidance_laser():
     for a in range(0, 360, 60): m.box(G, (-.07, c+.48, -2.0), (.07, c+.74, -1.95), 'glow', rot=(0, 0, a), pivot=(0, c, 0))
     both(m, G, .93, .99, (-1.2, -.3), (-.95, 1.1), 'glow'); m.bone('laser_beam', None, (0, c, -2.6)); return m
 
+GRIP = np.array([0, 4.6, -6.6])                      # below the hand guard, between the laser and the hand stop
+def surge_grip():
+    """An angled fore grip made of capacitors: three glowing coils in a cage that feed the storm chamber. Its top is y = 0."""
+    m = Model('surge_grip', dict(MATS), 512); b = 'grip'; m.bone(b); G = 'grip_illuminated'; m.bone(G, b)
+    m.box(b, (-.75, -.35, -2.0), (.75, .1, 2.0), 'frame2'); m.box(b, (-1.0, -.75, -1.9), (1.0, -.3, 1.9), 'shell'); both(m, b, .95, 1.06, (-.65, -1.5), (-.45, 1.5), 'copper2')
+    def column(bone, z, r, y0, y1, mat):
+        h = r*math.tan(math.pi/8)
+        for i in range(4): e = .004*i; m.box(bone, (-r, y0+e, z-h), (r, y1-e, z+h), mat, rot=(0, 45*i, 0), pivot=(0, 0, z))
+    for z, y in ((-1.2, -3.4), (0, -2.9), (1.2, -2.4)):  # longer towards the front, like an angled grip
+        column(b, z, .5, y, -.7, 'frame'); k = -.95
+        while k-.3 > y+.2: column(G, z, .6, k-.28, k, 'glow'); column(b, z, .66, k-.5, k-.3, 'copper'); k -= .55
+    bar(m, b, (-3.5, -1.55), (-2.35, 1.6), 1.5, .42, 'shell2'); bar(m, b, (-3.72, -1.6), (-2.57, 1.65), 1.2, .16, 'rubber')
+    m.box(b, (-.7, -3.6, -2.0), (.7, -.5, -1.72), 'shell2'); m.box(G, (-.12, -3.0, -2.04), (.12, -.9, -1.98), 'core'); return m
+
 def ssiar():
     m = Gun('ssiar', dict(MATS), 2048); m.bone('root', None, (0, 7, 1)); m.bone('gun', 'root', (0, 7, 1)); b = 'body'; m.bone(b, 'gun', (0, B, 0)); G = 'body_illuminated'; m.bone(G, b, (0, B, 0))
     # ---- fork
@@ -190,7 +211,7 @@ def ssiar():
     # ---- the cell
     m.bone('cell', 'gun', CELL, (LEAN, 0, 0)); cell(m, 'cell', CELL)
     for n in CORES: core(m, n, 'cell')
-    m.bone('stock_pos', 'gun', STOCK); m.bone('laser_pos', 'gun', LASER)
+    m.bone('stock_pos', 'gun', STOCK); m.bone('laser_pos', 'gun', LASER); m.bone('grip_pos', 'gun', GRIP)
     # ---- rail and sights
     m.box(b, (-.8, 12.4, -7.6), (.8, TOP-.3, 5.6), 'frame'); rail(m, b, TOP, -7.4, 5.4)
     y = TOP; i_ = 'sight'; m.bone(i_, 'gun', (0, y, 0)); m.box(i_, (-.5, y-.1, 3.9), (.5, y+.25, 4.8), 'frame2'); m.box(i_, (-.5, y-.1, -7.2), (.5, y+.25, -6.3), 'frame2')
@@ -200,15 +221,16 @@ def ssiar():
     o = 'orb_illuminated'; stepped(m, o, 'gun', NEST); k = SPECK
     for g in ((0, 0, 0), (45, 0, 0), (0, 45, 0), (0, 0, 45)): m.box(o, NEST-k, NEST+k, 'core', rot=g, pivot=NEST)
     for g in ((20, 0, 30), (70, 0, 100), (110, 40, 60), (150, 10, 10), (40, 0, 150)): m.box(o, NEST-np.array([.09, 2.1, .09])*k, NEST+np.array([.09, 2.1, .09])*k, 'glow', rot=g, pivot=NEST)
-    o = 'orb_red_illuminated'; stepped(m, o, 'gun', NEST)
-    for g in ((0, 0, 0), (45, 0, 0), (0, 45, 0), (0, 0, 45)): m.box(o, NEST-k, NEST+k, 'red_core', rot=g, pivot=NEST)
-    for g in ((20, 0, 30), (70, 0, 100), (110, 40, 60), (150, 10, 10), (40, 0, 150), (80, 20, 20), (10, 60, 75)): m.box(o, NEST-np.array([.07, 1.9, .07])*k, NEST+np.array([.07, 1.9, .07])*k, 'red_ray', rot=g, pivot=NEST)
+    for o, mat, ray in (('orb_red_illuminated', 'red_core', 'red_ray'), *((f'orb_shade_{i}_illuminated', f'shade_core_{i}', f'shade_ray_{i}') for i in range(SHADES))):
+        stepped(m, o, 'gun', NEST)
+        for g in ((0, 0, 0), (45, 0, 0), (0, 45, 0), (0, 0, 45)): m.box(o, NEST-k, NEST+k, mat, rot=g, pivot=NEST)
+        for g in ((20, 0, 30), (70, 0, 100), (110, 40, 60), (150, 10, 10), (40, 0, 150), (80, 20, 20), (10, 60, 75)): m.box(o, NEST-np.array([.07, 1.9, .07])*k, NEST+np.array([.07, 1.9, .07])*k, ray, rot=g, pivot=NEST)
     m.alarm = {**alarm(m), 'arc': arcs(m)}
     m.bone('scope_pos', 'gun', (0, TOP, .4)); m.bone('muzzle_pos', 'gun', (0, B, TIP)); m.bone('muzzle_flash', 'gun', (0, B, TIP-.8)); m.bone('ammo_text', 'gun', (0, 12.32, 9.52))
     m.bone('lefthand', 'root', (-6, 19, 0)); m.bone('lefthand_pos', 'lefthand', (0, 8, 0)); m.bone('righthand', 'root', (6, 19, 0)); m.bone('righthand_pos', 'righthand', (0, 8, 0)); m.bone('constraint', 'root', (0, 9.6, -2))
     m.bone('positioning'); m.bone('fixed', 'positioning', (1.0, 7.0, -4.0), (0, 90, 0)); m.bone('ground', 'positioning', (0, 3.4, -3)); m.bone('thirdperson_hand', 'positioning', (0, 3.6, 3.2))
     m.bone('view'); m.bone('iron_view', 'view', (0, TOP+1.02, 16)); m.bone('idle_view', 'view', IDLE)
-    for n, p_, ro in (('refit_view', (38, 7, -4), (0,89.9,0)), ('refit_scope_view', (13,19,13), (0,40,0)), ('refit_muzzle_view', (24,10,-20), (0,90,0)), ('refit_extended_mag_view', (17,3.5,2), (-8,65,0)), ('refit_stock_view', (18,10,18), (8,60,0)), ('refit_laser_view', (15,3,-17), (-6,120,0))): m.bone(n, 'view', p_, ro)
+    for n, p_, ro in (('refit_view', (38, 7, -4), (0,89.9,0)), ('refit_scope_view', (13,19,13), (0,40,0)), ('refit_muzzle_view', (24,10,-20), (0,90,0)), ('refit_extended_mag_view', (17,3.5,2), (-8,65,0)), ('refit_stock_view', (18,10,18), (8,60,0)), ('refit_laser_view', (15,3,-17), (-6,120,0)), ('refit_grip_view', (17,1,-13), (-8,110,0))): m.bone(n, 'view', p_, ro)
     m.bone('camera', None, IDLE); return m
 
 if __name__ == '__main__':

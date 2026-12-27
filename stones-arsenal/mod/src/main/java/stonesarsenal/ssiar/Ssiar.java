@@ -42,8 +42,13 @@ public final class Ssiar {
     public static final String ID = "ssiar";
     public static final ResourceLocation RIFLE = new ResourceLocation(ID, "ssiar");
     private static final ResourceLocation GUIDANCE_LASER = new ResourceLocation(ID, "guidance_laser");
+    private static final ResourceLocation SURGE_GRIP = new ResourceLocation(ID, "surge_grip");
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
     public static final int COST = 10;
+    /** The orbs of a rifle with the surge grip hurt, reach, fly and throw this many times as much. */
+    static final int GRIP_POWER = 2;
+    /** How many times as fast an orb grows and overcharges with the surge grip: FAST in guns/ssiar/anims.py. The three times below have to be multiples of it. */
+    private static final int GRIP_SPEED = 4;
     /** Until the orb can be launched, and how much longer it grows while the key is held: RELEASE and FULL in guns/ssiar/anims.py. */
     public static final int CHARGE_TICKS = 16;
     public static final int FULL_TICKS = 60;
@@ -78,6 +83,8 @@ public final class Ssiar {
 
     private static final class Charge {
         private final ItemStack rifle;
+        private final int speed;
+        /** See {@link #advance}. */
         private int ticks;
         /** Ticks since the launch, 0 before it. */
         private int launched;
@@ -85,6 +92,7 @@ public final class Ssiar {
 
         private Charge(ItemStack rifle) {
             this.rifle = rifle;
+            this.speed = chargeSpeed(rifle);
         }
     }
 
@@ -126,6 +134,19 @@ public final class Ssiar {
     /** With the guidance laser in the laser slot a storm orb flies to where its shooter points. */
     static boolean hasGuidance(ItemStack stack) {
         return isSsiar(stack) && GUIDANCE_LASER.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.LASER));
+    }
+
+    private static boolean hasSurgeGrip(ItemStack stack) {
+        return isSsiar(stack) && SURGE_GRIP.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.GRIP));
+    }
+
+    public static int chargeSpeed(ItemStack stack) {
+        return hasSurgeGrip(stack) ? GRIP_SPEED : 1;
+    }
+
+    /** Lets a charge grow for one tick. Its age counts in ticks of a rifle without the grip. Once it is red there is nothing left to speed up but what the rifle shows. */
+    public static int advance(int ticks, int speed) {
+        return ticks + (isRed(ticks) ? 1 : speed);
     }
 
     /** Nobody whom the shooter's lightning should hurt: the shooter, their mount, team and pets, and players they may not fight. */
@@ -204,13 +225,13 @@ public final class Ssiar {
             }
             return;
         }
-        charge.ticks++;
+        charge.ticks = advance(charge.ticks, charge.speed);
         if (player.getMainHandItem() != charge.rifle || !isReady(player)) {
             callOff(player);
-        } else if (charge.released && charge.ticks >= CHARGE_TICKS - EARLY_TICKS) {
+        } else if (charge.released && charge.ticks >= CHARGE_TICKS - EARLY_TICKS * charge.speed) {
             charge.launched = 1;
             SsiarNetwork.sendHum(player, false);
-            launch(player, charge.rifle, power(charge.ticks), isRed(charge.ticks + RED_EARLY_TICKS));
+            launch(player, charge.rifle, power(charge.ticks), isRed(charge.ticks + RED_EARLY_TICKS * charge.speed));
         } else if (charge.ticks == CHARGE_TICKS + FULL_TICKS) {
             player.level().playSound(null, player, CHARGE_FULL.get(), SoundSource.PLAYERS, 1, 1);
         } else if (charge.ticks == CHARGE_TICKS + FULL_TICKS + RED_TICKS) {
@@ -226,7 +247,7 @@ public final class Ssiar {
             IGun gun = IGun.getIGunOrNull(stack);
             gun.setCurrentAmmoCount(stack, gun.getCurrentAmmoCount(stack) - COST);
         }
-        StormOrb.launch(player, power, red);
+        StormOrb.launch(player, power, red, hasSurgeGrip(stack) ? GRIP_POWER : 1);
         // deeper for a bigger one
         player.level().playSound(null, player, LAUNCH.get(), SoundSource.PLAYERS, red ? 4 : 1 + power, red ? 0.6F : 1 - 0.25F * power);
     }

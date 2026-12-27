@@ -1,7 +1,7 @@
 """Animations of the SSIAR. Everything is authored in model space; see poses.hand()."""
 import json, math
 from poses import *
-from guns import B, CELL, LEAN, ORB, NEST, SPECK, DOT, STEP, ssiar as model
+from guns import SHADES, B, CELL, LEAN, ORB, NEST, SPECK, DOT, STEP, ssiar as model
 WARN = model().alarm
 
 Z3 = (0, 0, 0); ZERO = {'scale': [0, 0, 0]}; ROOT = np.array([0, 7, 1.]); S8 = (.8, 1.4, .8); S7 = (.7, 1.5, .7); LONG = (.75, 2.2, .75)
@@ -56,6 +56,7 @@ def reload(empty):
 
 # ---- the charged shot: the orb is ready after RELEASE seconds and grows for another FULL while the key is held, see CHARGE_TICKS and FULL_TICKS in Ssiar
 RELEASE, FULL = .8, 3.0
+FAST = 4                                        # times as fast with the surge grip, see GRIP_SPEED in Ssiar
 HELD = ((-3, 13, 64), (2, 3.2, -5))            # rolled over, so that the orb shows past the side of the gun
 READY, GROWN = 1.8, 5.6                         # size of the orb after RELEASE and at the end
 SPIN = 360*8                                    # of the rotor once the orb is ready, degrees a second
@@ -63,18 +64,19 @@ def shake(k, sg): return np.array((sg*.35*k, sg*.3*k, sg*.5*k)), np.array((sg*.0
 ASIDE = np.array([-7.5, -10, 0])                  # the rifle sinks while the orb grows, or it would hide what the shooter aims at
 def held(k=1): return np.array(HELD[0], float), np.array((2.0, 3.2, -4.1))+ASIDE*k
 def orb(scale, L): return {'position': (ORB-NEST).tolist(), 'scale': keys({t: np.array(v)/SPECK for t, v in scale.items()}, False), 'rotation': keys({t: (0, 360*t, 720*t) for t in np.linspace(0, L, round(L*16)+1)}, False)}
-def charge():
+def charge(fast=1):                 # times as fast
+    RELEASE, FULL, q = .8/fast, 3/fast, 1/fast
     L = RELEASE+FULL; r, p, cam = {0: Z3}, {0: Z3}, {0: Z3}; sg = 1
-    for i in range(1, 16):
-        t = i*.05; k = t/RELEASE; sg = -sg; e = min(1, t/.3); e = e*e*(3-2*e); a, b, c = shake(k, sg); r[t] = np.array((-3*e, 13*e, 64*e))+a; p[t] = np.array((2.0*e, 3.2*e, -5*e+.9*k))+b; cam[t] = c
-    for i in range(16, round(L/.05)):
+    for i in range(1, round(RELEASE/.05)):
+        t = i*.05; k = t/RELEASE; sg = -sg; e = min(1, t/(.3*q)); e = e*e*(3-2*e); a, b, c = shake(k, sg); r[t] = np.array((-3*e, 13*e, 64*e))+a; p[t] = np.array((2.0*e, 3.2*e, -5*e+.9*k))+b; cam[t] = c
+    for i in range(round(RELEASE/.05), round(L/.05)):
         t = i*.05; sg = -sg; a, b, c = shake(1+.8*(t-RELEASE)/FULL, sg); r[t] = held()[0]+a; p[t] = held(min(1, 1.6*(t-RELEASE)/FULL))[1]+b; cam[t] = c
     r[L], p[L] = held(); cam[L] = Z3
-    fork = lambda s: {'rotation': keys({0: Z3, .3: (s*-3.0, 0, 0), RELEASE: (s*-5.5, 0, 0), L: (s*-9, 0, 0)}, False)}
-    grow = {0: Z3, .08: (.2,)*3, .3: (.6,)*3, .55: (1.1,)*3, .7: (1.55,)*3, RELEASE: (READY,)*3}
+    fork = lambda s: {'rotation': keys({0: Z3, .3*q: (s*-3.0, 0, 0), RELEASE: (s*-5.5, 0, 0), L: (s*-9, 0, 0)}, False)}
+    grow = {0: Z3, .08*q: (.2,)*3, .3*q: (.6,)*3, .55*q: (1.1,)*3, .7*q: (1.55,)*3, RELEASE: (READY,)*3}
     for i in range(1, 13): k = i/12; grow[RELEASE+FULL*k] = (READY+(GROWN-READY)*k+(.12*(-1)**i if i < 12 else 0),)*3   # it throbs as it grows
     acc = {t: (0, 0, SPIN*RELEASE/2*(t/RELEASE)**2) for t in np.linspace(0, RELEASE, 25)}; acc.update({t: (0, 0, SPIN*(RELEASE/2+t-RELEASE)) for t in np.linspace(RELEASE, L, 101)[1:]})
-    return {'animation_length': L, 'bones': {'root': {'rotation': keys(r), 'position': keys(p)}, 'camera': {'rotation': keys(cam)}, 'tine_top': fork(1), 'tine_low': fork(-1), 'rotor': {'rotation': keys(acc, False)}, 'righthand': hands({0: RH, .3: rh(HELD), L: rh(HELD)}), 'lefthand': LH, 'orb_illuminated': orb(grow, L)}}
+    return {'animation_length': L, 'bones': {'root': {'rotation': keys(r), 'position': keys(p)}, 'camera': {'rotation': keys(cam)}, 'tine_top': fork(1), 'tine_low': fork(-1), 'rotor': {'rotation': keys(acc, False)}, 'righthand': hands({0: RH, .3*q: rh(HELD), L: rh(HELD)}), 'lefthand': LH, 'orb_illuminated': orb(grow, L)}}
 def charge_full():                 # goes round for as long as the key is held
     L = .5; r, p, cam = {}, {}, {}; sg = 1
     for i in range(11): t = i*.05; sg = -sg; a, b, c = shake(0 if i in (0, 10) else 1.8, sg); r[t] = held()[0]+a; p[t] = held()[1]+b; cam[t] = c
@@ -100,7 +102,23 @@ def surge():                       # the moment it turns red
     (r[L], p[L]), cam[L] = RAISED, Z3
     return {'animation_length': L, 'bones': {'root': {'rotation': keys(r), 'position': keys(p)}, 'camera': {'rotation': keys(cam)}, 'tine_top': {'rotation': keys({0: (-9, 0, 0), .1: (-20, 0, 0), L: (-15, 0, 0)})}, 'tine_low': {'rotation': keys({0: (9, 0, 0), .1: (20, 0, 0), L: (15, 0, 0)})}, 'rotor': {'rotation': keys({t: (0, 0, SPIN*t) for t in np.linspace(0, L, 21)}, False)}, 'righthand': hands({0: rh(HELD), .2: rh(RAISED), L: rh(RAISED)}), 'lefthand': hands({0: LH, .2: REACH_L, L: REACH_L}),
         'orb_illuminated': orb({0: (GROWN,)*3, .06: (GROWN*.7,)*3, .08: Z3, L: Z3}, L), 'orb_red_illuminated': orb({0: Z3, .06: (GROWN*.7,)*3, .16: (RED*1.15,)*3, .26: (RED*.95,)*3, .36: (RED,)*3, L: (RED,)*3}, L), **warn([(0, .3)], [(.3, L)], L), **crackle(L, 1)}}
-def charge_red():
+SHADED = [f'orb_shade_{i}_illuminated' for i in range(SHADES)]
+def shaded(L, size):                # one shade of the red orb after the other: red, dark red, red, light red
+    at = lambda t: round((SHADES-1)/2*(1-math.sin(2*math.pi*t/L))); T = [round(i*.05, 2) for i in range(round(L/.05)+1)]; v = lambda x: [round(x/SPECK, 3)]*3; out = {}
+    for i, n in enumerate(SHADED):
+        k = {}
+        for t in T:
+            now, was = at(t) == i, at(t-.05) == i if t else at(t) == i
+            if now and not was: k[f'{t:.4f}'] = {'pre': v(0), 'post': v(size(t))}
+            elif was and not now: k[f'{t:.4f}'] = {'pre': v(size(t)), 'post': v(0)}
+            else: k[f'{t:.4f}'] = v(size(t) if now else 0)
+        out[n] = {**orb({0: Z3}, L), 'scale': k}
+    return out
+def charge_red(grip=False):         # with the surge grip it is the same four times over, while the orb goes through its shades
+    if grip:
+        L = 4.0; b = charge_red()['bones']; again = lambda c: {f'{float(t)+i:.4f}': v for i in range(4) for t, v in c.items() if float(t) < 1 or i == 3}
+        for n, c in b.items(): b[n] = {k: again(v) if isinstance(v, dict) else v for k, v in c.items()}
+        return {'loop': True, 'animation_length': L, 'bones': {**b, 'rotor': {'rotation': keys({t: (0, 0, SPIN*t) for t in np.linspace(0, L, 161)}, False)}, 'orb_red_illuminated': ZERO, **shaded(L, lambda t: RED*(1+.07*math.sin(4*math.pi*t)))}}
     L = 1.0; r, p, cam = {}, {}, {}; sg = 1
     for i in range(21): t = i*.05; sg = -sg; a, b, c = shake(0 if i in (0, 20) else 3, sg); r[t] = np.array(RAISED[0])+a; p[t] = np.array(RAISED[1])+b; cam[t] = c
     return {'loop': True, 'animation_length': L, 'bones': {'root': {'rotation': keys(r), 'position': keys(p)}, 'camera': {'rotation': keys(cam)}, 'tine_top': {'rotation': [-15, 0, 0]}, 'tine_low': {'rotation': [15, 0, 0]}, 'rotor': {'rotation': keys({t: (0, 0, SPIN*t) for t in np.linspace(0, L, 41)}, False)}, 'righthand': rh(RAISED), 'lefthand': REACH_L,
@@ -125,19 +143,19 @@ def inspect():
 
 def ssiar():
     A = {}; z3 = [0]*3; I = 2.0
-    A['static_idle'] = {'loop': True, 'animation_length': I, 'bones': {'root': {'rotation': z3, 'position': z3}, 'righthand': RH, 'lefthand': LH, 'constraint': CON, 'orb_illuminated': ZERO, 'orb_red_illuminated': ZERO, **{n: ZERO for k in WARN.values() for n in k}, 'rotor': {'rotation': keys(spin(0, I, 1, 8), False)}, **{n: {'position': z3, 'rotation': z3} for n in ('trigger', 'tine_top', 'tine_low', 'cell')}}}
+    A['static_idle'] = {'loop': True, 'animation_length': I, 'bones': {'root': {'rotation': z3, 'position': z3}, 'righthand': RH, 'lefthand': LH, 'constraint': CON, 'orb_illuminated': ZERO, 'orb_red_illuminated': ZERO, **{n: ZERO for n in SHADED}, **{n: ZERO for k in WARN.values() for n in k}, 'rotor': {'rotation': keys(spin(0, I, 1, 8), False)}, **{n: {'position': z3, 'rotation': z3} for n in ('trigger', 'tine_top', 'tine_low', 'cell')}}}
     A['static_bolt_caught'] = {'loop': True, 'animation_length': .5, 'bones': {'cell_illuminated': ZERO, 'body_illuminated': ZERO, 'rotor': {'rotation': z3}}}
     T = .22; tw = lambda s: {'rotation': keys({0: Z3, .015: (s*-2.2, 0, 0), .09: (s*.4, 0, 0), T: Z3})}
     A['shoot'] = {'animation_length': T, 'bones': {'root': {'rotation': keys({0: Z3, .015: (-.9, .35, -.9), .05: (-.7, -.15, .5), .11: (.25, 0, -.15), T: Z3}), 'position': keys({0: Z3, .015: (0, .03, 1.0), .05: (0, .06, .55), .11: (0, -.03, -.1), T: Z3})}, 'tine_top': tw(1), 'tine_low': tw(-1), 'trigger': {'rotation': keys({0: (16, 0, 0), .06: (16, 0, 0), .12: Z3, T: Z3}, False)},
         'camera': {'rotation': keys({0: Z3, .015: (-.2, .06, .3), .05: (.14, 0, -.2), .1: (-.05, 0, .08), T: Z3})}}}
-    A['charge'], A['charge_full'], A['launch'], A['surge'], A['charge_red'], A['launch_red'] = charge(), charge_full(), launch(), surge(), charge_red(), launch_red()
+    A['charge_fast'] = charge(FAST); A['charge_red_grip'] = charge_red(True); A['charge'], A['charge_full'], A['launch'], A['surge'], A['charge_red'], A['launch_red'] = charge(), charge_full(), launch(), surge(), charge_red(), launch_red()
     A['draw'] = {'animation_length': .6, 'bones': {'root': {'rotation': keys({0: (44, -12, 24), .2: (18, -7, 13), .38: (-5, 1, -3), .48: (1.2, -.3, .8), .6: Z3}), 'position': keys({0: (-2, -18, 4), .2: (-.6, -5, 1.4), .38: (0, .6, -.2), .6: Z3})}, 'lefthand': hands({0: AWAY, .16: AWAY, .4: LH, .6: LH}), 'rotor': {'rotation': keys(spin(0, .6, 1, 8), False)}}, 'sound_effects': SND({.02: 'handle', .2: 'power_up'})}
     A['put_away'] = {'animation_length': .45, 'bones': {'root': {'rotation': keys({0: Z3, .1: (-3, 2, -2), .26: (18, -8, 13), .45: (46, -18, 26)}), 'position': keys({0: Z3, .1: (0, .3, 0), .26: (-.7, -5, 1.4), .45: (-2, -20, 4)})}, 'lefthand': hands({0: LH, .12: LH, .32: AWAY, .45: AWAY})}}
     A['reload_tactical'], A['reload_empty'] = reload(0), reload(1); A['inspect'] = A['inspect_empty'] = inspect()
     A['melee_push'] = {'animation_length': .7, 'bones': {'root': {'rotation': keys({0: Z3, .12: (6, 6, 4), .24: (-4, -8, -4), .4: (-1, -3, -1), .7: Z3}), 'position': keys({0: Z3, .12: (0, -.6, 2.8), .24: (0, .6, -6.5), .4: (0, .2, -2.5), .7: Z3})}}}
     return cells(stepped(A))
 def stepped(A):                    # see STEP in guns.py: the bone that carries a hidden part takes its position and a fixed share of its size
-    H = ['orb_illuminated', 'orb_red_illuminated', *(n for k in WARN.values() for n in k)]
+    H = ['orb_illuminated', 'orb_red_illuminated', *SHADED, *(n for k in WARN.values() for n in k)]
     less = lambda v: {k: less(x) for k, x in v.items()} if isinstance(v, dict) else [x/STEP for x in v] if isinstance(v, list) else v
     for a in A.values():
         for n in H:

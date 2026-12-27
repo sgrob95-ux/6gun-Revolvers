@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ViewportEvent;
@@ -15,6 +16,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.joml.Matrix4f;
 import stonesarsenal.ArsenalConfig;
+import stonesarsenal.ssiar.Blast;
 import stonesarsenal.ssiar.Shockwave;
 import stonesarsenal.ssiar.Ssiar;
 
@@ -40,27 +42,38 @@ public final class ShockwaveRenderer {
 
     private static final class Wave {
         private final ClientLevel level;
+        private final Blast blast;
         private final Vec3 at;
         private int ticks;
         /** When the front reached the camera, -1 before that, and what was left of its force there. */
         private int hit = -1;
         private float force;
 
-        private Wave(ClientLevel level, Vec3 at) {
+        private Wave(ClientLevel level, Blast blast) {
             this.level = level;
-            this.at = at;
+            this.blast = blast;
+            this.at = blast.at();
         }
     }
 
     private ShockwaveRenderer() {
     }
 
-    public static void start(Vec3 at) {
+    public static void start(Blast blast) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
-            WAVES.add(new Wave(level, at));
+            WAVES.add(new Wave(level, blast));
             level.setSkyFlashTime(4);
-            level.playLocalSound(at.x, at.y, at.z, Ssiar.RED_BURST.get(), SoundSource.PLAYERS, VOLUME, 1, false);
+            Vec3 at = blast.at();
+            level.playLocalSound(at.x, at.y, at.z, Ssiar.RED_BURST.get(), SoundSource.PLAYERS, VOLUME * blast.power(), blast.power() > 1 ? 0.8F : 1, false);
+        }
+    }
+
+    public static void throwPlayer(Vec3 motion) {
+        Player player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.setOnGround(false);
+            player.setDeltaMovement(motion);
         }
     }
 
@@ -68,13 +81,13 @@ public final class ShockwaveRenderer {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.END && !WAVES.isEmpty() && !minecraft.isPaused()) {
-            WAVES.removeIf(wave -> wave.level != minecraft.level || ++wave.ticks * Shockwave.SPEED > Shockwave.REACH + JOLT_TICKS * Shockwave.SPEED);
+            WAVES.removeIf(wave -> wave.level != minecraft.level || ++wave.ticks * wave.blast.speed() > wave.blast.reach() + JOLT_TICKS * wave.blast.speed());
             Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
             for (Wave wave : WAVES) {
-                double front = wave.ticks * Shockwave.SPEED;
-                if (wave.hit < 0 && front <= Shockwave.REACH && camera.distanceTo(wave.at) <= front) {
+                double front = wave.ticks * wave.blast.speed();
+                if (wave.hit < 0 && front <= wave.blast.reach() && camera.distanceTo(wave.at) <= front) {
                     wave.hit = wave.ticks;
-                    wave.force = 1 - 0.7F * (float) (front / Shockwave.REACH);
+                    wave.force = 1 - 0.7F * (float) (front / wave.blast.reach());
                 }
             }
         }
@@ -83,17 +96,18 @@ public final class ShockwaveRenderer {
     /** Only turns the picture, not the player, so it does not spoil anybody's aim. */
     @SubscribeEvent
     public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
-        float swing = 0;
+        float swing = 0, most = 0;
         for (Wave wave : WAVES) {
+            most = Math.max(most, JOLT * 1.5F * wave.blast.power());
             float age = wave.ticks + (float) event.getPartialTick();
-            if (event.getCamera().getPosition().distanceTo(wave.at) <= Shockwave.REACH) {
-                swing += TREMBLE * settle(age / TREMBLE_TICKS);
+            if (event.getCamera().getPosition().distanceTo(wave.at) <= wave.blast.reach()) {
+                swing += TREMBLE * wave.blast.power() * settle(age / TREMBLE_TICKS);
             }
             if (wave.hit >= 0) {
-                swing += JOLT * wave.force * settle((age - wave.hit) / JOLT_TICKS);
+                swing += JOLT * wave.blast.power() * wave.force * settle((age - wave.hit) / JOLT_TICKS);
             }
         }
-        swing = Math.min(swing, JOLT * 1.5F) * ArsenalConfig.SCREEN_SHAKE.get().floatValue();
+        swing = Math.min(swing, most) * ArsenalConfig.SCREEN_SHAKE.get().floatValue();
         if (swing > 0) {
             float time = (Minecraft.getInstance().level.getGameTime() % 24000) + (float) event.getPartialTick();
             event.setPitch(event.getPitch() + swing * 0.7F * noise(time, 2.3F, 3.7F));
@@ -126,20 +140,20 @@ public final class ShockwaveRenderer {
             Matrix4f matrix = pose.last().pose();
             if (age < FIRE_TICKS) {
                 float fade = 1 - age / FIRE_TICKS;
-                float swell = 1 - (float) Math.pow(1 - Math.min(1, age / 18), 3);
-                dome(out, matrix, FIRE_RADIUS * 0.55F * swell, HOT, 0.8F * fade, true);
-                dome(out, matrix, FIRE_RADIUS * 0.8F * swell, RED, 0.5F * fade, true);
-                dome(out, matrix, FIRE_RADIUS * swell, RED, 0.3F * fade, true);
+                float fire = FIRE_RADIUS * wave.blast.power() * (1 - (float) Math.pow(1 - Math.min(1, age / 18), 3));
+                dome(out, matrix, fire * 0.55F, HOT, 0.8F * fade, true);
+                dome(out, matrix, fire * 0.8F, RED, 0.5F * fade, true);
+                dome(out, matrix, fire, RED, 0.3F * fade, true);
             }
-            float radius = (float) (age * Shockwave.SPEED);
-            if (radius > Shockwave.REACH) {
+            float radius = (float) (age * wave.blast.speed());
+            if (radius > wave.blast.reach()) {
                 pose.popPose();
                 continue;
             }
-            float left = Mth.sqrt(Math.max(0, 1 - radius / (float) Shockwave.REACH));
+            float left = Mth.sqrt(Math.max(0, 1 - radius / (float) wave.blast.reach()));
             dome(out, matrix, radius, RED, 0.16F * left, false);
-            wall(out, matrix, radius, HOT, 0.75F * left, WALL_HEIGHT * 0.35F);
-            wall(out, matrix, radius * 0.985F, RED, 0.6F * left, WALL_HEIGHT);
+            wall(out, matrix, radius, HOT, 0.75F * left, WALL_HEIGHT * wave.blast.power() * 0.35F);
+            wall(out, matrix, radius * 0.985F, RED, 0.6F * left, WALL_HEIGHT * wave.blast.power());
             pose.popPose();
         }
         buffers.endBatch(RenderType.lightning());

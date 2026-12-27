@@ -49,11 +49,11 @@ final class Aftermath {
     }
 
     /** Read from the disk and older than a blast, but not yet part of the world. */
-    private static final Map<Place, List<Vec3>> MISSED = new ConcurrentHashMap<>();
+    private static final Map<Place, List<Blast>> MISSED = new ConcurrentHashMap<>();
     /** Part of the world, but its creatures come a little later. */
-    private static final Map<Place, List<Vec3>> WAITING = new HashMap<>();
+    private static final Map<Place, List<Blast>> WAITING = new HashMap<>();
     /** Blocks can't change while a chunk is being loaded, so that is done in the next tick. */
-    private static final Map<Place, List<Vec3>> TO_BREAK = new HashMap<>();
+    private static final Map<Place, List<Blast>> TO_BREAK = new HashMap<>();
 
     private Aftermath() {
     }
@@ -64,9 +64,9 @@ final class Aftermath {
     }
 
     /** All chunks that a blast reaches, the closest first. */
-    static List<ChunkPos> chunksAround(Vec3 at) {
-        return ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(at)), Mth.ceil(Shockwave.BLAST / 16)).filter(chunk -> distance(chunk, at) <= Shockwave.BLAST)
-                .sorted(Comparator.comparingDouble(chunk -> distance(chunk, at))).toList();
+    static List<ChunkPos> chunksAround(Blast blast) {
+        return ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(blast.at())), Mth.ceil(blast.radius() / 16)).filter(chunk -> distance(chunk, blast.at()) <= blast.radius())
+                .sorted(Comparator.comparingDouble(chunk -> distance(chunk, blast.at()))).toList();
     }
 
     /** Tinted glass is strong enough. */
@@ -116,7 +116,7 @@ final class Aftermath {
     @SubscribeEvent
     public static void onChunkRead(ChunkDataEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) {
-            List<Vec3> missed = DeadZones.missedBlasts(level, event.getChunk().getPos(), event.getData().getLong("LastUpdate"));
+            List<Blast> missed = DeadZones.missedBlasts(level, event.getChunk().getPos(), event.getData().getLong("LastUpdate"));
             if (!missed.isEmpty()) {
                 MISSED.put(new Place(level.dimension(), event.getChunk().getPos().toLong()), missed);
             }
@@ -127,7 +127,7 @@ final class Aftermath {
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) {
             Place place = new Place(level.dimension(), event.getChunk().getPos().toLong());
-            List<Vec3> missed = MISSED.remove(place);
+            List<Blast> missed = MISSED.remove(place);
             if (missed == null && event.isNewChunk()) {
                 missed = DeadZones.missedBlasts(level, event.getChunk().getPos(), -1);
             }
@@ -142,15 +142,15 @@ final class Aftermath {
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() && !WAITING.isEmpty() && event.getLevel() instanceof ServerLevel level) {
-            List<Vec3> missed = WAITING.get(new Place(level.dimension(), event.getEntity().chunkPosition().toLong()));
+            List<Blast> missed = WAITING.get(new Place(level.dimension(), event.getEntity().chunkPosition().toLong()));
             if (missed != null && isVictim(event.getEntity(), missed)) {
                 event.setCanceled(true);
             }
         }
     }
 
-    private static boolean isVictim(Entity entity, List<Vec3> blasts) {
-        return entity instanceof LivingEntity && !(entity instanceof ArmorStand) && !(entity instanceof Player) && !(entity instanceof Quartermaster) && blasts.stream().anyMatch(at -> entity.position().closerThan(at, Shockwave.BLAST));
+    private static boolean isVictim(Entity entity, List<Blast> blasts) {
+        return entity instanceof LivingEntity && !(entity instanceof ArmorStand) && !(entity instanceof Player) && !(entity instanceof Quartermaster) && blasts.stream().anyMatch(blast -> entity.position().closerThan(blast.at(), blast.radius()));
     }
 
     @SubscribeEvent
@@ -162,14 +162,14 @@ final class Aftermath {
             if (place.level != level.dimension()) {
                 continue;
             }
-            List<Vec3> missed = TO_BREAK.remove(place);
+            List<Blast> missed = TO_BREAK.remove(place);
             ChunkPos pos = new ChunkPos(place.chunk);
             LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
             if (chunk == null) {
                 continue;
             }
-            for (Vec3 at : missed) {
-                breakGlass(level, chunk, at, Shockwave.BLAST);
+            for (Blast blast : missed) {
+                breakGlass(level, chunk, blast.at(), blast.radius());
             }
             // the creatures of new land are there at once
             AABB column = new AABB(pos.getMinBlockX(), level.getMinBuildHeight(), pos.getMinBlockZ(), pos.getMaxBlockX() + 1, level.getMaxBuildHeight(), pos.getMaxBlockZ() + 1);

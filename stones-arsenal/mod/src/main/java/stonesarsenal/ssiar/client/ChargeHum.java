@@ -22,6 +22,8 @@ public final class ChargeHum extends AbstractTickableSoundInstance {
 
     private final LivingEntity player;
     private final boolean alarm;
+    private final int speed;
+    /** Age of the charge as in {@link Ssiar#advance}. */
     private int ticks;
     /** Ticks until the arcs that jump off the rifle snap again. */
     private int nextArc;
@@ -30,6 +32,7 @@ public final class ChargeHum extends AbstractTickableSoundInstance {
     private ChargeHum(LivingEntity player, boolean alarm) {
         super((alarm ? Ssiar.ALARM : Ssiar.CHARGE).get(), SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
         this.player = player;
+        this.speed = Ssiar.chargeSpeed(player.getMainHandItem());
         this.looping = true;
         this.delay = 0;
         this.alarm = alarm;
@@ -82,7 +85,7 @@ public final class ChargeHum extends AbstractTickableSoundInstance {
             }
             return;
         }
-        this.ticks++;
+        this.ticks = Ssiar.advance(this.ticks, this.speed);
         if (Ssiar.isRed(this.ticks)) {
             this.ending = true;
             start(this.player, true);

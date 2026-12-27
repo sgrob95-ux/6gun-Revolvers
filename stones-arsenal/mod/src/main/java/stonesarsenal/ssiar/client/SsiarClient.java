@@ -28,14 +28,17 @@ public final class SsiarClient {
     private static final KeyMapping CHARGE_KEY = new KeyMapping("key." + Ssiar.ID + ".charge", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.stonesarsenal");
     /** Handled by ssiar_state_machine.lua. */
     private static final String INPUT_CHARGE = "ssiar_charge";
+    private static final String INPUT_CHARGE_FAST = "ssiar_charge_fast";
     private static final String INPUT_FULL = "ssiar_full";
     private static final String INPUT_RED = "ssiar_red";
     private static final String INPUT_RED_HOLD = "ssiar_red_hold";
+    private static final String INPUT_RED_HOLD_GRIP = "ssiar_red_hold_grip";
     private static final String INPUT_LAUNCH = "ssiar_launch";
     private static final String INPUT_LAUNCH_RED = "ssiar_launch_red";
     private static final String INPUT_CANCEL = "ssiar_cancel";
-    /** Ticks since the key was pressed, -1 when nothing is going on. */
+    /** Age of the charge as in {@link Ssiar#advance}, -1 when nothing is going on. */
     private static int ticks = -1;
+    private static int speed;
     /** Ticks since the launch, 0 before it. */
     private static int launched;
     /** The key was let go, maybe before the orb was ready. */
@@ -82,7 +85,7 @@ public final class SsiarClient {
             }
             return;
         }
-        ticks++;
+        ticks = Ssiar.advance(ticks, speed);
         released |= !CHARGE_KEY.isDown();
         if (!sameGun || !Ssiar.isReady(player)) {
             cancel(player, sameGun);
@@ -95,7 +98,7 @@ public final class SsiarClient {
         } else if (ticks == Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS) {
             trigger(player, INPUT_RED);
         } else if (ticks == Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS + Ssiar.SURGE_TICKS) {
-            trigger(player, INPUT_RED_HOLD);
+            trigger(player, speed > 1 ? INPUT_RED_HOLD_GRIP : INPUT_RED_HOLD);
         }
     }
 
@@ -127,9 +130,10 @@ public final class SsiarClient {
         }
         ticks = 0;
         launched = 0;
+        speed = Ssiar.chargeSpeed(player.getMainHandItem());
         released = false;
         slot = player.getInventory().selected;
-        trigger(player, INPUT_CHARGE);
+        trigger(player, speed > 1 ? INPUT_CHARGE_FAST : INPUT_CHARGE);
         SsiarNetwork.send(SsiarNetwork.Action.START);
     }
 

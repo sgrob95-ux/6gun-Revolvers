@@ -1,5 +1,5 @@
--- The mod's code sends ssiar_charge when the charged shot starts, ssiar_full when the orb has grown as far as it can,
--- ssiar_red when it is overcharged, ssiar_red_hold once that has been shown, ssiar_launch or ssiar_launch_red when the key is let go and ssiar_cancel when the shot is called off.
+-- The mod's code sends ssiar_charge when the charged shot starts, or ssiar_charge_fast with the surge grip, ssiar_full when the orb has grown as far as it can,
+-- ssiar_red when it is overcharged, ssiar_red_hold or ssiar_red_hold_grip once that has been shown, ssiar_launch or ssiar_launch_red when the key is let go and ssiar_cancel when the shot is called off.
 local default = require("tacz_default_state_machine")
 local main_track_states = default.main_track_states
 local idle = setmetatable({}, { __index = main_track_states.idle })
@@ -10,6 +10,10 @@ local function main_track(context) return context:getTrack(default.STATIC_TRACK_
 function idle.transition(this, context, input)
     if (input == "ssiar_charge") then
         context:runAnimation("charge", main_track(context), false, PLAY_ONCE_HOLD, 0.05)
+        return this.main_track_states.charging
+    end
+    if (input == "ssiar_charge_fast") then
+        context:runAnimation("charge_fast", main_track(context), false, PLAY_ONCE_HOLD, 0.05)
         return this.main_track_states.charging
     end
     -- nothing is thrown out, so there is no shell to eject
@@ -34,6 +38,10 @@ function charging.transition(this, context, input)
     end
     if (input == "ssiar_red_hold") then
         context:runAnimation("charge_red", main_track(context), false, LOOP, 0)
+        return this.main_track_states.charging
+    end
+    if (input == "ssiar_red_hold_grip") then
+        context:runAnimation("charge_red_grip", main_track(context), false, LOOP, 0)
         return this.main_track_states.charging
     end
     if (input == "ssiar_launch_red") then

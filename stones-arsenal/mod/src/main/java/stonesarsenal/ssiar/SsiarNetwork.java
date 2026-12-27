@@ -23,7 +23,7 @@ import java.util.Optional;
 
 /** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum, where a red orb went off, and what the lightning thrower does. */
 public final class SsiarNetwork {
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(StonesArsenal.ID, "ssiar"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     public enum Action {
@@ -36,7 +36,11 @@ public final class SsiarNetwork {
     private record Hum(int shooter, boolean on) {
     }
 
-    private record Wave(double x, double y, double z) {
+    private record Wave(int power, double x, double y, double z) {
+    }
+
+    /** The shockwave throws the player who gets this. */
+    private record Throw(double x, double y, double z) {
     }
 
     /** This player's lightning thrower fires right now. */
@@ -65,8 +69,8 @@ public final class SsiarNetwork {
             context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ChargeHum.set(message.shooter, message.on)));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(2, Wave.class, (message, buffer) -> buffer.writeDouble(message.x).writeDouble(message.y).writeDouble(message.z), buffer -> new Wave(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()), (message, context) -> {
-            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.start(new Vec3(message.x, message.y, message.z))));
+        CHANNEL.registerMessage(2, Wave.class, (message, buffer) -> buffer.writeVarInt(message.power).writeDouble(message.x).writeDouble(message.y).writeDouble(message.z), buffer -> new Wave(buffer.readVarInt(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble()), (message, context) -> {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.start(new Blast(new Vec3(message.x, message.y, message.z), message.power))));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(3, Stream.class, (message, buffer) -> buffer.writeVarInt(message.player), buffer -> new Stream(buffer.readVarInt()), (message, context) -> {
@@ -75,6 +79,10 @@ public final class SsiarNetwork {
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(4, Arcs.class, SsiarNetwork::write, SsiarNetwork::read, (message, context) -> {
             context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LightningRenderer.arcs(message.lanes)));
+            context.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(5, Throw.class, (message, buffer) -> buffer.writeDouble(message.x).writeDouble(message.y).writeDouble(message.z), buffer -> new Throw(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()), (message, context) -> {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.throwPlayer(new Vec3(message.x, message.y, message.z))));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
@@ -107,7 +115,13 @@ public final class SsiarNetwork {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), new Hum(player.getId(), on));
     }
 
-    static void sendWave(ServerLevel level, Vec3 at) {
-        CHANNEL.send(PacketDistributor.DIMENSION.with(level::dimension), new Wave(at.x, at.y, at.z));
+    static void sendWave(ServerLevel level, Blast blast) {
+        CHANNEL.send(PacketDistributor.DIMENSION.with(level::dimension), new Wave(blast.power(), blast.at().x, blast.at().y, blast.at().z));
+    }
+
+    /** Hands the player's speed on to their own game. */
+    static void sendThrow(ServerPlayer player) {
+        Vec3 motion = player.getDeltaMovement();
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Throw(motion.x, motion.y, motion.z));
     }
 }
