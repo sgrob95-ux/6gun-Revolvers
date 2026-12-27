@@ -1,0 +1,44 @@
+{
+  "model": "xm29:ammo/20mm",
+  "texture": "xm29:ammo/uv/20mm",
+  "slot": "xm29:ammo/slot/20mm",
+  "entity": {
+    "model": "xm29:ammo/20mm_flying",
+    "texture": "xm29:ammo/uv/20mm_flying"
+  },
+  "particle": {
+    "name": "smoke",
+    "delta": [
+      0,
+      0,
+      0
+    ],
+    "speed": 0,
+    "life_time": 24,
+    "count": 6
+  },
+  "shell": {
+    "model": "xm29:ammo/20mm_case",
+    "texture": "xm29:ammo/uv/20mm_case"
+  },
+  "tracer_color": "#ffd27a",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "ground": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "fixed": [
+        2.0,
+        2.0,
+        2.0
+      ]
+    }
+  }
+}

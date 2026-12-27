@@ -16,6 +16,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.InputEvent;
@@ -27,14 +28,16 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.lwjgl.glfw.GLFW;
 import stonesarsenal.m150.M150;
+import stonesarsenal.xm29.Xm29;
 
-/** The 1-48x scope: thermal on a key, zoom on the mouse wheel, both shown in the lens, and mobs that stay visible far away. */
+/** The 1-48x scope: thermal on a key, zoom on the mouse wheel, both shown in the lens, and mobs that stay visible far away. The XM29's built-in sight shares all but the zoom. */
 public final class ScopeHandler {
     private static final KeyMapping THERMAL_KEY = new KeyMapping("key.m150.thermal", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.stonesarsenal");
     /** The server needs a moment to answer a zoom step. Until then further steps count from the last one asked for. */
     private static final long PENDING_MS = 600;
     private static boolean thermal = true;
+    private static boolean xm29Thermal = false;
     private static int askedStep;
     private static long askedAt;
     private static double reach = 1;
@@ -46,7 +49,7 @@ public final class ScopeHandler {
         FMLJavaModLoadingContext.get().getModEventBus().addListener((RegisterKeyMappingsEvent event) -> event.register(THERMAL_KEY));
         MinecraftForge.EVENT_BUS.register(ScopeHandler.class);
         PapiManager.addPapi("m150_zoom", stack -> inLens(Math.round(zoomLevels()[step(stack)]) + "x"));
-        PapiManager.addPapi("m150_vision", stack -> inLens(I18n.get(thermal ? "m150.vision.thermal" : "m150.vision.day")));
+        PapiManager.addPapi("m150_vision", stack -> inLens(I18n.get(isThermal(stack) ? "m150.vision.thermal" : "m150.vision.day")));
         PapiManager.addPapi("m150_range", stack -> inLens(RangefinderManager.getText(stack) + " m"));
     }
 
@@ -56,12 +59,18 @@ public final class ScopeHandler {
             return;
         }
         LocalPlayer player = Minecraft.getInstance().player;
-        boolean scoped = player != null && M150.hasScope(player.getMainHandItem()) && IClientPlayerGunOperator.fromLocalPlayer(player).isAim();
-        reach = scoped ? Math.max(1, zoomLevels()[step(player.getMainHandItem())]) : 1;
+        ItemStack held = player == null ? ItemStack.EMPTY : player.getMainHandItem();
+        boolean xm29 = Xm29.is(held);
+        boolean scoped = player != null && (xm29 || M150.hasScope(held)) && IClientPlayerGunOperator.fromLocalPlayer(player).isAim();
+        reach = !scoped ? 1 : xm29 ? Xm29.ZOOM : Math.max(1, zoomLevels()[step(held)]);
         while (THERMAL_KEY.consumeClick()) {
             if (scoped) {
-                thermal = !thermal;
-                player.playSound(SoundEvents.LEVER_CLICK, 0.4F, thermal ? 1.8F : 1.5F);
+                if (xm29) {
+                    xm29Thermal = !xm29Thermal;
+                } else {
+                    thermal = !thermal;
+                }
+                player.playSound(SoundEvents.LEVER_CLICK, 0.4F, isThermal(held) ? 1.8F : 1.5F);
             }
         }
     }
@@ -91,7 +100,15 @@ public final class ScopeHandler {
 
     /** Should this lens show the plain picture although it can do thermal? */
     public static boolean isThermalOff(ScopeLensConfig lens) {
-        return !thermal && TimelessAPI.getClientAttachmentIndex(M150.SCOPE).map(index -> index.getScopeLens() == lens).orElse(false);
+        return !thermal && isLensOf(M150.SCOPE, lens) || !xm29Thermal && (isLensOf(Xm29.RIFLE_SIGHT, lens) || isLensOf(Xm29.LAUNCHER_SIGHT, lens));
+    }
+
+    private static boolean isLensOf(ResourceLocation scope, ScopeLensConfig lens) {
+        return TimelessAPI.getClientAttachmentIndex(scope).map(index -> index.getScopeLens() == lens).orElse(false);
+    }
+
+    private static boolean isThermal(ItemStack stack) {
+        return Xm29.is(stack) ? xm29Thermal : thermal;
     }
 
     /** How many times further than usual mobs have to be drawn, 1 unless the player looks through the scope. */
@@ -100,7 +117,7 @@ public final class ScopeHandler {
     }
 
     /** The writing hangs far out over the target, so it would float in the air next to a scope nobody looks through. */
-    private static String inLens(String text) {
+    public static String inLens(String text) {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player != null && IClientPlayerGunOperator.fromLocalPlayer(minecraft.player).getClientAimingProgress(minecraft.getFrameTime()) > 0.8F ? text : "";
     }

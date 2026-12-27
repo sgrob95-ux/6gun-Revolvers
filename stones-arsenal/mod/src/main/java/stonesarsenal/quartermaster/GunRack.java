@@ -52,6 +52,8 @@ final class GunRack {
             gun("m250:m250_akimbo", FireMode.AUTO, 8, 34, 50, 40, 10, 0.24F, 3.2),
             gun("ssiar:ssiar", FireMode.AUTO, 0, 90, 24, 18, 0, 0.35F, 1.7),
             gun("modularrifle:rifle", FireMode.SEMI, 6, 80, 40, 18, 0, 0.38F, 1),
+            gun("xm29:xm29", FireMode.AUTO, 6, 70, 24, 16, 0, 0.32F, 1.7),
+            gun("xm29:xm29_launcher", FireMode.SEMI, 16, 70, 40, 40, 10, 0.12F, 1.4),
             gun("m250:m250", FireMode.AUTO, 14, 60, 40, 30, 8, 0.25F, 1.8),
             gun("m202:m202", FireMode.SEMI, 22, 90, 28, 60, 24, 0.012F, 1),
             gun("m150:m150", FireMode.SEMI, 38, 160, 1, 24, 28, 0.06F, 0.25),

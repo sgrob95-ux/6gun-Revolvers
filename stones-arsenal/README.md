@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.24.1.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.25.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -29,6 +29,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | M150 Sniper Rifle (150 caliber) | no | one round, then reload, or 8 with the sideways magazine; bipod on blocks or while crawling; 200 damage, 500 to the head |
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod, and a tripod to set it up on; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
+| XM29 OICW (5.56x45mm and 20 mm) | no | assault rifle, 30 rounds, with a 6-round grenade launcher above it; the grenades burst in the air at the range you lock; computer sight with thermal built in |
 | SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, and a grip makes the orbs charge faster and hit harder |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 | Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
@@ -84,6 +85,18 @@ Green and grey, with the magazine and a handle sticking out to the left. Both ar
 - **Flashlight:** press J to turn it on and off. It lights up the world where you point it, up to 40 blocks away, and players nearby who have the mod see that too. The light is only for the eyes: it does not keep monsters from spawning.
 - B and J can be changed under Controls.
 - The rifle is made at the gun smith table, its attachments at the attachment workbench. In TaCZ's lists the flashlight is under stocks and the under-barrel weapons are under grips.
+
+### XM29 OICW
+The prototype of the 1990s that joins an assault rifle and a 20 mm airburst launcher in one gun. Press B to change between the two. The trigger, R and the ammo counter then belong to that one, and each remembers what is loaded in it.
+
+- **Rifle:** automatic, bursts of 2 or single shots, 850 rounds a minute, 30 rounds of TaCZ's 5.56x45mm. 7.5 damage up to 40 blocks and less beyond, 1.5 times as much to the head.
+- **Grenade launcher:** semi-automatic, 6 rounds from the magazine in the stock, 95 a minute. 12 damage for a direct hit and up to 45 from the explosion, which reaches 5 blocks. It leaves blocks whole but hurts you too.
+- **Airburst:** press J to lock the distance to what you look at, from 8 to 300 blocks. From then on every grenade bursts in the air at that distance, or earlier if it hits something. To get somebody behind a wall, lock the wall and aim just over it. While you aim, the mouse wheel moves the burst nearer or farther. J once more goes back to bursting on impact.
+- **Sight:** built in, 3x, with the distance in blocks. N switches thermal on and off. While you aim, the launcher allows for the drop of the grenade, so it goes where the cross points.
+- **Attachments:** TaCZ's suppressors and muzzle brakes for rifles and the Modular Suppressor on the rifle's barrel, and TaCZ's lasers.
+- **Reloads:** 2.2 seconds for the rifle, 2.8 when empty. 2.7 and 3.4 for the launcher.
+- B, J and N can be changed under Controls.
+- The gun is made at the gun smith table from 96 iron, 12 gold, 6 diamonds, 32 redstone, 16 quartz and 8 green dye. 12 20mm Airburst Grenades take 12 copper, 6 iron, 8 gunpowder and 6 redstone at the ammo workbench.
 
 ### SSIAR
 Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with its own model, animations and sounds.

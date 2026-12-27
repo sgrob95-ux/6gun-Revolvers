@@ -1,0 +1,10 @@
+{
+  "name": "xm29.attachment.fcs.name",
+  "tooltip": "xm29.attachment.fcs.desc",
+  "display": "xm29:fcs_display",
+  "data": "xm29:fcs_data",
+  "type": "scope",
+  "sort": 1030,
+  "hidden": true,
+  "builtin_attachment": true
+}

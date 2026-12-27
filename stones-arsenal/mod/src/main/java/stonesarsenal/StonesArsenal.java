@@ -14,6 +14,7 @@ import stonesarsenal.mossberg590.Mossberg590;
 import stonesarsenal.quartermaster.QuartermasterFight;
 import stonesarsenal.ssiar.Ssiar;
 import stonesarsenal.swarm.SwarmLauncher;
+import stonesarsenal.xm29.Xm29;
 
 /** One mod with every gun in it. Most guns are pure TaCZ resources; the ones that need code of their own are switched on here. */
 @Mod(StonesArsenal.ID)
@@ -36,5 +37,6 @@ public final class StonesArsenal {
         QuartermasterFight.setup();
         Ssiar.setup();
         SwarmLauncher.setup();
+        Xm29.setup();
     }
 }

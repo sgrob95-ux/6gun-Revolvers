@@ -1,0 +1,167 @@
+{
+  "ammo": "xm29:20mm",
+  "ammo_amount": 6,
+  "extended_mag_ammo_amount": [
+    6,
+    6,
+    6
+  ],
+  "rpm": 95,
+  "fire_mode": [
+    "semi"
+  ],
+  "builtin_attachments": {
+    "scope": "xm29:fcs_he"
+  },
+  "bullet": {
+    "life": 9,
+    "bullet_amount": 1,
+    "damage": 12,
+    "extra_damage": {
+      "armor_ignore": 0.2,
+      "head_shot_multiplier": 1.0
+    },
+    "speed": 140,
+    "gravity": 0.1,
+    "knockback": 0,
+    "friction": 0.01,
+    "ignite": false,
+    "pierce": 0,
+    "explosion": {
+      "explode": true,
+      "damage": 45,
+      "radius": 5,
+      "knockback": true,
+      "destroy_block": false,
+      "delay": 8
+    }
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 1.95,
+      "tactical": 1.95
+    },
+    "cooldown": {
+      "empty": 3.4,
+      "tactical": 2.7
+    }
+  },
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0,
+        "value": [
+          2.0,
+          2.2
+        ]
+      },
+      {
+        "time": 0.2,
+        "value": [
+          1.8,
+          2.0
+        ]
+      },
+      {
+        "time": 0.45,
+        "value": [
+          -0.4,
+          -0.4
+        ]
+      },
+      {
+        "time": 0.7,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -0.45,
+          0.45
+        ]
+      },
+      {
+        "time": 0.35,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 1.8,
+    "move": 2.6,
+    "sneak": 1.1,
+    "lie": 0.6,
+    "aim": 0.1
+  },
+  "exclusive_attachments": {
+    "modularrifle:suppressor": {
+      "weight": 0.4
+    },
+    "tacz:muzzle_brake_cyclone_d2": {
+      "weight": 0.4
+    },
+    "tacz:muzzle_compensator_trident": {
+      "weight": 0.4
+    },
+    "tacz:muzzle_silencer_phantom_s1": {
+      "weight": 0.4
+    },
+    "tacz:muzzle_silencer_ursus": {
+      "weight": 0.4
+    },
+    "tacz:muzzle_silencer_knight_qd": {
+      "weight": 0.4
+    },
+    "tacz:muzzle_silencer_socom_rc1": {
+      "weight": 0.4
+    },
+    "tacz:muzzle_brake_cthulhu": {
+      "weight": 0.4
+    },
+    "tacz:muzzle_brake_pioneer": {
+      "weight": 0.4
+    },
+    "tacz:muzzle_brake_trex": {
+      "weight": 0.4
+    }
+  },
+  "bolt": "open_bolt",
+  "draw_time": 0.65,
+  "put_away_time": 0.45,
+  "aim_time": 0.28,
+  "sprint_time": 0.22,
+  "weight": 6.8,
+  "movement_speed": {
+    "base": -0.02,
+    "aim": -0.25,
+    "reload": -0.12
+  },
+  "can_slide": false,
+  "allow_ammo_unload": true,
+  "crawl_recoil_multiplier": 0.5,
+  "melee": {
+    "distance": 1,
+    "cooldown": 0.8,
+    "default": {
+      "animation_type": "melee_push",
+      "distance": 1.0,
+      "range_angle": 30,
+      "damage": 5,
+      "knockback": 0.9,
+      "prep": 0.12
+    }
+  },
+  "allow_attachment_types": [
+    "muzzle",
+    "laser"
+  ]
+}

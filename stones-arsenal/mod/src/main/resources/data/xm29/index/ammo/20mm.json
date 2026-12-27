@@ -1,0 +1,7 @@
+{
+  "name": "xm29.ammo.20mm.name",
+  "tooltip": "xm29.ammo.20mm.desc",
+  "display": "xm29:20mm_display",
+  "stack_size": 24,
+  "sort": 1
+}

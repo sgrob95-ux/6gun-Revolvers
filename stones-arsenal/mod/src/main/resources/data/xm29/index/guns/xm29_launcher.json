@@ -1,0 +1,8 @@
+{
+  "name": "xm29.gun.xm29_launcher.name",
+  "display": "xm29:xm29_launcher_display",
+  "data": "xm29:xm29_launcher_data",
+  "tooltip": "xm29.gun.xm29_launcher.desc",
+  "type": "xm29_launcher",
+  "sort": 65
+}
