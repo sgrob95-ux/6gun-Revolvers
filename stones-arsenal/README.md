@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.24.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.24.1.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -112,6 +112,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - They charge four times as fast: ready after 0.2 seconds, full after 0.95 and red after 1.95.
   - Damage, radius and speed are doubled. Lightning does 24 to 80 damage within 40 blocks, and the burst 160 damage and reaches 35 blocks, or 56 with a full charge.
   - An overcharged one does 18000 damage in the middle and kills everything within 1400 blocks. Its shockwave runs out to 2600 blocks at twice the speed, throws everything about 80 blocks into the air and shakes the screen twice as hard. While you hold it, it goes slowly from red to dark red, back and on to light red.
+  - A charged shot costs 1 round instead of 10.
   - Every orb flies up to 3000 blocks. Over land that has never been visited it has to wait for the game to make it, so it is slower there.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
 - It takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.

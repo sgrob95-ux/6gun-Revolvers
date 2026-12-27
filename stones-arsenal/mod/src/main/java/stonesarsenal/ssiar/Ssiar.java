@@ -44,7 +44,7 @@ public final class Ssiar {
     private static final ResourceLocation GUIDANCE_LASER = new ResourceLocation(ID, "guidance_laser");
     private static final ResourceLocation SURGE_GRIP = new ResourceLocation(ID, "surge_grip");
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
-    public static final int COST = 10;
+    private static final int COST = 10, GRIP_COST = 1;
     /** The orbs of a rifle with the surge grip hurt, reach, fly and throw this many times as much. */
     static final int GRIP_POWER = 2;
     /** How many times as fast an orb grows and overcharges with the surge grip: FAST in guns/ssiar/anims.py. The three times below have to be multiples of it. */
@@ -158,7 +158,12 @@ public final class Ssiar {
 
     public static boolean hasRounds(Player player) {
         ItemStack stack = player.getMainHandItem();
-        return !IGunOperator.fromLivingEntity(player).consumesAmmoOrNot() || IGun.getIGunOrNull(stack).getCurrentAmmoCount(stack) >= COST;
+        return !IGunOperator.fromLivingEntity(player).consumesAmmoOrNot() || IGun.getIGunOrNull(stack).getCurrentAmmoCount(stack) >= cost(stack);
+    }
+
+    /** Rounds that a charged shot of this rifle takes. */
+    public static int cost(ItemStack stack) {
+        return hasSurgeGrip(stack) ? GRIP_COST : COST;
     }
 
     static void start(ServerPlayer player) {
@@ -245,7 +250,7 @@ public final class Ssiar {
         }
         if (IGunOperator.fromLivingEntity(player).consumesAmmoOrNot()) {
             IGun gun = IGun.getIGunOrNull(stack);
-            gun.setCurrentAmmoCount(stack, gun.getCurrentAmmoCount(stack) - COST);
+            gun.setCurrentAmmoCount(stack, gun.getCurrentAmmoCount(stack) - cost(stack));
         }
         StormOrb.launch(player, power, red, hasSurgeGrip(stack) ? GRIP_POWER : 1);
         // deeper for a bigger one

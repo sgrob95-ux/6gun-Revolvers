@@ -121,7 +121,7 @@ public final class SsiarClient {
 
     private static void start(LocalPlayer player) {
         if (!Ssiar.hasRounds(player)) {
-            player.displayClientMessage(Component.translatable(Ssiar.ID + ".charge.empty"), true);
+            player.displayClientMessage(Component.translatable(Ssiar.ID + ".charge.empty", Ssiar.cost(player.getMainHandItem())), true);
             TimelessAPI.getGunDisplay(player.getMainHandItem()).ifPresent(display -> {
                 SoundPlayManager.resetDryFireSound();
                 SoundPlayManager.playDryFireSound(player, display);
