@@ -7,11 +7,18 @@
     120
   ],
   "bolt": "open_bolt",
-  "rpm": 750,
+  "rpm": 1050,
   "fire_mode": [
     "auto",
-    "semi"
+    "semi",
+    "burst"
   ],
+  "burst_data": {
+    "continuous_shoot": false,
+    "count": 7,
+    "bpm": 1200,
+    "min_interval": 0.5
+  },
   "allow_ammo_unload": true,
   "crawl_recoil_multiplier": 0.6,
   "bullet": {

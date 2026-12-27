@@ -101,13 +101,13 @@ public final class LightningRenderer {
 
     public static void arcs(List<List<Landing>> lanes) {
         WAVES.add(new Wave(lanes));
-        snap(lanes.get(0).get(0).at());
+        snap(lanes.get(0).get(0).at(), 0.35F);
     }
 
-    private static void snap(Vec3 at) {
+    private static void snap(Vec3 at, float volume) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null) {
-            minecraft.level.playLocalSound(at.x, at.y, at.z, Ssiar.ARC.get(), SoundSource.PLAYERS, 0.5F, 0.8F + 0.5F * minecraft.level.random.nextFloat(), false);
+            minecraft.level.playLocalSound(at.x, at.y, at.z, Ssiar.ARC.get(), SoundSource.PLAYERS, volume, 0.8F + 0.5F * minecraft.level.random.nextFloat(), false);
         }
     }
 
@@ -193,8 +193,9 @@ public final class LightningRenderer {
                     }
                 }
                 List<Landing> lane = wave.lanes.get(minecraft.level.random.nextInt(wave.lanes.size()));
-                if (hop < lane.size() && hop % 2 == 0) {
-                    snap(lane.get(hop).at());
+                // ten waves a second may start, so few of their landings are heard
+                if (hop < lane.size() && minecraft.level.random.nextInt(6) == 0) {
+                    snap(lane.get(hop).at(), 0.5F);
                 }
             }
             return wave.age > ARC_TICKS + LightningThrower.HOP_TICKS * wave.lanes.stream().mapToInt(List::size).max().orElse(0);

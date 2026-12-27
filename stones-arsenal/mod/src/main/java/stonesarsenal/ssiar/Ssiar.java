@@ -5,6 +5,7 @@ import com.tacz.guns.api.event.common.GunReloadEvent;
 import com.tacz.guns.api.event.common.GunShootEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.api.item.gun.FireMode;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -147,6 +148,16 @@ public final class Ssiar {
         SsiarNetwork.sendHum(player, true);
     }
 
+    /** Bursts are only for the rifle itself. With a cell the fire mode key goes on to the next mode, which is automatic. */
+    private static void skipBurst(ItemStack stack) {
+        if (Cell.of(stack) != null) {
+            IGun gun = IGun.getIGunOrNull(stack);
+            if (gun.getFireMode(stack) == FireMode.BURST) {
+                gun.setFireMode(stack, FireMode.AUTO);
+            }
+        }
+    }
+
     /** The key was let go, and the shooter's game has shown the launch. */
     static void release(ServerPlayer player) {
         Charge charge = CHARGES.get(player.getUUID());
@@ -182,6 +193,7 @@ public final class Ssiar {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
             return;
         }
+        skipBurst(player.getMainHandItem());
         Charge charge = CHARGES.get(player.getUUID());
         if (charge == null) {
             return;

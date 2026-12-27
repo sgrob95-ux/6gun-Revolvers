@@ -19,7 +19,7 @@ S = Scene(geo, tex); bare = lambda n: not n.startswith(('orb', 'mag_ext', 'cell_
 crop(S.render([], eye=((22, 18, -30), (15, 143, 0)), size=(900, 900), hands=False, bg=(0, 0, 0), fov=50, only=bare), (64, 64)).save(f'{A}/textures/gun/slot/{G}.png'); al = crop(side, (180, 60)); hud = Image.new('RGBA', al.size, (255, 255, 255, 0)); hud.putalpha(al.getchannel('A')); hud.save(f'{A}/textures/gun/hud/{G}.png')
 K = lambda *v: [{'time': t, 'value': list(x)} for t, x in v]
 w(f'{D}/index/guns/{G}.json', {'name': f'{NS}.gun.{G}.name', 'display': f'{NS}:{G}_display', 'data': f'{NS}:{G}_data', 'tooltip': f'{NS}.gun.{G}.desc', 'type': 'rifle', 'sort': 63})
-w(f'{D}/data/guns/{G}_data.json', {'ammo': f'{NS}:pulse_charge', 'ammo_amount': 60, 'extended_mag_ammo_amount': [60, 60, 120], 'bolt': 'open_bolt', 'rpm': 750, 'fire_mode': ['auto', 'semi'], 'allow_ammo_unload': True, 'crawl_recoil_multiplier': .6,
+w(f'{D}/data/guns/{G}_data.json', {'ammo': f'{NS}:pulse_charge', 'ammo_amount': 60, 'extended_mag_ammo_amount': [60, 60, 120], 'bolt': 'open_bolt', 'rpm': 1050, 'fire_mode': ['auto', 'semi', 'burst'], 'burst_data': {'continuous_shoot': False, 'count': 7, 'bpm': 1200, 'min_interval': .5}, 'allow_ammo_unload': True, 'crawl_recoil_multiplier': .6,
   'bullet': {'life': 1.2, 'bullet_amount': 1, 'damage': 9, 'tracer_count_interval': 0, 'speed': 220, 'gravity': 0, 'knockback': 0, 'friction': 0, 'ignite': False, 'pierce': 1,
      'extra_damage': {'armor_ignore': .4, 'head_shot_multiplier': 1.5, 'damage_adjust': [{'distance': 40, 'damage': 9}, {'distance': 80, 'damage': 7.5}, {'distance': 'infinite', 'damage': 6}]}},
   'reload': {'type': 'magazine', 'feed': {'empty': 1.45, 'tactical': 1.45}, 'cooldown': {'empty': 2.5, 'tactical': 2.05}},
@@ -34,7 +34,7 @@ w(f'{A}/display/guns/{G}_display.json', {'ads_preset': 'tacz:renew', 'model': f'
   'state_machine': f'{NS}:{G}_state_machine', 'player_animator_3rd': 'tacz:rifle_default.player_animation', 'transform': {'scale': {'thirdperson': [.75]*3, 'ground': [.7]*3, 'fixed': [1.1]*3}}, 'iron_zoom': 1.3, 'model_fov': 60, 'zoom_model_fov': 45,
   'muzzle_flash': {'texture': f'{NS}:flash/pulse', 'scale': .8}, 'text_show': {'ammo_text': {'scale': .8, 'align': 'center', 'shadow': False, 'color': '#9FD4FF', 'light': 15, 'text': '%ammo_count%'}},
   'sounds': {'shoot': s('shoot'), 'shoot_3p': s('shoot_3p'), **{n: s(n) for n in ('shoot_scatter', 'shoot_scatter_3p', 'shoot_lance', 'shoot_lance_3p')}, 'dry_fire': s('dry_fire'), 'melee_push': 'tacz:melee_stock/melee_stock_02'},
-  'offhand_show': {**back, 'pos': [6, 21, 5]}, 'hotbar_show': {'0': back}, 'controllable': {'auto': {'low_frequency': .2, 'high_frequency': .4, 'time': 60}, 'semi': {'low_frequency': .2, 'high_frequency': .4, 'time': 60}}})
+  'offhand_show': {**back, 'pos': [6, 21, 5]}, 'hotbar_show': {'0': back}, 'controllable': {'auto': {'low_frequency': .2, 'high_frequency': .4, 'time': 60}, 'semi': {'low_frequency': .2, 'high_frequency': .4, 'time': 60}, 'burst': {'low_frequency': .2, 'high_frequency': .4, 'time': 60}}})
 sounds.write(f'{A}/tacz_sounds', sounds.GUN)
 # the blue star at the tips of the fork
 N = 304; y, x = np.mgrid[0:N, 0:N]; x = (x-N/2+.5)/(N/2); y = (y-N/2+.5)/(N/2); r = np.hypot(x, y); a = np.arctan2(y, x)
@@ -61,9 +61,9 @@ def attach(n, kind, sort, data, display={}, sound='extended_mag'):
     w(f'{D}/index/attachments/{n}.json', {'name': f'{NS}.attachment.{n}.name', 'tooltip': f'{NS}.attachment.{n}.desc', 'display': f'{NS}:{n}_display', 'data': f'{NS}:{n}_data', 'type': kind, 'sort': sort}); w(f'{D}/data/attachments/{n}_data.json', data)
 kick = lambda k: {'pitch': {'multiplier': k}, 'yaw': {'multiplier': k}}; m = lambda k: {'multiplier': k}
 # ten pellets share the damage: 80 at up to 10 blocks
-attach('scatter_cell', 'extended_mag', 1020, {'weight': .5, 'extended_mag_level': 1, 'rpm': m(.12), 'damage': m(80/9), 'effective_range': m(.25), 'inaccuracy': m(1.4), 'recoil': kick(4)})
-attach('lance_cell', 'extended_mag', 1021, {'weight': .5, 'extended_mag_level': 2, 'rpm': m(.064), 'damage': m(140/9), 'effective_range': m(5), 'ammo_speed': m(3), 'inaccuracy': m(1.2), 'aim_inaccuracy': m(.1), 'armor_ignore': {'addend': .4}, 'head_shot': {'addend': 1}, 'pierce': {'addend': 3}, 'recoil': kick(6)})
-attach('thrower_cell', 'extended_mag', 1022, {'weight': 1, 'extended_mag_level': 3, 'rpm': m(.8)})
+attach('scatter_cell', 'extended_mag', 1020, {'weight': .5, 'extended_mag_level': 1, 'rpm': m(162.5/1050), 'damage': m(80/9), 'effective_range': m(.25), 'inaccuracy': m(1.4), 'recoil': kick(4)})
+attach('lance_cell', 'extended_mag', 1021, {'weight': .5, 'extended_mag_level': 2, 'rpm': m(144.5/1050), 'damage': m(140/9), 'effective_range': m(5), 'ammo_speed': m(3), 'inaccuracy': m(1.2), 'aim_inaccuracy': m(.1), 'armor_ignore': {'addend': .4}, 'head_shot': {'addend': 1}, 'pierce': {'addend': 3}, 'recoil': kick(6)})
+attach('thrower_cell', 'extended_mag', 1022, {'weight': 1, 'extended_mag_level': 3, 'rpm': m(600.5/1050)})
 attach('precision_stock', 'stock', 1023, {'inaccuracy': m(.04), 'sneak_inaccuracy': m(.05), 'lie_inaccuracy': m(.05), 'aim_inaccuracy': m(.2), 'recoil': kick(0), 'movement_speed': {'base': -.3, 'aim': -.3, 'reload': -.3}}, {'model': f'{NS}:attachment/precision_stock_geo', 'texture': f'{NS}:attachment/uv/precision_stock'})
 attach('guidance_laser', 'laser', 1024, {'weight': .3}, {'model': f'{NS}:attachment/guidance_laser_geo', 'texture': f'{NS}:attachment/uv/guidance_laser', 'laser': {'default_color': '0x3A9BFF', 'can_edit': True, 'length': 75, 'width': .008}})
 
@@ -84,11 +84,11 @@ for n, mats in {'scatter_cell': [mat('forge:ingots/copper', 24), mat('forge:gems
 w(f'{A}/lang/en_us.json', {
   f'{NS}.attachment.scatter_cell.name': 'Scatter Cell', f'{NS}.attachment.scatter_cell.desc': 'Turns the SSIAR into a shotgun: ten pulses per shot for 4 rounds.',
   f'{NS}.attachment.lance_cell.name': 'Lance Cell', f'{NS}.attachment.lance_cell.desc': 'Turns the SSIAR into a sniper rifle: one heavy beam per shot for 6 rounds.',
-  f'{NS}.attachment.thrower_cell.name': 'Lightning Thrower Cell', f'{NS}.attachment.thrower_cell.desc': 'Turns the SSIAR into a lightning thrower with 120 rounds. Point it at the floor and the lightning runs on in waves.',
+  f'{NS}.attachment.thrower_cell.name': 'Lightning Thrower Cell', f'{NS}.attachment.thrower_cell.desc': 'Turns the SSIAR into a lightning thrower with 120 rounds. Point it at the floor and every shot sends lightning running on along it.',
   f'{NS}.attachment.precision_stock.name': 'Gyro Stock', f'{NS}.attachment.precision_stock.desc': 'For the SSIAR. No recoil, and it hits where it points even from the hip, but you walk 30%% slower.',
   f'{NS}.attachment.guidance_laser.name': 'Guidance Laser', f'{NS}.attachment.guidance_laser.desc': 'For the SSIAR. Storm orbs keep steering to where you point, for as long as you hold the rifle.',
   f'subtitles.{NS}.stream': 'Lightning thrower roars', f'death.attack.{NS}.thrower': '%1$s was fried by a lightning thrower', f'death.attack.{NS}.thrower.player': '%1$s was fried by %2$s',
-  f'pack.{NS}.name': arsenal.title('SSIAR'), f'pack.{NS}.desc': "Stone's Standard Issue Automatic Rifle and its pulse charges.", f'{NS}.gun.{G}.name': 'SSIAR', f'{NS}.gun.{G}.desc': f"Stone's Standard Issue Automatic Rifle. Hold B to charge up a storm orb for {COST} rounds and let go to launch it.",
+  f'pack.{NS}.name': arsenal.title('SSIAR'), f'pack.{NS}.desc': "Stone's Standard Issue Automatic Rifle and its pulse charges.", f'{NS}.gun.{G}.name': 'SSIAR', f'{NS}.gun.{G}.desc': f"Stone's Standard Issue Automatic Rifle with a 7-round burst mode. Hold B to charge up a storm orb for {COST} rounds and let go to launch it.",
   f'{NS}.ammo.pulse_charge.name': 'Pulse Charge', f'entity.{NS}.storm_orb': 'Storm Orb', f'key.{NS}.charge': 'SSIAR: charged shot (hold)', f'{NS}.charge.empty': f'The charged shot needs {COST} rounds',
   f'subtitles.{NS}.charge': 'SSIAR charges up', f'subtitles.{NS}.charge_full': 'SSIAR is fully charged', f'subtitles.{NS}.alarm': 'SSIAR warns of an overcharge', f'subtitles.{NS}.surge': 'SSIAR overcharges', f'subtitles.{NS}.arc': 'SSIAR crackles', f'subtitles.{NS}.red_burst': 'Red storm orb explodes', f'subtitles.{NS}.orb_launch': 'Storm orb launches', f'subtitles.{NS}.orb_zap': 'Storm orb crackles', f'subtitles.{NS}.orb_burst': 'Storm orb bursts',
   f'death.attack.{NS}.storm_orb': '%1$s was struck by a storm orb', f'death.attack.{NS}.storm_orb.player': '%1$s was struck by a storm orb from %2$s', f'death.attack.{NS}.red_blast': '%1$s was wiped out by a red storm orb', f'death.attack.{NS}.red_blast.player': '%1$s was wiped out by a red storm orb from %2$s'})

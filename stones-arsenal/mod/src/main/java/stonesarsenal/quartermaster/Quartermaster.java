@@ -113,6 +113,7 @@ public final class Quartermaster extends Monster {
     private int lastRed = -RED_AGAIN_TICKS;
 
     private int burstLeft;
+    private int nextShot;
     private int pauseLeft;
     private int windup;
     private int stuckTicks;
@@ -403,7 +404,7 @@ public final class Quartermaster extends Monster {
         }
         this.miss(gun);
         float pitch = this.aimPitch + (float) this.errorPitch, yaw = this.aimYaw + (float) this.errorYaw;
-        ShootResult result = operator.shoot(() -> pitch, () -> yaw);
+        ShootResult result = this.tickCount < this.nextShot ? ShootResult.COOL_DOWN : operator.shoot(() -> pitch, () -> yaw);
         switch (result) {
             case NO_AMMO -> {
                 // now and then he just takes another gun
@@ -414,6 +415,7 @@ public final class Quartermaster extends Monster {
                 }
                 this.burstLeft = 1;
             }
+            case SUCCESS -> this.nextShot = this.tickCount + GunRack.pace(this.getMainHandItem());
             case OVERHEATED -> this.gunTicks = KEEP_MOST;
             case NOT_DRAW, NOT_GUN -> this.freshGun();
             default -> {

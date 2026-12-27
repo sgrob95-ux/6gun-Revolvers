@@ -101,6 +101,11 @@
       "low_frequency": 0.2,
       "high_frequency": 0.4,
       "time": 60
+    },
+    "burst": {
+      "low_frequency": 0.2,
+      "high_frequency": 0.4,
+      "time": 60
     }
   }
 }

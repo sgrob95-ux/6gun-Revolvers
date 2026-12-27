@@ -22,14 +22,12 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import stonesarsenal.quartermaster.Quartermaster;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * What the SSIAR does with {@link Cell#THROWER}: a stream of lightning that goes through everything alive in front of the shooter. The floor does not end it.
@@ -42,8 +40,8 @@ public final class LightningThrower {
     private static final double WIDTH = 0.5, WIDENING = 0.07;
     /** Of every pulse to everything in the stream, and of every wave to everything it passes. */
     private static final float STREAM_DAMAGE = 8, WAVE_DAMAGE = 10;
-    /** A wave starts with every so many pulses. */
-    private static final int WAVE_EVERY = 3;
+    /** Every pulse of a player starts a wave when it hits a surface. Of the Quartermaster it is only every so many, as he never lets go of the trigger. */
+    private static final int BOSS_WAVE_EVERY = 3;
     /** Jumps of a wave, their length, and the ticks until the next one. The renderer uses the same. */
     public static final int HOPS = 10;
     private static final double HOP = 4.4;
@@ -64,7 +62,6 @@ public final class LightningThrower {
     }
 
     private static final List<Wave> WAVES = new ArrayList<>();
-    private static final Map<UUID, Integer> PULSES = new HashMap<>();
 
     private static final class Wave {
         private final LivingEntity shooter;
@@ -89,7 +86,7 @@ public final class LightningThrower {
         for (LivingEntity target : targets(shooter, look, end.getLocation())) {
             strike(level, shooter, target, STREAM_DAMAGE);
         }
-        if (end instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && PULSES.merge(shooter.getUUID(), 1, Integer::sum) % WAVE_EVERY == 1) {
+        if (end instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && (!(shooter instanceof Quartermaster) || shooter.getRandom().nextInt(BOSS_WAVE_EVERY) == 0)) {
             List<List<Landing>> lanes = lanes(level, shooter, look, new Landing(hit.getLocation(), hit.getDirection()));
             if (!lanes.isEmpty()) {
                 WAVES.add(new Wave(shooter, lanes));
@@ -230,6 +227,5 @@ public final class LightningThrower {
     @SubscribeEvent
     public static void onStopped(ServerStoppedEvent event) {
         WAVES.clear();
-        PULSES.clear();
     }
 }

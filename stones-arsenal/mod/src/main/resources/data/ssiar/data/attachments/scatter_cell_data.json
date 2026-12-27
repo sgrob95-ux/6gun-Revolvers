@@ -2,7 +2,7 @@
   "weight": 0.5,
   "extended_mag_level": 1,
   "rpm": {
-    "multiplier": 0.12
+    "multiplier": 0.15476190476190477
   },
   "damage": {
     "multiplier": 8.88888888888889

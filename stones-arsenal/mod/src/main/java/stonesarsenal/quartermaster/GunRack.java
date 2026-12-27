@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import stonesarsenal.modular.Modular;
 import stonesarsenal.modular.UnderBarrel;
+import stonesarsenal.ssiar.Cell;
 import stonesarsenal.ssiar.Ssiar;
 
 import java.util.ArrayList;
@@ -57,6 +58,12 @@ final class GunRack {
             gun("m500:m500", FireMode.SEMI, 50, 160, 1, 30, 36, 0.013F, 0.2));
 
     private static final ResourceLocation SCATTER = new ResourceLocation(Ssiar.ID, "scatter_cell"), LANCE = new ResourceLocation(Ssiar.ID, "lance_cell"), THROWER = new ResourceLocation(Ssiar.ID, "thrower_cell");
+    /** Ticks he leaves at least between two shots. The heavy cells of the SSIAR would fire too fast for a fair fight otherwise. */
+    static int pace(ItemStack stack) {
+        Cell cell = Cell.of(stack);
+        return cell == Cell.SCATTER ? 14 : cell == Cell.LANCE ? 25 : 0;
+    }
+
     /** TaCZ takes the rounds for a reload from a number in the gun itself, if there is one. */
     private static final int DUMMY_AMMO = 9999;
 
