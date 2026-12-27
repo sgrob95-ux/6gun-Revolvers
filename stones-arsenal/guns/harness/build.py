@@ -74,7 +74,7 @@ for name, number, g, rounds, title, look in WEAPONS:
 w(f'{D}/recipes/detach_from_harness.json', {'type': f'{NS}:detach_from_harness', 'category': 'equipment'})
 
 H = 'stonesarsenal.harness'
-w(f'{A}/lang/en_us.json', {f'itemGroup.{NS}.harness': "Stone's Arsenal: Gear",
+w(f'{A}/lang/en_us.json', {f'itemGroup.{NS}.arsenal': "Stone's Arsenal",
   f'item.{NS}.gun_harness': 'Gun Harness', f'item.{NS}.gun_harness_elytra': 'Old Winged Gun-Jetpack',
   f'{H}.old_jetpack': 'The gun-jetpack is gone from this version. You got its parts back.', f'{H}.old_jetpack.tip': 'The gun-jetpack is gone. Take this into your inventory to get its parts back.',
   f'{H}.tip.attach': 'Craft it with a gun that fits: the Swarm-32 or the BGL-3.', f'{H}.tip.detach': 'Put it in a crafting grid alone to take it apart.', f'{H}.tip.rounds': '%s: %s / %s rounds',

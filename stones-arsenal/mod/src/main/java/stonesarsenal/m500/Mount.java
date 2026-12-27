@@ -13,7 +13,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import stonesarsenal.harness.Harness;
+import stonesarsenal.ArsenalTab;
 import stonesarsenal.m500.client.MountClient;
 import stonesarsenal.ssiar.Ssiar;
 
@@ -39,7 +39,7 @@ public final class Mount {
         ITEMS.register(bus);
         ENTITIES.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.COMBAT || event.getTabKey().equals(Harness.TAB.getKey())) {
+            if (event.getTabKey() == CreativeModeTabs.COMBAT || event.getTabKey().equals(ArsenalTab.TAB.getKey())) {
                 event.accept(ITEM);
             }
         });

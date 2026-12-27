@@ -21,6 +21,7 @@ public final class StonesArsenal {
 
     public StonesArsenal() {
         ArsenalConfig.register();
+        ArsenalTab.setup();
         Blast.setup();
         BurstLauncher.setup();
         Harness.setup();

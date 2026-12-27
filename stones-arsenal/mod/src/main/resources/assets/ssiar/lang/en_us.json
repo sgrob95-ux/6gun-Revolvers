@@ -6,7 +6,7 @@
   "ssiar.attachment.thrower_cell.name": "Lightning Thrower Cell",
   "ssiar.attachment.thrower_cell.desc": "Turns the SSIAR into a lightning thrower with 120 rounds. Point it at the floor and the lightning runs on in waves.",
   "ssiar.attachment.precision_stock.name": "Gyro Stock",
-  "ssiar.attachment.precision_stock.desc": "For the SSIAR. No recoil, and it hits where it points even from the hip, but you walk 30% slower.",
+  "ssiar.attachment.precision_stock.desc": "For the SSIAR. No recoil, and it hits where it points even from the hip, but you walk 30%% slower.",
   "ssiar.attachment.guidance_laser.name": "Guidance Laser",
   "ssiar.attachment.guidance_laser.desc": "For the SSIAR. Storm orbs keep steering to where you point, for as long as you hold the rifle.",
   "subtitles.ssiar.stream": "Lightning thrower roars",

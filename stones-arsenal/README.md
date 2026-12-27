@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.20.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.21.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -15,6 +15,8 @@ On a server, the server and every player need it. Guns, ammo and attachments you
 If an old jar is still in `mods`, the game stops on an error screen that names it. An old zip left in `tacz` does no harm, but it is not used.
 
 ## What is in it
+In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attachments, the ammo, the harness and the tripod. The guns are also still in TaCZ's own tabs.
+
 | Gun | Akimbo pair | Notes |
 | --- | --- | --- |
 | Colt Peacemaker (.45 Colt) | yes | AUTO fans the hammer |
@@ -55,7 +57,7 @@ A rifle for five-inch shells, made to bring down the tripods of the mod "Ground 
 - **One shot instead of two:** set `shieldLoss` to 0, see [Settings](#settings).
 - **The Colossus** can be hurt, but only that mod's own Singularity Cannon finishes it, as its maker intended.
 - **Against everything else:** 1200 damage, 2400 to the head, through any armor and through up to 20 targets in a row.
-- **Tripod:** an item of its own, made at a normal crafting table from an iron block above 5 iron ingots (three in the middle row, two in the corners below). It is in the creative tab "Stone's Arsenal: Gear". It takes a tripod to kill a tripod.
+- **Tripod:** an item of its own, made at a normal crafting table from an iron block above 5 iron ingots (three in the middle row, two in the corners below). It is in the creative tab "Stone's Arsenal". It takes a tripod to kill a tripod.
   - Sneak and right-click the floor to set it up.
   - Right-click it with the M500 or the [SSIAR](#ssiar) in your hand to stand behind it. You turn around it in a full circle, aim, fire and reload as usual. The spread is ten times smaller, there is little recoil and nothing pushes you back.
   - Sneak to step away. The rifle stays on the tripod, loaded as it was. Right-click with an empty hand, or with a free place in your hotbar, to get behind it again.

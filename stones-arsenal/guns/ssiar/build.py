@@ -85,7 +85,7 @@ w(f'{A}/lang/en_us.json', {
   f'{NS}.attachment.scatter_cell.name': 'Scatter Cell', f'{NS}.attachment.scatter_cell.desc': 'Turns the SSIAR into a shotgun: ten pulses per shot for 4 rounds.',
   f'{NS}.attachment.lance_cell.name': 'Lance Cell', f'{NS}.attachment.lance_cell.desc': 'Turns the SSIAR into a sniper rifle: one heavy beam per shot for 6 rounds.',
   f'{NS}.attachment.thrower_cell.name': 'Lightning Thrower Cell', f'{NS}.attachment.thrower_cell.desc': 'Turns the SSIAR into a lightning thrower with 120 rounds. Point it at the floor and the lightning runs on in waves.',
-  f'{NS}.attachment.precision_stock.name': 'Gyro Stock', f'{NS}.attachment.precision_stock.desc': 'For the SSIAR. No recoil, and it hits where it points even from the hip, but you walk 30% slower.',
+  f'{NS}.attachment.precision_stock.name': 'Gyro Stock', f'{NS}.attachment.precision_stock.desc': 'For the SSIAR. No recoil, and it hits where it points even from the hip, but you walk 30%% slower.',
   f'{NS}.attachment.guidance_laser.name': 'Guidance Laser', f'{NS}.attachment.guidance_laser.desc': 'For the SSIAR. Storm orbs keep steering to where you point, for as long as you hold the rifle.',
   f'subtitles.{NS}.stream': 'Lightning thrower roars', f'death.attack.{NS}.thrower': '%1$s was fried by a lightning thrower', f'death.attack.{NS}.thrower.player': '%1$s was fried by %2$s',
   f'pack.{NS}.name': arsenal.title('SSIAR'), f'pack.{NS}.desc': "Stone's Standard Issue Automatic Rifle and its pulse charges.", f'{NS}.gun.{G}.name': 'SSIAR', f'{NS}.gun.{G}.desc': f"Stone's Standard Issue Automatic Rifle. Hold B to charge up a storm orb for {COST} rounds and let go to launch it.",
