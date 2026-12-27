@@ -31,7 +31,8 @@ public final class Shockwave {
     /** Some creatures only take a part of what they are dealt, or save themselves once with a totem. */
     private static final int TRIES = 5;
     private static final double THROW_HEIGHT = 40;
-    private static final double THROW_OUTWARDS = 0.4;
+    /** Away from the blast, in blocks per tick. The air stops it after about 11 times as many blocks. */
+    private static final double THROW_OUTWARDS = 1.6;
 
     private static final List<Shockwave> WAVES = new ArrayList<>();
 
@@ -137,7 +138,7 @@ public final class Shockwave {
             return;
         }
         Vec3 away = entity.position().subtract(this.blast.at()).multiply(1, 0, 1);
-        Vec3 out = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(THROW_OUTWARDS);
+        Vec3 out = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(THROW_OUTWARDS * this.blast.power());
         entity.stopRiding();
         entity.setOnGround(false);
         entity.setDeltaMovement(out.x, this.throwSpeed, out.z);
