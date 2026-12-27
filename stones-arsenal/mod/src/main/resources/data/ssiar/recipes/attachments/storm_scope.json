@@ -11,7 +11,7 @@
       "item": {
         "tag": "forge:ingots/copper"
       },
-      "count": 32
+      "count": 34
     },
     {
       "item": {
@@ -21,9 +21,9 @@
     },
     {
       "item": {
-        "item": "minecraft:spyglass"
+        "item": "minecraft:glass"
       },
-      "count": 1
+      "count": 8
     },
     {
       "item": {

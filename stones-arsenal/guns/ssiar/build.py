@@ -87,13 +87,13 @@ w(f'{D}/damage_type/red_blast.json', {'message_id': f'{NS}.red_blast', 'scaling'
 
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; item = lambda i, k: {'item': {'item': i}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
-rec(f'gun/{G}', [mat('forge:ingots/iron', 48), mat('forge:ingots/copper', 32), mat('forge:gems/diamond', 4), mat('forge:gems/amethyst', 24), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)], {'type': 'gun', 'id': f'{NS}:{G}'})
+rec(f'gun/{G}', [mat('forge:ingots/iron', 48), mat('forge:ingots/copper', 56), mat('forge:gems/diamond', 4), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)], {'type': 'gun', 'id': f'{NS}:{G}'})
 rec('ammo/pulse_charge', [mat('forge:ingots/copper', 12)], {'type': 'ammo', 'id': f'{NS}:pulse_charge', 'count': 60})
-for n, mats in {'scatter_cell': [mat('forge:ingots/copper', 24), mat('forge:gems/amethyst', 16), mat('forge:dusts/redstone', 16)], 'lance_cell': [mat('forge:ingots/copper', 24), mat('forge:gems/amethyst', 16), mat('forge:gems/diamond', 2)],
-    'thrower_cell': [mat('forge:ingots/copper', 48), mat('forge:gems/amethyst', 24), item('minecraft:lightning_rod', 4)], 'precision_stock': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 12), mat('forge:gems/diamond', 1)],
-    'guidance_laser': [mat('forge:ingots/iron', 8), mat('forge:ingots/copper', 12), mat('forge:gems/amethyst', 8), item('minecraft:ender_eye', 1)], 'surge_grip': [mat('forge:ingots/copper', 32), mat('forge:gems/amethyst', 16), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)],
+for n, mats in {'scatter_cell': [mat('forge:ingots/copper', 40), mat('forge:dusts/redstone', 16)], 'lance_cell': [mat('forge:ingots/copper', 40), mat('forge:gems/diamond', 2)],
+    'thrower_cell': [mat('forge:ingots/copper', 72), item('minecraft:lightning_rod', 4)], 'precision_stock': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 12), mat('forge:gems/diamond', 1)],
+    'guidance_laser': [mat('forge:ingots/iron', 8), mat('forge:ingots/copper', 20), item('minecraft:ender_eye', 1)], 'surge_grip': [mat('forge:ingots/copper', 48), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)],
     'quiet_storm': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 48), mat('forge:gems/diamond', 4), item('minecraft:lightning_rod', 4)],
-    'storm_scope': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 32), mat('forge:gems/diamond', 2), item('minecraft:spyglass', 1), item('minecraft:ender_eye', 1)]}.items(): rec(f'attachments/{n}', mats, {'type': 'attachment', 'id': f'{NS}:{n}'})
+    'storm_scope': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 34), mat('forge:gems/diamond', 2), item('minecraft:glass', 8), item('minecraft:ender_eye', 1)]}.items(): rec(f'attachments/{n}', mats, {'type': 'attachment', 'id': f'{NS}:{n}'})
 w(f'{A}/lang/en_us.json', {
   f'{NS}.attachment.scatter_cell.name': 'Scatter Cell', f'{NS}.attachment.scatter_cell.desc': 'Turns the SSIAR into a shotgun: ten pulses per shot for 4 rounds.',
   f'{NS}.attachment.lance_cell.name': 'Lance Cell', f'{NS}.attachment.lance_cell.desc': 'Turns the SSIAR into a sniper rifle: one heavy beam per shot for 6 rounds.',
