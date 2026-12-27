@@ -1,5 +1,6 @@
 package stonesarsenal.ssiar.client;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -54,6 +55,11 @@ public final class ShockwaveRenderer {
     /** Lightning that jumps off the fire with the surge grip: how many arcs at once, and the ticks until one jumps somewhere else. The rest is in parts of the size of the fire. */
     private static final int ARCS = 18, ARC_TICKS = 5, ARC_PARTS = 16;
     private static final double ARC_WIDTH = 0.0065, ARC_JAG = 0.055;
+    /** The same on the front of the shockwave, where their size goes by how far the front is from the camera, but is never less than this many blocks. Every second one is wherever on the front. */
+    private static final int FRONT_ARCS = 36;
+    private static final double FRONT_ARC_SMALLEST = 50, FRONT_ARC_WIDTH = 0.005;
+    /** In blocks between the front and the camera. */
+    private static final double FRONT_HEARD = 300;
     /** How far the screen swings at most, in degrees, and how many ticks it takes to settle. */
     private static final float TREMBLE = 1.6F, JOLT = 11;
     private static final int TREMBLE_TICKS = 70, JOLT_TICKS = 55;
@@ -134,6 +140,9 @@ public final class ShockwaveRenderer {
                     crackle(wave.level, camera);
                 }
                 double front = wave.ticks * wave.blast.speed();
+                if (front <= wave.blast.reach() && Math.abs(camera.distanceTo(wave.at) - front) < FRONT_HEARD) {
+                    crackle(wave.level, camera);
+                }
                 if (wave.hit < 0 && front <= wave.blast.reach() && camera.distanceTo(wave.at) <= front) {
                     wave.hit = wave.ticks;
                     wave.force = 1 - 0.7F * (float) (front / wave.blast.reach());
@@ -193,43 +202,23 @@ public final class ShockwaveRenderer {
         FogRenderer.setupNoFog();
         // light only adds to what is behind it, and red would look pink before the sky, so the arcs cover it instead
         BufferBuilder bolts = Tesselator.getInstance().getBuilder();
-        // the front goes first, as the fire inside it hides what is drawn later
+        // the front goes first, so that it does not dim the fire
         bolts.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (Wave wave : WAVES) {
             double radius = wave.radius(event.getPartialTick());
             if (radius > 0) {
                 front(bolts, pose.last().pose(), wave.at.subtract(camera), radius, wave.left(radius));
+                frontArcs(bolts, pose.last().pose(), wave, wave.at.subtract(camera), radius, wave.left(radius));
             }
         }
-        cover(bolts);
-        VertexConsumer out = buffers.getBuffer(RenderType.lightning());
+        cover(bolts, false);
         bolts.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        for (Wave wave : WAVES) {
-            float age = wave.ticks + event.getPartialTick();
-            boolean grip = wave.blast.power() > 1;
-            int burn = grip ? FIRE_TICKS_GRIP : FIRE_TICKS;
-            if (age < burn) {
-                float fade = 1 - age / burn;
-                float fire = (grip ? FIRE_RADIUS_GRIP : FIRE_RADIUS) * (1 - (float) Math.pow(1 - Math.min(1, age / (grip ? SWELL_TICKS_GRIP : SWELL_TICKS)), 3));
-                float away = (float) camera.distanceTo(wave.at);
-                // the game draws nothing beyond a certain distance, so a fire that large is drawn smaller and nearer, which looks the same
-                float nearer = Math.min(1, 0.9F * Minecraft.getInstance().gameRenderer.getDepthFar() / (away + fire));
-                pose.pushPose();
-                pose.translate((wave.at.x - camera.x) * nearer, (wave.at.y - camera.y) * nearer, (wave.at.z - camera.z) * nearer);
-                pose.scale(nearer, nearer, nearer);
-                Matrix4f around = pose.last().pose();
-                fire(out, around, fire * 0.55F, HOT, 0.8F * fade, away);
-                fire(out, around, fire * 0.8F, RED, 0.5F * fade, away);
-                fire(out, around, fire, RED, 0.3F * fade, away);
-                if (grip) {
-                    arcs(bolts, around, wave, fire, camera.subtract(wave.at), Mth.sqrt(fade));
-                }
-                pose.popPose();
-            }
-        }
-        buffers.endBatch(RenderType.lightning());
-        cover(bolts);
-        out = buffers.getBuffer(RenderType.lightning());
+        fires(bolts, pose, camera, event.getPartialTick(), false);
+        cover(bolts, true);
+        bolts.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        fires(bolts, pose, camera, event.getPartialTick(), true);
+        cover(bolts, false);
+        VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         for (Wave wave : WAVES) {
             double radius = wave.radius(event.getPartialTick());
             // in the sky it has not reached the ground yet
@@ -248,17 +237,56 @@ public final class ShockwaveRenderer {
         RenderSystem.setShaderFogEnd(fogEnd);
     }
 
-    /** Draws what is in there over the picture, from both sides, and without hiding what comes after it. */
-    private static void cover(BufferBuilder shapes) {
+    /** The fire itself, or the lightning that jumps off it. */
+    private static void fires(VertexConsumer out, PoseStack pose, Vec3 camera, float partialTick, boolean lightning) {
+        for (Wave wave : WAVES) {
+            float age = wave.ticks + partialTick;
+            boolean grip = wave.blast.power() > 1;
+            int burn = grip ? FIRE_TICKS_GRIP : FIRE_TICKS;
+            if (age >= burn || lightning && !grip) {
+                continue;
+            }
+            float fade = 1 - age / burn;
+            float fire = (grip ? FIRE_RADIUS_GRIP : FIRE_RADIUS) * (1 - (float) Math.pow(1 - Math.min(1, age / (grip ? SWELL_TICKS_GRIP : SWELL_TICKS)), 3));
+            float away = (float) camera.distanceTo(wave.at);
+            // the game draws nothing beyond a certain distance, so a fire that large is drawn smaller and nearer, which looks the same
+            float nearer = Math.min(1, 0.9F * Minecraft.getInstance().gameRenderer.getDepthFar() / (away + fire));
+            pose.pushPose();
+            pose.translate((wave.at.x - camera.x) * nearer, (wave.at.y - camera.y) * nearer, (wave.at.z - camera.z) * nearer);
+            pose.scale(nearer, nearer, nearer);
+            Matrix4f around = pose.last().pose();
+            if (lightning) {
+                arcs(out, around, wave, fire, camera.subtract(wave.at), Mth.sqrt(fade));
+            } else {
+                fire(out, around, fire * 0.55F, HOT, 0.8F * fade, away);
+                fire(out, around, fire * 0.8F, RED, 0.5F * fade, away);
+                fire(out, around, fire, RED, 0.3F * fade, away);
+            }
+            pose.popPose();
+        }
+    }
+
+    /**
+     * Draws what is in there without hiding what comes after it.
+     *
+     * @param glow adds to what is behind it, and is seen from the front only. Otherwise it covers what is behind it and is seen from both sides.
+     */
+    private static void cover(BufferBuilder shapes, boolean glow) {
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableCull();
+        if (glow) {
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            RenderSystem.enableCull();
+        } else {
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableCull();
+        }
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferUploader.drawWithShader(shapes.end());
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
     }
 
@@ -300,6 +328,38 @@ public final class ShockwaveRenderer {
         }
     }
 
+    /** Lightning that runs along the front and bows off it. */
+    private static void frontArcs(VertexConsumer out, Matrix4f matrix, Wave wave, Vec3 middle, double radius, float strength) {
+        double away = middle.length();
+        Vec3 near = away < 1.0E-3 ? new Vec3(0, 1, 0) : middle.scale(-1 / away);
+        double close = Mth.clamp(Math.abs(away - radius), Math.min(FRONT_ARC_SMALLEST, radius), radius);
+        for (int i = 0; i < FRONT_ARCS; i++) {
+            Random random = new Random(((wave.ticks + i) / ARC_TICKS) * 341873128712L + i * 132897987541L + (long) wave.at.z);
+            boolean anywhere = i % 2 == 0;
+            double size = anywhere ? Math.min(radius, close * 3) : close;
+            Vec3 from = StormOrbRenderer.direction(random);
+            if (!anywhere) {
+                from = near.add(from.scale(1.6 * size / radius)).normalize();
+            }
+            Vec3 to = from.add(StormOrbRenderer.direction(random).scale((0.4 + 0.5 * random.nextDouble()) * size / radius)).normalize();
+            double height = (0.05 + 0.15 * random.nextDouble()) * size;
+            double width = FRONT_ARC_WIDTH * size * (0.6 + 0.8 * random.nextDouble());
+            Vec3 last = middle.add(from.scale(radius));
+            for (int k = 1; k <= ARC_PARTS; k++) {
+                double part = k / (double) ARC_PARTS;
+                Vec3 next = middle.add(from.lerp(to, part).normalize().scale(radius + height * 4 * part * (1 - part)));
+                if (k < ARC_PARTS) {
+                    next = next.add(StormOrbRenderer.direction(random).scale(0.045 * size * random.nextDouble()));
+                }
+                double nearer = nearer(next);
+                Vec3 a = last.scale(nearer(last)), b = next.scale(nearer);
+                StormOrbRenderer.ribbon(out, matrix, a, b, Vec3.ZERO, (float) (width * nearer * 2.6), StormOrbRenderer.RED, 0.6F * strength);
+                StormOrbRenderer.ribbon(out, matrix, a, b, Vec3.ZERO, (float) (width * nearer), StormOrbRenderer.RED_WHITE, 0.95F * strength);
+                last = next;
+            }
+        }
+    }
+
     /** Uneven patches, so that one can see it move. */
     private static float ripple(Vec3 way) {
         return (float) (0.8 + 0.2 * Math.sin(way.x * 17 + 3 * Math.sin(way.y * 11)) * Math.sin(way.z * 19 + 3 * Math.sin(way.x * 7)));
@@ -307,12 +367,12 @@ public final class ShockwaveRenderer {
 
     /** The game draws nothing beyond a certain distance. What is farther away is moved nearer on the line to the camera, which looks the same. */
     private static void far(VertexConsumer out, Matrix4f matrix, Vec3 at, float[] color, float alpha) {
-        double nearer = Math.min(1, 0.9 * Minecraft.getInstance().gameRenderer.getDepthFar() / Math.max(1, at.length()));
+        double nearer = nearer(at);
         vertex(out, matrix, (float) (at.x * nearer), (float) (at.y * nearer), (float) (at.z * nearer), color, alpha);
     }
 
     private static void fire(VertexConsumer out, Matrix4f matrix, float radius, float[] color, float alpha, float away) {
-        ball(out, matrix, radius, color, away < radius ? alpha * INSIDE : alpha);
+        ball(out, matrix, radius, color, away < radius ? alpha * INSIDE : alpha, away < radius);
     }
 
     /** From one place on the fire to another in a high bow, and every third one straight away from it. */
@@ -349,21 +409,29 @@ public final class ShockwaveRenderer {
         return new Vec3(way.x, Math.abs(way.y), way.z);
     }
 
-    private static void ball(VertexConsumer out, Matrix4f matrix, float radius, float[] color, float alpha) {
+    private static double nearer(Vec3 at) {
+        return Math.min(1, 0.9 * Minecraft.getInstance().gameRenderer.getDepthFar() / Math.max(1, at.length()));
+    }
+
+    /** Only the side that is seen, so that every spot of the picture gets its color once. */
+    private static void ball(VertexConsumer out, Matrix4f matrix, float radius, float[] color, float alpha, boolean inside) {
         for (int i = -UPWARDS; i < UPWARDS; i++) {
             float low = Mth.HALF_PI * i / UPWARDS, high = Mth.HALF_PI * (i + 1) / UPWARDS;
             float r0 = Mth.cos(low) * radius, y0 = Mth.sin(low) * radius, r1 = Mth.cos(high) * radius, y1 = Mth.sin(high) * radius;
             for (int k = 0; k < AROUND; k++) {
                 float a = Mth.TWO_PI * k / AROUND, b = Mth.TWO_PI * (k + 1) / AROUND;
                 float ax = Mth.cos(a), az = Mth.sin(a), bx = Mth.cos(b), bz = Mth.sin(b);
-                vertex(out, matrix, ax * r0, y0, az * r0, color, alpha);
-                vertex(out, matrix, bx * r0, y0, bz * r0, color, alpha);
-                vertex(out, matrix, bx * r1, y1, bz * r1, color, alpha);
-                vertex(out, matrix, ax * r1, y1, az * r1, color, alpha);
-                vertex(out, matrix, ax * r1, y1, az * r1, color, alpha);
-                vertex(out, matrix, bx * r1, y1, bz * r1, color, alpha);
-                vertex(out, matrix, bx * r0, y0, bz * r0, color, alpha);
-                vertex(out, matrix, ax * r0, y0, az * r0, color, alpha);
+                if (inside) {
+                    vertex(out, matrix, ax * r0, y0, az * r0, color, alpha);
+                    vertex(out, matrix, bx * r0, y0, bz * r0, color, alpha);
+                    vertex(out, matrix, bx * r1, y1, bz * r1, color, alpha);
+                    vertex(out, matrix, ax * r1, y1, az * r1, color, alpha);
+                } else {
+                    vertex(out, matrix, ax * r1, y1, az * r1, color, alpha);
+                    vertex(out, matrix, bx * r1, y1, bz * r1, color, alpha);
+                    vertex(out, matrix, bx * r0, y0, bz * r0, color, alpha);
+                    vertex(out, matrix, ax * r0, y0, az * r0, color, alpha);
+                }
             }
         }
     }

@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.26.5.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.26.6.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -68,7 +68,7 @@ A rifle for five-inch shells, made to bring down the tripods of the mod "Ground 
 
 - **Against a tripod:** the first hit bursts its shield and does half damage, 600 of its 1000 health. The second hit kills it. The shield stays down for 25 to 30 seconds, and a reload takes about 5. Hits on the legs count too. No other gun in this mod gets through the shield.
 - **One shot instead of two:** set `shieldLoss` to 0, see [Settings](#settings).
-- **The Colossus** can be hurt, but only that mod's own Singularity Cannon finishes it, as its maker intended.
+- **The Colossus** can be hurt, but only that mod's own Singularity Cannon finishes it, as its maker intended. That and an overcharged shot of the [SSIAR](#ssiar) with the Surge Grip.
 - **Against everything else:** 1200 damage, 2400 to the head, through any armor and through up to 20 targets in a row.
 - **Tripod:** an item of its own, made at a normal crafting table from an iron block above 5 iron ingots (three in the middle row, two in the corners below). It is in the creative tab "Stone's Arsenal". It takes a tripod to kill a tripod.
   - Sneak and right-click the floor to set it up.
@@ -121,7 +121,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - It never hurts you, your pets or your team unless it is overcharged, and it leaves all other blocks whole. The burst does hurt animals and villagers.
   - **Overcharge:** hold a full charge for 4 more seconds and it turns red and twice as large. The rifle pulses red, a buzzer sounds and small arcs crackle off it.
     - It flies six times as fast as an uncharged orb, 300 blocks in 5 seconds. Its lightning does 40 damage 24 times a second and goes for everything alive: animals, villagers, your pets and your friends too.
-    - It explodes with a radius of 700 blocks and kills everything alive in it except [the Quartermaster](#boss-the-quartermaster): 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. It also breaks all glass that far, except tinted glass. A shockwave runs out to 1300 blocks in every direction, seen as a red shell that grows from the blast, and throws everything alive about 40 blocks into the air and, starting as fast as the shockwave itself, 90 blocks back. The screen shakes hard as it passes; `screenShake` in `config/stonesarsenal-client.toml` sets how hard, 0 turns it off. After that no mobs spawn within those 1300 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
+    - It explodes with a radius of 700 blocks and kills everything alive in it except [the Quartermaster](#boss-the-quartermaster): 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. It also breaks all glass that far, except tinted glass. A shockwave runs out to 1300 blocks in every direction, seen as a red shell with lightning on it that grows from the blast, and throws everything alive about 40 blocks into the air and, starting as fast as the shockwave itself, 90 blocks back. The screen shakes hard as it passes; `screenShake` in `config/stonesarsenal-client.toml` sets how hard, 0 turns it off. After that no mobs spawn within those 1300 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
     - Only you and what you ride are spared. The shockwave throws you into the air as well, unless you are flying, but you land without fall damage. All blocks but glass stay whole.
     - Most of that land is too far away for the game to run it. It is hit all the same: when somebody gets there later, whatever lived there within 700 blocks is gone and the glass is broken.
   - Changing to another item or opening a screen while you hold it calls it off, and no rounds are lost.
@@ -136,7 +136,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **Surge Grip:** an attachment for the grip slot, for charged shots only.
   - A tap launches a small one at once. Held, they charge 5.6 times as fast: full after 0.7 seconds and red after 1.4.
   - Damage, radius and speed are doubled. Lightning does 24 to 80 damage within 40 blocks, and the burst 160 damage and reaches 35 blocks, or 56 with a full charge.
-  - An overcharged one does 18000 damage in the middle and kills everything within 1400 blocks. The fireball swells to 864 blocks instead of 72, and red lightning jumps off it. The shockwave runs out to 5000 blocks at twice the speed and does 5000 damage to every mob it reaches, pets, villagers and farm animals too. It throws everything about 80 blocks into the air and 180 blocks back, other players as well, and shakes the screen twice as hard. Nothing spawns within those 5000 blocks for 10 minutes. As without the grip, land that is not loaded is hit all the same when somebody gets there. While you hold it, it goes slowly from red to dark red, back and on to light red.
+  - An overcharged one does 18000 damage in the middle and kills everything within 1400 blocks. The fireball swells to 864 blocks instead of 72, and red lightning jumps off it. The shockwave runs out to 5000 blocks at twice the speed and does 5000 damage to every mob it reaches, pets, villagers and farm animals too. With the mod "Ground Zero - Tripods Of Apocalypse" it also brings down every tripod, shield or not, and every Colossus. It throws everything about 80 blocks into the air and 180 blocks back, other players as well, and shakes the screen twice as hard. Nothing spawns within those 5000 blocks for 10 minutes. As without the grip, land that is not loaded is hit all the same when somebody gets there. While you hold it, it goes slowly from red to dark red, back and on to light red.
   - A charged shot costs 1 round instead of 10.
   - Every orb flies up to 3000 blocks. Over land that has never been visited it has to wait for the game to make it, so it is slower there.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.

@@ -92,6 +92,10 @@ public final class Shockwave {
                 this.toss(target);
                 continue;
             }
+            if (this.blast.power() > 1 && WarMachines.is(target)) {
+                WarMachines.bringDown(this.level, this.orb, target);
+                continue;
+            }
             double strength = 1 - this.distance(target) / this.blast.radius();
             if (strength > 0) {
                 this.kill(target, (float) (DAMAGE * this.blast.power() * strength));
@@ -132,7 +136,7 @@ public final class Shockwave {
 
     private void toss(LivingEntity entity) {
         // land that is loaded but not running would keep the throw until somebody comes near
-        if (entity.isRemoved() || !this.level.isPositionEntityTicking(entity.blockPosition())) {
+        if (entity.isRemoved() || WarMachines.is(entity) || !this.level.isPositionEntityTicking(entity.blockPosition())) {
             return;
         }
         Vec3 away = entity.position().subtract(this.blast.at()).multiply(1, 0, 1);
