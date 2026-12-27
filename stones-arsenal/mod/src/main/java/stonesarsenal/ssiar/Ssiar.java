@@ -45,14 +45,13 @@ public final class Ssiar {
     public static final int RECOVER_TICKS = 14;
     /** Packets do not always arrive in the tick they were sent for, so a launch may come this much early. */
     private static final int EARLY_TICKS = 5;
-    private static final int HUM_EVERY = 4;
 
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ID);
     public static final RegistryObject<EntityType<StormOrb>> ORB = ENTITIES.register("storm_orb", () -> EntityType.Builder.<StormOrb>of(StormOrb::new, MobCategory.MISC)
             .sized(0.9F, 0.9F).fireImmune().noSave().clientTrackingRange(20).updateInterval(5).build(ID + ":storm_orb"));
-    static final RegistryObject<SoundEvent> CHARGE = sound("charge");
-    private static final RegistryObject<SoundEvent> CHARGE_HOLD = sound("charge_hold");
+    /** Goes round while somebody charges, see client/ChargeHum. */
+    public static final RegistryObject<SoundEvent> CHARGE = sound("charge");
     private static final RegistryObject<SoundEvent> CHARGE_FULL = sound("charge_full");
     static final RegistryObject<SoundEvent> LAUNCH = sound("orb_launch");
     static final RegistryObject<SoundEvent> ZAP = sound("orb_zap");
@@ -111,7 +110,7 @@ public final class Ssiar {
             return;
         }
         CHARGES.put(player.getUUID(), new Charge(player.getMainHandItem()));
-        player.level().playSound(null, player, CHARGE.get(), SoundSource.PLAYERS, 1, 1);
+        SsiarNetwork.sendHum(player, true);
     }
 
     /** The key was let go, and the shooter's game has shown the launch. */
@@ -125,12 +124,17 @@ public final class Ssiar {
     static void cancel(ServerPlayer player) {
         Charge charge = CHARGES.get(player.getUUID());
         if (charge != null && charge.launched == 0) {
-            CHARGES.remove(player.getUUID());
+            callOff(player);
         }
     }
 
+    private static void callOff(ServerPlayer player) {
+        CHARGES.remove(player.getUUID());
+        SsiarNetwork.sendHum(player, false);
+    }
+
     /** From 0 for a tap to 1 when the key was held long enough. */
-    private static float power(int ticks) {
+    public static float power(int ticks) {
         return Mth.clamp((ticks - CHARGE_TICKS) / (float) FULL_TICKS, 0, 1);
     }
 
@@ -151,14 +155,13 @@ public final class Ssiar {
         }
         charge.ticks++;
         if (player.getMainHandItem() != charge.rifle || !isReady(player)) {
-            CHARGES.remove(player.getUUID());
+            callOff(player);
         } else if (charge.released && charge.ticks >= CHARGE_TICKS - EARLY_TICKS) {
             charge.launched = 1;
+            SsiarNetwork.sendHum(player, false);
             launch(player, charge.rifle, power(charge.ticks));
         } else if (charge.ticks == CHARGE_TICKS + FULL_TICKS) {
             player.level().playSound(null, player, CHARGE_FULL.get(), SoundSource.PLAYERS, 1, 1);
-        } else if (charge.ticks >= CHARGE_TICKS && charge.ticks % HUM_EVERY == 0) {
-            player.level().playSound(null, player, CHARGE_HOLD.get(), SoundSource.PLAYERS, 0.7F, 1 + 0.6F * power(charge.ticks));
         }
     }
 

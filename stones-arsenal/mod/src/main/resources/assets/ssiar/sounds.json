@@ -8,15 +8,6 @@
       }
     ]
   },
-  "charge_hold": {
-    "subtitle": "subtitles.ssiar.charge_hold",
-    "sounds": [
-      {
-        "name": "ssiar:charge_hold",
-        "attenuation_distance": 24
-      }
-    ]
-  },
   "charge_full": {
     "subtitle": "subtitles.ssiar.charge_full",
     "sounds": [

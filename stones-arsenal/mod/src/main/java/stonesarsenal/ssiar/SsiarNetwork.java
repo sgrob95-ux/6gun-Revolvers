@@ -2,16 +2,20 @@ package stonesarsenal.ssiar;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import stonesarsenal.StonesArsenal;
+import stonesarsenal.ssiar.client.ChargeHum;
 
 import java.util.Optional;
 
-/** Tells the server what the shooter does with the key for the charged shot. */
+/** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum. */
 public final class SsiarNetwork {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(StonesArsenal.ID, "ssiar"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     public enum Action {
@@ -19,6 +23,9 @@ public final class SsiarNetwork {
     }
 
     private record Charge(Action action) {
+    }
+
+    private record Hum(int player, boolean on) {
     }
 
     private SsiarNetwork() {
@@ -36,9 +43,17 @@ public final class SsiarNetwork {
             });
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(1, Hum.class, (message, buffer) -> buffer.writeVarInt(message.player).writeBoolean(message.on), buffer -> new Hum(buffer.readVarInt(), buffer.readBoolean()), (message, context) -> {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ChargeHum.set(message.player, message.on)));
+            context.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void send(Action action) {
         CHANNEL.sendToServer(new Charge(action));
+    }
+
+    static void sendHum(ServerPlayer player, boolean on) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), new Hum(player.getId(), on));
     }
 }
