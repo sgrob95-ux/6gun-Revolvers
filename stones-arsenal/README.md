@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.16.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.16.1.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -93,7 +93,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - It never hurts you, your pets or your team unless it is overcharged, and it leaves blocks whole. The burst does hurt animals and villagers.
   - **Overcharge:** hold a full charge for 8 more seconds and it turns red and twice as large. The rifle pulses red, a buzzer sounds and small arcs crackle off it.
     - It flies twice as fast as an uncharged orb. Its lightning does 40 damage 24 times a second and goes for everything alive: animals, villagers, your pets and your friends too.
-    - It explodes with a radius of 300 blocks, 80 damage in the middle and less farther out, through walls too. A shockwave runs out to 500 blocks and throws everything alive about 40 blocks into the air.
+    - It explodes with a radius of 300 blocks and kills everything alive in it: 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. A shockwave runs out to 500 blocks and throws everything alive about 40 blocks into the air.
     - Only you and what you ride are spared. Blocks stay whole. Land that is not loaded is not hit.
   - Changing to another item or opening a screen while you hold it calls it off, and no rounds are lost.
 - B can be changed under Controls. The modular rifle uses the same key for its under-barrel weapon. Each only reacts to its own gun, so they do not get in each other's way.

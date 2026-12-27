@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * What an overcharged {@link StormOrb} leaves behind: a front that runs outwards from the blast. It hurts everything alive up to BLAST blocks away
+ * What an overcharged {@link StormOrb} leaves behind: a front that runs outwards from the blast. It kills everything alive up to BLAST blocks away
  * and throws everything alive up to REACH blocks away into the air, through walls too. It spares only whoever fired it and what they ride, and it leaves blocks whole.
  * It does not load any land: what is not loaded when the front gets there is not hit.
  */
@@ -26,7 +26,9 @@ public final class Shockwave {
     public static final double SPEED = 8;
     private static final double BLAST = 300;
     /** At the middle, and less the farther away. */
-    private static final float DAMAGE = 80;
+    private static final float DAMAGE = 9000;
+    /** Some creatures only take a part of what they are dealt, or save themselves once with a totem. */
+    private static final int TRIES = 5;
     private static final double THROW_HEIGHT = 40;
     private static final double THROW_SPEED = throwSpeed(THROW_HEIGHT);
     private static final double THROW_OUTWARDS = 0.4;
@@ -47,14 +49,8 @@ public final class Shockwave {
         this.at = at;
     }
 
-    /** touched was hit by the orb itself and has had its damage. */
-    static void start(ServerLevel level, StormOrb orb, Vec3 at, Entity touched) {
-        Shockwave wave = new Shockwave(level, orb, at);
-        if (touched instanceof LivingEntity living) {
-            wave.reached.add(living);
-            wave.toss(living);
-        }
-        WAVES.add(wave);
+    static void start(ServerLevel level, StormOrb orb, Vec3 at) {
+        WAVES.add(new Shockwave(level, orb, at));
         SsiarNetwork.sendWave(level, at);
     }
 
@@ -90,11 +86,18 @@ public final class Shockwave {
         for (LivingEntity target : now) {
             double strength = 1 - this.distance(target) / BLAST;
             if (strength > 0) {
-                this.orb.strike(this.level, target, (float) (DAMAGE * strength));
+                this.kill(target, (float) (DAMAGE * strength));
             }
             this.toss(target);
         }
         return this.radius >= REACH;
+    }
+
+    /** At the edge the damage alone would not be enough for the toughest, so it is never less than what the target has left. */
+    private void kill(LivingEntity target, float damage) {
+        for (int i = 0; i < TRIES && target.isAlive(); i++) {
+            this.orb.blast(this.level, target, Math.max(damage, (i + 1) * (target.getHealth() + target.getAbsorptionAmount() + 1)));
+        }
     }
 
     private double distance(Entity entity) {
@@ -108,7 +111,7 @@ public final class Shockwave {
 
     private void toss(LivingEntity entity) {
         // land that is loaded but not running would keep the throw until somebody comes near
-        if (!entity.isAlive() || !this.level.isPositionEntityTicking(entity.blockPosition())) {
+        if (entity.isRemoved() || !this.level.isPositionEntityTicking(entity.blockPosition())) {
             return;
         }
         Vec3 away = entity.position().subtract(this.at).multiply(1, 0, 1);

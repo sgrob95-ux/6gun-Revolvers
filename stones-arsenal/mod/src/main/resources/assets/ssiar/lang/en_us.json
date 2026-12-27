@@ -17,5 +17,7 @@
   "subtitles.ssiar.orb_zap": "Storm orb crackles",
   "subtitles.ssiar.orb_burst": "Storm orb bursts",
   "death.attack.ssiar.storm_orb": "%1$s was struck by a storm orb",
-  "death.attack.ssiar.storm_orb.player": "%1$s was struck by a storm orb from %2$s"
+  "death.attack.ssiar.storm_orb.player": "%1$s was struck by a storm orb from %2$s",
+  "death.attack.ssiar.red_blast": "%1$s was wiped out by a red storm orb",
+  "death.attack.ssiar.red_blast.player": "%1$s was wiped out by a red storm orb from %2$s"
 }

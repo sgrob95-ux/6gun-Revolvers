@@ -46,6 +46,7 @@ import java.util.List;
  */
 public final class StormOrb extends Projectile {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "storm_orb"));
+    private static final ResourceKey<DamageType> RED_BLAST = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "red_blast"));
     private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.2F, 0.55F, 1), 3);
     private static final DustParticleOptions RED_GLOW = new DustParticleOptions(new Vector3f(1, 0.12F, 0.08F), 4);
     /** Blocks per tick, and blocks until it bursts by itself. */
@@ -224,10 +225,10 @@ public final class StormOrb extends Projectile {
 
     private void burst(ServerLevel level, Vec3 at, Entity touched) {
         if (this.isRed()) {
-            if (touched != null) {
+            if (touched != null && !(touched instanceof LivingEntity)) {
                 this.strike(level, touched, BURST);
             }
-            Shockwave.start(level, this, at, touched);
+            Shockwave.start(level, this, at);
             for (ServerPlayer player : level.players()) {
                 show(level, player, ParticleTypes.EXPLOSION_EMITTER, at, 12, 8, 0);
                 show(level, player, ParticleTypes.ELECTRIC_SPARK, at, 400, 4, 5);
@@ -264,8 +265,17 @@ public final class StormOrb extends Projectile {
         level.sendParticles(player, particle, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
-    void strike(ServerLevel level, Entity target, float damage) {
-        DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DAMAGE), this, this.getOwner());
+    private void strike(ServerLevel level, Entity target, float damage) {
+        this.hurt(level, target, damage, DAMAGE);
+    }
+
+    /** The blast of an overcharged orb, which armor and effects do not help against. */
+    void blast(ServerLevel level, Entity target, float damage) {
+        this.hurt(level, target, damage, RED_BLAST);
+    }
+
+    private void hurt(ServerLevel level, Entity target, float damage, ResourceKey<DamageType> type) {
+        DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type), this, this.getOwner());
         // or the short protection after every hit would swallow most of it
         target.invulnerableTime = 0;
         target.hurt(source, damage);
