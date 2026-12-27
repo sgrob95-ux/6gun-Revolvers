@@ -47,8 +47,8 @@ public final class StormOrb extends Projectile {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "storm_orb"));
     private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.2F, 0.55F, 1), 3);
     /** Blocks per tick, and ticks until it bursts by itself: 300 blocks. */
-    private static final double SPEED = 0.75;
-    private static final int LIFE = 400;
+    private static final double SPEED = 0.4875;
+    private static final int LIFE = 615;
     /** From 0 for a quick shot to 1 for a full charge. Synced, as the renderer needs it too. */
     private static final EntityDataAccessor<Float> POWER = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.FLOAT);
     /** Lightning: how far it reaches, how many targets at once, how many strikes a tick and their damage, both without and with a full charge. */
@@ -113,7 +113,7 @@ public final class StormOrb extends Projectile {
 
     /** How much larger than one without a charge. */
     public float size() {
-        return 1 + 1.2F * this.power();
+        return 1 + 2.08F * this.power();
     }
 
     public Vec3 center() {

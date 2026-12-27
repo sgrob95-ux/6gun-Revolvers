@@ -56,10 +56,10 @@ def reload(empty):
 # ---- the charged shot: the orb is ready after RELEASE seconds and grows for another FULL while the key is held, see CHARGE_TICKS and FULL_TICKS in Ssiar
 RELEASE, FULL = .8, 3.0
 HELD = ((-3, 13, 64), (2, 3.2, -5))            # rolled over, so that the orb shows past the side of the gun
-READY, GROWN = 1.8, 4.0                         # size of the orb after RELEASE and at the end
+READY, GROWN = 1.8, 5.6                         # size of the orb after RELEASE and at the end
 SPIN = 360*8                                    # of the rotor once the orb is ready, degrees a second
 def shake(k, sg): return np.array((sg*.35*k, sg*.3*k, sg*.5*k)), np.array((sg*.05*k, 0, sg*.05*k)), (sg*.08*k, -sg*.06*k, sg*.12*k)
-ASIDE = np.array([-5, -7, 0])                  # the rifle sinks while the orb grows, or it would hide what the shooter aims at
+ASIDE = np.array([-7.5, -10, 0])                  # the rifle sinks while the orb grows, or it would hide what the shooter aims at
 def held(k=1): return np.array(HELD[0], float), np.array((2.0, 3.2, -4.1))+ASIDE*k
 def orb(scale, L): return {'position': (ORB-NEST).tolist(), 'scale': keys({t: np.array(v)/SPECK for t, v in scale.items()}, False), 'rotation': keys({t: (0, 360*t, 720*t) for t in np.linspace(0, L, round(L*16)+1)}, False)}
 def charge():
