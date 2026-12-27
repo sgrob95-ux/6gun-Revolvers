@@ -1,7 +1,9 @@
 package stonesarsenal.ssiar;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkDirection;
@@ -10,12 +12,13 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import stonesarsenal.StonesArsenal;
 import stonesarsenal.ssiar.client.ChargeHum;
+import stonesarsenal.ssiar.client.ShockwaveRenderer;
 
 import java.util.Optional;
 
-/** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum. */
+/** Tells the server what the shooter does with the key for the charged shot, and everybody near whether to hear the hum, and where a red orb went off. */
 public final class SsiarNetwork {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(StonesArsenal.ID, "ssiar"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     public enum Action {
@@ -26,6 +29,9 @@ public final class SsiarNetwork {
     }
 
     private record Hum(int player, boolean on) {
+    }
+
+    private record Wave(double x, double y, double z) {
     }
 
     private SsiarNetwork() {
@@ -47,6 +53,10 @@ public final class SsiarNetwork {
             context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ChargeHum.set(message.player, message.on)));
             context.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(2, Wave.class, (message, buffer) -> buffer.writeDouble(message.x).writeDouble(message.y).writeDouble(message.z), buffer -> new Wave(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()), (message, context) -> {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShockwaveRenderer.start(new Vec3(message.x, message.y, message.z))));
+            context.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void send(Action action) {
@@ -55,5 +65,9 @@ public final class SsiarNetwork {
 
     static void sendHum(ServerPlayer player, boolean on) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), new Hum(player.getId(), on));
+    }
+
+    static void sendWave(ServerLevel level, Vec3 at) {
+        CHANNEL.send(PacketDistributor.DIMENSION.with(level::dimension), new Wave(at.x, at.y, at.z));
     }
 }

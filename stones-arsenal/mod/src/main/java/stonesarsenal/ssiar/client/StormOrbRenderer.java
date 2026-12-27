@@ -22,6 +22,8 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
     private static final int SIDES = 20;
     private static final float[] WHITE = {0.88F, 0.96F, 1};
     private static final float[] BLUE = {0.16F, 0.5F, 1};
+    private static final float[] RED_WHITE = {1, 0.8F, 0.72F};
+    private static final float[] RED = {1, 0.07F, 0.04F};
     /** Ticks from one shape of the lightning to the next. */
     private static final int FLICKER = 2;
 
@@ -34,7 +36,11 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         super.render(orb, yaw, partialTick, pose, buffers, light);
         VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         float age = orb.tickCount + partialTick;
-        float size = Math.min(orb.size(), 0.45F + age * 0.14F) * (1 + 0.06F * Mth.sin(age * 1.3F));
+        boolean red = orb.isRed();
+        float[] color = red ? RED : BLUE;
+        float[] core = red ? RED_WHITE : WHITE;
+        // a red one is faster, so it can grow faster without getting into the shooter's eyes
+        float size = Math.min(orb.size(), 0.45F + age * (red ? 0.35F : 0.14F)) * (1 + 0.06F * Mth.sin(age * 1.3F));
         Vec3 center = orb.getPosition(partialTick).add(0, orb.getBbHeight() / 2, 0);
         Vec3 eye = this.entityRenderDispatcher.camera.getPosition().subtract(center);
         pose.pushPose();
@@ -44,20 +50,20 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         for (int i = 0; i < 6 + 6 * orb.power(); i++) {
             Vec3 a = direction(random).scale(0.3 * size);
             Vec3 b = direction(random).scale((0.6 + 0.35 * random.nextDouble()) * size);
-            bolt(out, matrix, a, b, eye, 0.011F * size, 4, 0.16 * size, random);
+            bolt(out, matrix, a, b, eye, 0.011F * size, 4, 0.16 * size, random, color, core);
         }
         for (LivingEntity target : orb.targets()) {
             Vec3 to = target.getPosition(partialTick).add(0, target.getBbHeight() * 0.55, 0).subtract(center);
             int parts = Math.max(8, (int) (to.length() * 1.5));
             for (int i = 0; i < 2; i++) {
-                bolt(out, matrix, to.normalize().scale(0.25), to, eye, 0.035F * (1 + 0.6F * orb.power()), parts, 0.28, random);
+                bolt(out, matrix, to.normalize().scale(0.25), to, eye, 0.035F * (1 + 0.6F * orb.power()), parts, 0.28, random, color, core);
             }
         }
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
         Matrix4f facing = pose.last().pose();
-        disc(out, facing, 0.95F * size, BLUE, 0.42F, 0.00F);
-        disc(out, facing, 0.55F * size, BLUE, 0.75F, 0.02F);
-        disc(out, facing, 0.34F * size, WHITE, 1.0F, 0.04F);
+        disc(out, facing, 0.95F * size, color, 0.42F, 0.00F);
+        disc(out, facing, 0.55F * size, color, 0.75F, 0.02F);
+        disc(out, facing, 0.34F * size, core, 1.0F, 0.04F);
         pose.popPose();
     }
 
@@ -83,16 +89,16 @@ public final class StormOrbRenderer extends EntityRenderer<StormOrb> {
         }
     }
 
-    /** A jagged line of light from a to b, once wide and blue and once thin and white. */
-    private static void bolt(VertexConsumer out, Matrix4f matrix, Vec3 a, Vec3 b, Vec3 eye, float width, int parts, double jag, Random random) {
+    /** A jagged line of light from a to b, once wide and colored and once thin and almost white. */
+    private static void bolt(VertexConsumer out, Matrix4f matrix, Vec3 a, Vec3 b, Vec3 eye, float width, int parts, double jag, Random random, float[] color, float[] core) {
         Vec3 from = a;
         for (int i = 1; i <= parts; i++) {
             Vec3 to = a.lerp(b, i / (double) parts);
             if (i < parts) {
                 to = to.add(direction(random).scale(jag * random.nextDouble()));
             }
-            ribbon(out, matrix, from, to, eye, width * 2.6F, BLUE, 0.5F);
-            ribbon(out, matrix, from, to, eye, width, WHITE, 0.95F);
+            ribbon(out, matrix, from, to, eye, width * 2.6F, color, 0.5F);
+            ribbon(out, matrix, from, to, eye, width, core, 0.95F);
             from = to;
         }
     }

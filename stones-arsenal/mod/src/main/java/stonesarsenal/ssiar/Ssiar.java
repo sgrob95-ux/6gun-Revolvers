@@ -41,10 +41,14 @@ public final class Ssiar {
     /** Until the orb can be launched, and how much longer it grows while the key is held: RELEASE and FULL in guns/ssiar/anims.py. */
     public static final int CHARGE_TICKS = 16;
     public static final int FULL_TICKS = 60;
+    /** Held for this much longer it is overcharged and turns red. That takes SURGE_TICKS to show, the length of surge() in anims.py. */
+    public static final int RED_TICKS = 160;
+    public static final int SURGE_TICKS = 10;
     /** After the launch, until the rifle can do something else again. */
     public static final int RECOVER_TICKS = 14;
     /** Packets do not always arrive in the tick they were sent for, so a launch may come this much early. */
     private static final int EARLY_TICKS = 5;
+    private static final int RED_EARLY_TICKS = 2;
 
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ID);
@@ -52,6 +56,10 @@ public final class Ssiar {
             .sized(0.9F, 0.9F).fireImmune().noSave().clientTrackingRange(20).updateInterval(5).build(ID + ":storm_orb"));
     /** Goes round while somebody charges, see client/ChargeHum. */
     public static final RegistryObject<SoundEvent> CHARGE = sound("charge");
+    public static final RegistryObject<SoundEvent> ALARM = sound("alarm");
+    public static final RegistryObject<SoundEvent> ARC = sound("arc");
+    public static final RegistryObject<SoundEvent> RED_BURST = sound("red_burst");
+    private static final RegistryObject<SoundEvent> SURGE = sound("surge");
     private static final RegistryObject<SoundEvent> CHARGE_FULL = sound("charge_full");
     static final RegistryObject<SoundEvent> LAUNCH = sound("orb_launch");
     static final RegistryObject<SoundEvent> ZAP = sound("orb_zap");
@@ -85,6 +93,7 @@ public final class Ssiar {
         SOUNDS.register(bus);
         SsiarNetwork.register();
         MinecraftForge.EVENT_BUS.register(Ssiar.class);
+        MinecraftForge.EVENT_BUS.register(Shockwave.class);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> SsiarClient::setup);
     }
 
@@ -138,6 +147,11 @@ public final class Ssiar {
         return Mth.clamp((ticks - CHARGE_TICKS) / (float) FULL_TICKS, 0, 1);
     }
 
+    /** Held for so long that it turned red? */
+    public static boolean isRed(int ticks) {
+        return ticks >= CHARGE_TICKS + FULL_TICKS + RED_TICKS;
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
@@ -159,13 +173,15 @@ public final class Ssiar {
         } else if (charge.released && charge.ticks >= CHARGE_TICKS - EARLY_TICKS) {
             charge.launched = 1;
             SsiarNetwork.sendHum(player, false);
-            launch(player, charge.rifle, power(charge.ticks));
+            launch(player, charge.rifle, power(charge.ticks), isRed(charge.ticks + RED_EARLY_TICKS));
         } else if (charge.ticks == CHARGE_TICKS + FULL_TICKS) {
             player.level().playSound(null, player, CHARGE_FULL.get(), SoundSource.PLAYERS, 1, 1);
+        } else if (charge.ticks == CHARGE_TICKS + FULL_TICKS + RED_TICKS) {
+            player.level().playSound(null, player, SURGE.get(), SoundSource.PLAYERS, 2, 1);
         }
     }
 
-    private static void launch(ServerPlayer player, ItemStack stack, float power) {
+    private static void launch(ServerPlayer player, ItemStack stack, float power, boolean red) {
         if (!hasRounds(player)) {
             return;
         }
@@ -173,9 +189,9 @@ public final class Ssiar {
             IGun gun = IGun.getIGunOrNull(stack);
             gun.setCurrentAmmoCount(stack, gun.getCurrentAmmoCount(stack) - COST);
         }
-        StormOrb.launch(player, power);
+        StormOrb.launch(player, power, red);
         // deeper for a bigger one
-        player.level().playSound(null, player, LAUNCH.get(), SoundSource.PLAYERS, 1 + power, 1 - 0.25F * power);
+        player.level().playSound(null, player, LAUNCH.get(), SoundSource.PLAYERS, red ? 4 : 1 + power, red ? 0.6F : 1 - 0.25F * power);
     }
 
     /** No normal shots and no reload while the orb grows. The shooter's own game has its own timer for that, see SsiarClient. */

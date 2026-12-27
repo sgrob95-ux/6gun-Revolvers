@@ -42,19 +42,22 @@ import java.util.List;
  * The charged shot of the SSIAR: a slow ball of lightning. On its way it strikes monsters and players near it again and again,
  * and it bursts at the first thing it touches. It never hurts whoever fired it, their pets or their team, and it leaves blocks whole.
  * The longer it was charged, the larger it is, the farther its burst reaches and the harder and faster its lightning strikes.
+ * Overcharged it is red, goes for everything alive but whoever fired it, friends and pets too, and ends in a {@link Shockwave}.
  */
 public final class StormOrb extends Projectile {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Ssiar.ID, "storm_orb"));
     private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.2F, 0.55F, 1), 3);
-    /** Blocks per tick, and ticks until it bursts by itself: 300 blocks. */
-    private static final double SPEED = 0.4875;
-    private static final int LIFE = 615;
+    private static final DustParticleOptions RED_GLOW = new DustParticleOptions(new Vector3f(1, 0.12F, 0.08F), 4);
+    /** Blocks per tick, and blocks until it bursts by itself. */
+    private static final double SPEED = 0.4875, SPEED_RED = SPEED * 2;
+    private static final double RANGE = 300;
     /** From 0 for a quick shot to 1 for a full charge. Synced, as the renderer needs it too. */
     private static final EntityDataAccessor<Float> POWER = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> RED = SynchedEntityData.defineId(StormOrb.class, EntityDataSerializers.BOOLEAN);
     /** Lightning: how far it reaches, how many targets at once, how many strikes a tick and their damage, both without and with a full charge. */
     public static final double REACH = 20;
     private static final int TARGETS = 40;
-    private static final double ZAP_RATE = 4 / 20.0, ZAP_RATE_FULL = 8 / 20.0;
+    private static final double ZAP_RATE = 4 / 20.0, ZAP_RATE_FULL = 8 / 20.0, ZAP_RATE_RED = 24 / 20.0;
     private static final float ZAP = 12, ZAP_FULL = 40;
     /** The sound is about this long, so more of them would only pile up. */
     private static final int ZAP_SOUND_EVERY = 5;
@@ -68,6 +71,8 @@ public final class StormOrb extends Projectile {
     /** 3 has the orb's own chunk and those next to it running, and two more around them loaded. */
     private static final int TICKET_DISTANCE = 3;
     private static final int TICKET_EVERY = 10;
+    /** The same with more land around it, for the shockwave to find something. */
+    private static final int TICKET_DISTANCE_RED = 8;
 
     private List<LivingEntity> targets = List.of();
     private int targetsTick = -1;
@@ -81,10 +86,11 @@ public final class StormOrb extends Projectile {
         this.setNoGravity(true);
     }
 
-    static void launch(Player shooter, float power) {
+    static void launch(Player shooter, float power, boolean red) {
         StormOrb orb = new StormOrb(Ssiar.ORB.get(), shooter.level());
         orb.setOwner(shooter);
         orb.entityData.set(POWER, power);
+        orb.entityData.set(RED, red);
         Vec3 eye = shooter.getEyePosition();
         Vec3 look = shooter.getLookAngle();
         Vec3 start = eye.add(look.scale(FORWARD)).add(Vec3.directionFromRotation(0, shooter.getYRot() + 90).scale(RIGHT)).subtract(0, DOWN, 0);
@@ -93,27 +99,32 @@ public final class StormOrb extends Projectile {
             start = eye;
         }
         // only as far as the land is loaded for the shooter, or the game would stop to load the rest
-        double range = Math.min(SPEED * LIFE, 16 * (shooter.getServer().getPlayerList().getViewDistance() - 1));
+        double range = Math.min(RANGE, 16 * (shooter.getServer().getPlayerList().getViewDistance() - 1));
         HitResult seen = shooter.level().clip(new ClipContext(eye, eye.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
-        Vec3 aim = seen.getType() == HitResult.Type.MISS ? eye.add(look.scale(SPEED * LIFE)) : seen.getLocation();
+        Vec3 aim = seen.getType() == HitResult.Type.MISS ? eye.add(look.scale(RANGE)) : seen.getLocation();
         Vec3 way = aim.distanceTo(eye) < 3 ? look : aim.subtract(start).normalize();
         orb.setPos(start.x, start.y - orb.getBbHeight() / 2, start.z);
-        orb.setDeltaMovement(way.scale(SPEED));
+        orb.setDeltaMovement(way.scale(red ? SPEED_RED : SPEED));
         shooter.level().addFreshEntity(orb);
     }
 
     @Override
     protected void defineSynchedData() {
         this.entityData.define(POWER, 0F);
+        this.entityData.define(RED, false);
     }
 
     public float power() {
         return this.entityData.get(POWER);
     }
 
+    public boolean isRed() {
+        return this.entityData.get(RED);
+    }
+
     /** How much larger than one without a charge. */
     public float size() {
-        return 1 + 2.08F * this.power();
+        return (1 + 2.08F * this.power()) * (this.isRed() ? 2 : 1);
     }
 
     public Vec3 center() {
@@ -132,7 +143,7 @@ public final class StormOrb extends Projectile {
                 return;
             }
             if (this.tickCount % TICKET_EVERY == 1) {
-                level.getChunkSource().addRegionTicket(TICKET, this.chunkPosition(), TICKET_DISTANCE, this.chunkPosition());
+                level.getChunkSource().addRegionTicket(TICKET, this.chunkPosition(), this.isRed() ? TICKET_DISTANCE_RED : TICKET_DISTANCE, this.chunkPosition());
             }
             HitResult hit = level.clip(new ClipContext(from, from.add(step), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             Vec3 to = hit.getLocation();
@@ -141,14 +152,14 @@ public final class StormOrb extends Projectile {
                 this.burst(level, touched.getLocation(), touched.getEntity());
                 return;
             }
-            if (hit.getType() != HitResult.Type.MISS || this.tickCount >= LIFE) {
+            if (hit.getType() != HitResult.Type.MISS || this.tickCount * step.length() >= RANGE) {
                 // a little in front of the wall, which would shield everything otherwise
                 this.burst(level, to.subtract(step.normalize().scale(0.1)), null);
                 return;
             }
-            this.strikes += Mth.lerp(this.power(), ZAP_RATE, ZAP_RATE_FULL);
+            this.strikes += this.isRed() ? ZAP_RATE_RED : Mth.lerp(this.power(), ZAP_RATE, ZAP_RATE_FULL);
             // the fractions do not add up to exactly 1
-            if (this.strikes > 0.999) {
+            while (this.strikes > 0.999) {
                 this.strikes--;
                 this.zap(level);
             }
@@ -166,6 +177,9 @@ public final class StormOrb extends Projectile {
 
     private boolean isFriend(Entity entity) {
         Entity owner = this.getOwner();
+        if (this.isRed()) {
+            return owner != null && (entity == owner || entity.isPassengerOfSameVehicle(owner));
+        }
         return owner != null && (entity == owner || entity.isPassengerOfSameVehicle(owner) || owner.isAlliedTo(entity)
                 || entity instanceof OwnableEntity pet && owner.getUUID().equals(pet.getOwnerUUID())
                 || entity instanceof Player other && owner instanceof Player player && !player.canHarmPlayer(other));
@@ -183,7 +197,7 @@ public final class StormOrb extends Projectile {
 
     private List<LivingEntity> findTargets() {
         Vec3 center = this.center();
-        return this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(REACH), entity -> (entity instanceof Enemy || entity instanceof Player player && !player.isCreative())
+        return this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(REACH), entity -> (this.isRed() && !(entity instanceof Player) || entity instanceof Enemy || entity instanceof Player player && !player.isCreative())
                         && entity.isAlive() && !entity.isSpectator() && !(entity instanceof ArmorStand) && !this.isFriend(entity)
                         && entity.getBoundingBox().getCenter().distanceTo(center) < REACH + entity.getBbWidth() / 2)
                 .stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(this))).filter(entity -> this.sees(center, entity)).limit(TARGETS).toList();
@@ -198,7 +212,9 @@ public final class StormOrb extends Projectile {
         for (LivingEntity target : targets) {
             this.strike(level, target, Mth.lerp(this.power(), ZAP, ZAP_FULL));
             Vec3 at = target.getBoundingBox().getCenter();
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.2, 0.3, 0.2, 0.3);
+            if (!this.isRed() || this.random.nextInt(4) == 0) {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.2, 0.3, 0.2, 0.3);
+            }
         }
         if (!targets.isEmpty() && this.tickCount - this.zapSoundTick >= ZAP_SOUND_EVERY) {
             this.zapSoundTick = this.tickCount;
@@ -207,6 +223,19 @@ public final class StormOrb extends Projectile {
     }
 
     private void burst(ServerLevel level, Vec3 at, Entity touched) {
+        if (this.isRed()) {
+            if (touched != null) {
+                this.strike(level, touched, BURST);
+            }
+            Shockwave.start(level, this, at, touched);
+            for (ServerPlayer player : level.players()) {
+                show(level, player, ParticleTypes.EXPLOSION_EMITTER, at, 12, 8, 0);
+                show(level, player, ParticleTypes.ELECTRIC_SPARK, at, 400, 4, 5);
+                show(level, player, RED_GLOW, at, 500, 18, 0);
+            }
+            this.discard();
+            return;
+        }
         double radius = Mth.lerp(this.power(), BURST_RADIUS, BURST_RADIUS_FULL);
         for (Entity entity : level.getEntities(this, this.getBoundingBox().inflate(radius + 1), entity -> entity instanceof LivingEntity && this.canTouch(entity))) {
             double strength = entity == touched ? 1 : 1 - entity.getBoundingBox().getCenter().distanceTo(at) / (radius + entity.getBbWidth() / 2);
@@ -235,7 +264,7 @@ public final class StormOrb extends Projectile {
         level.sendParticles(player, particle, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
-    private void strike(ServerLevel level, Entity target, float damage) {
+    void strike(ServerLevel level, Entity target, float damage) {
         DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DAMAGE), this, this.getOwner());
         // or the short protection after every hit would swallow most of it
         target.invulnerableTime = 0;

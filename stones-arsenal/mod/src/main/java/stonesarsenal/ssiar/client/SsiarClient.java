@@ -29,7 +29,10 @@ public final class SsiarClient {
     /** Handled by ssiar_state_machine.lua. */
     private static final String INPUT_CHARGE = "ssiar_charge";
     private static final String INPUT_FULL = "ssiar_full";
+    private static final String INPUT_RED = "ssiar_red";
+    private static final String INPUT_RED_HOLD = "ssiar_red_hold";
     private static final String INPUT_LAUNCH = "ssiar_launch";
+    private static final String INPUT_LAUNCH_RED = "ssiar_launch_red";
     private static final String INPUT_CANCEL = "ssiar_cancel";
     /** Ticks since the key was pressed, -1 when nothing is going on. */
     private static int ticks = -1;
@@ -47,6 +50,7 @@ public final class SsiarClient {
         bus.addListener((RegisterKeyMappingsEvent event) -> event.register(CHARGE_KEY));
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Ssiar.ORB.get(), StormOrbRenderer::new));
         MinecraftForge.EVENT_BUS.register(SsiarClient.class);
+        MinecraftForge.EVENT_BUS.register(ShockwaveRenderer.class);
     }
 
     @SubscribeEvent
@@ -83,10 +87,14 @@ public final class SsiarClient {
             cancel(player, sameGun);
         } else if (released && ticks >= Ssiar.CHARGE_TICKS) {
             launched = 1;
-            trigger(player, INPUT_LAUNCH);
+            trigger(player, Ssiar.isRed(ticks) ? INPUT_LAUNCH_RED : INPUT_LAUNCH);
             SsiarNetwork.send(SsiarNetwork.Action.RELEASE);
         } else if (ticks == Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS) {
             trigger(player, INPUT_FULL);
+        } else if (ticks == Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS) {
+            trigger(player, INPUT_RED);
+        } else if (ticks == Ssiar.CHARGE_TICKS + Ssiar.FULL_TICKS + Ssiar.RED_TICKS + Ssiar.SURGE_TICKS) {
+            trigger(player, INPUT_RED_HOLD);
         }
     }
 

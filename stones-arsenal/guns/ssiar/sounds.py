@@ -27,6 +27,17 @@ def charge():
     X = np.fft.rfft(noise(L, 2)); f = np.fft.rfftfreq(len(t), 1/SR); fizz = np.fft.irfft(X/(1+(f/3200)**6)/(1+(900/np.maximum(f, 1))**6), len(t)); fizz /= fizz.std()
     return np.tanh(.7*hum)*(1+.06*np.sin(3*w))+.05*fizz*np.maximum(0, np.sin(120*w))**4*(1+.5*np.sin(2*w))
 def charge_full(): t = t_(.6); return room(sum(sweep(np.full(len(t), f))*np.where(t > s, np.exp(-np.maximum(0, t-s)/.12), 0)*np.minimum(1, np.maximum(0, t-s)/.004) for f, s in ((880, 0), (1320, .07), (1760, .14)))+crackle(.6, 14, 24)*.4, .3, .5)
+def alarm():
+    """The hum gone bad, with a low buzzer twice a second in step with the red flashes. It goes round like the hum."""
+    L = 1.; t = t_(L); w = 2*np.pi*t; hum = sum(a*np.sin(f*w+i) for i, (f, a) in enumerate(((60, 1), (90, .8), (120, .7), (127, .5), (180, .4), (247, .25)))); q = t % .5; gate = np.minimum(1, q/.012)*np.clip((.2-q)/.03, 0, 1)
+    buzz = np.tanh(2.2*(np.sin(220*w)+.7*np.sin(330*w)+.4*np.sin(440*w)))*gate; return np.tanh(1.1*hum)*.7+buzz*.5
+def arc(seed):
+    """One arc: a hard snap and a few sparks after it."""
+    r = np.random.default_rng(seed); L = r.uniform(.16, .3); t = t_(L); return room(band(noise(L, seed), 700, 12000)*env(t, .0006, .009)*1.6+crackle(L, 9, seed+1)*1.3+np.sign(sweep(r.uniform(90, 150)+60*np.exp(-t/.02)))*env(t, .001, .025)*.35, .15, .2)
+def surge(): t = t_(1.2); return room(np.tanh(3*sweep(70+420*np.exp(-t/.09)))*env(t, .002, .3)+crackle(1.2, 60, 42)*1.6+band(noise(1.2, 43), 90, 2400)*env(t, .004, .15)*1.8, .4, .9)
+def red_burst():
+    """A long, deep blast that rolls away."""
+    L = 5.; t = t_(L); roll = band(noise(L, 44), 25, 420)*np.exp(-t/1.5)*(1+.5*np.sin(2*np.pi*(3.1*t+.8*np.sin(2*t))))*5; return np.tanh(1.3*room(np.tanh(3*sweep(26+190*np.exp(-t/.1)))*env(t, .003, 1.1)*1.5+roll*np.minimum(1, t/.02)+band(noise(L, 45), 300, 6000)*env(t, .002, .12)*2.5, .5, 2.))
 def orb_launch():
     t = t_(1.1); f = 45+260*np.exp(-t/.07); s = np.tanh(3*sweep(f))*env(t, .002, .28); b = band(noise(1.1, 3), 80, 1600)*env(t, .002, .16)*2.2; r = sweep(900*np.exp(-t/.25)+110)*env(t, .01, .2)*.5
     return room(s+b+r, .4, 1.0)
@@ -45,8 +56,8 @@ def slap(): return at(.25, (0, band(noise(.12, 19), 120, 1500)*env(t_(.12), .001
 def dry(): t = t_(.16); return at(.25, (0, click(1100, .007, 21)*.6), (.02, np.sign(np.sin(2*np.pi*140*t))*env(t, .004, .035)*.3))
 
 GUN = {'shoot': (shot, .8), 'shoot_3p': (lambda: band(shot(), 40, 5000), .8), 'handle': (handle, .35), 'cell_out': (cell_out, .6), 'cell_in': (cell_in, .7), 'power_up': (power_up, .4), 'slap': (slap, .6), 'dry_fire': (dry, .5)}
-WORLD = {'charge': (charge, .8), 'charge_full': (charge_full, .6), 'orb_launch': (orb_launch, .95), 'orb_burst': (burst, .95), **{f'orb_zap_{i}': (lambda i=i: zap(30+i), .7) for i in (1, 2, 3)}}
-LOOPS = 'charge',
+WORLD = {'charge': (charge, .8), 'charge_full': (charge_full, .6), 'alarm': (alarm, .75), 'surge': (surge, .95), **{f'arc_{i}': (lambda i=i: arc(50+2*i), .8) for i in (1, 2, 3, 4)}, 'red_burst': (red_burst, .98), 'orb_launch': (orb_launch, .95), 'orb_burst': (burst, .95), **{f'orb_zap_{i}': (lambda i=i: zap(30+i), .7) for i in (1, 2, 3)}}
+LOOPS = 'charge', 'alarm'
 def write(folder, group):
     os.makedirs(folder, exist_ok=True)
     for n, (f, peak) in group.items():
