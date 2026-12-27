@@ -10,23 +10,29 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.joml.Matrix4f;
+import stonesarsenal.ArsenalConfig;
 import stonesarsenal.ssiar.Shockwave;
 import stonesarsenal.ssiar.Ssiar;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Draws the blast of a red orb: a ball of fire that swells and fades, and the front of the shockwave, a thin dome with a bright wall at its foot. Its damage is done by {@link Shockwave}. */
+/** Draws the blast of a red orb: a ball of fire that swells and fades, and the front of the shockwave, a thin dome with a bright wall at its foot.
+ * The screen trembles from the moment of the blast, and is shaken hard when the front comes past. The damage is done by {@link Shockwave}. */
 public final class ShockwaveRenderer {
     private static final int AROUND = 72, UPWARDS = 12;
     private static final float[] HOT = {1, 0.78F, 0.6F};
     private static final float[] RED = {1, 0.12F, 0.06F};
     private static final int FIRE_TICKS = 60;
-    private static final float FIRE_RADIUS = 45;
+    private static final float FIRE_RADIUS = 72;
     private static final float WALL_HEIGHT = 22;
+    /** How far the screen swings at most, in degrees, and how many ticks it takes to settle. */
+    private static final float TREMBLE = 1.6F, JOLT = 11;
+    private static final int TREMBLE_TICKS = 70, JOLT_TICKS = 55;
     /** Heard about 16 blocks farther for every 1. */
     private static final float VOLUME = 8;
 
@@ -36,6 +42,9 @@ public final class ShockwaveRenderer {
         private final ClientLevel level;
         private final Vec3 at;
         private int ticks;
+        /** When the front reached the camera, -1 before that, and what was left of its force there. */
+        private int hit = -1;
+        private float force;
 
         private Wave(ClientLevel level, Vec3 at) {
             this.level = level;
@@ -59,8 +68,46 @@ public final class ShockwaveRenderer {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.END && !WAVES.isEmpty() && !minecraft.isPaused()) {
-            WAVES.removeIf(wave -> wave.level != minecraft.level || ++wave.ticks * Shockwave.SPEED > Shockwave.REACH);
+            WAVES.removeIf(wave -> wave.level != minecraft.level || ++wave.ticks * Shockwave.SPEED > Shockwave.REACH + JOLT_TICKS * Shockwave.SPEED);
+            Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
+            for (Wave wave : WAVES) {
+                double front = wave.ticks * Shockwave.SPEED;
+                if (wave.hit < 0 && front <= Shockwave.REACH && camera.distanceTo(wave.at) <= front) {
+                    wave.hit = wave.ticks;
+                    wave.force = 1 - 0.7F * (float) (front / Shockwave.REACH);
+                }
+            }
         }
+    }
+
+    /** Only turns the picture, not the player, so it does not spoil anybody's aim. */
+    @SubscribeEvent
+    public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
+        float swing = 0;
+        for (Wave wave : WAVES) {
+            float age = wave.ticks + (float) event.getPartialTick();
+            if (event.getCamera().getPosition().distanceTo(wave.at) <= Shockwave.REACH) {
+                swing += TREMBLE * settle(age / TREMBLE_TICKS);
+            }
+            if (wave.hit >= 0) {
+                swing += JOLT * wave.force * settle((age - wave.hit) / JOLT_TICKS);
+            }
+        }
+        swing = Math.min(swing, JOLT * 1.5F) * ArsenalConfig.SCREEN_SHAKE.get().floatValue();
+        if (swing > 0) {
+            float time = (Minecraft.getInstance().level.getGameTime() % 24000) + (float) event.getPartialTick();
+            event.setPitch(event.getPitch() + swing * 0.7F * noise(time, 2.3F, 3.7F));
+            event.setYaw(event.getYaw() + swing * 0.6F * noise(time + 40, 1.9F, 3.1F));
+            event.setRoll(event.getRoll() + swing * 0.8F * noise(time + 90, 1.4F, 2.6F));
+        }
+    }
+
+    private static float settle(float share) {
+        return share >= 1 ? 0 : (1 - share) * (1 - share);
+    }
+
+    private static float noise(float time, float slow, float fast) {
+        return 0.65F * Mth.sin(time * slow) + 0.35F * Mth.sin(time * fast);
     }
 
     @SubscribeEvent
@@ -85,6 +132,10 @@ public final class ShockwaveRenderer {
                 dome(out, matrix, FIRE_RADIUS * swell, RED, 0.3F * fade, true);
             }
             float radius = (float) (age * Shockwave.SPEED);
+            if (radius > Shockwave.REACH) {
+                pose.popPose();
+                continue;
+            }
             float left = Mth.sqrt(Math.max(0, 1 - radius / (float) Shockwave.REACH));
             dome(out, matrix, radius, RED, 0.16F * left, false);
             wall(out, matrix, radius, HOT, 0.75F * left, WALL_HEIGHT * 0.35F);

@@ -28,6 +28,9 @@ IDLE = (6.0, 17.2, 17.5)
 # the warning of the overcharge: red copies of the glowing parts and of the shell plates, a hair larger than what they cover. At rest they are DOT times as large
 # and hidden inside the gun, for the same reason as the orb. The bones are named kind_part_illuminated
 DOT = .02
+# what is hidden like that hangs on a bone of its own that is always STEP times as large, because mods that copy the animations to other views of the player skip a bone that grows more than 16 times
+STEP = 10
+def stepped(m, n, parent, pivot): m.bone(f'grow_{n}', parent, pivot); m.bone(n, f'grow_{n}', pivot)
 ALARM = {'lit': (('glow', 'core'), 'red', .03), 'low': (('shell', 'shell2', 'shell3'), 'red_low', .015), 'high': (('shell', 'shell2', 'shell3'), 'red', .02)}
 PARTS = {'body': ('body', 'body_illuminated'), 'tine_top': ('tine_top', 'tine_top_illuminated'), 'tine_low': ('tine_low', 'tine_low_illuminated'), 'rotor': ('rotor_illuminated',), 'cell': ('cell', 'cell_illuminated'), 'sight': ('sight_illuminated',)}
 class Gun(Model):
@@ -43,7 +46,7 @@ def alarm(m):
         for kind, (mats, red, more) in ALARM.items():
             mine = [b for b in boxes if b[0] in bones and b[3] in mats]
             if not mine: continue
-            n = f'{kind}_{part}_illuminated'; m.bone(n, part, P); names[kind].append(n)
+            n = f'{kind}_{part}_illuminated'; stepped(m, n, part, P); names[kind].append(n)
             for _, lo, hi, _, rot, pivot in mine: m.box(n, small(lo-more), small(hi+more), red, rot=rot, pivot=None if rot is None else small((lo+hi)/2 if pivot is None else pivot))
     return names
 
@@ -85,7 +88,7 @@ def arcs(m):
     """Jagged bolts that jump off the rifle and the orb while it is overcharged, hidden at rest like the rest of the warning."""
     rng = np.random.default_rng(12); names = []; P = np.array([0, B, 1.])
     for i in range(ARCS):
-        n = f'arc_{i}_illuminated'; m.bone(n, 'gun', P); names.append(n); s = 1 if i % 2 else -1; far = i % 3 == 2
+        n = f'arc_{i}_illuminated'; stepped(m, n, 'gun', P); names.append(n); s = 1 if i % 2 else -1; far = i % 3 == 2
         if far: way = rng.normal(0, 1, 3)+(0, 0, .5); way /= np.linalg.norm(way); at = ORB+way*10; size = 2.1       # off the orb, which is about this large by then
         else: way = np.array([s*rng.uniform(.6, 1), rng.uniform(-.7, 1), rng.uniform(-.8, .8)]); way /= np.linalg.norm(way); at = np.array([s*1.5, rng.uniform(6.5, 12), rng.uniform(-6, 10)]); size = 1
         for k in range(7):          # out, and bent back at the end
@@ -140,10 +143,10 @@ def ssiar():
     for s in (-1, 1): m.box(i_, (s*.34, y+.2, 4.2), (s*.56, y+1.5, 4.5), 'frame2'); m.box(i_, (s*.5, y+.2, -6.9), (s*.66, y+1.35, -6.6), 'frame2', rot=(0, 0, s*8), pivot=(s*.58, y+.2, 0))
     m.box(i_, (-.56, y+.2, 4.2), (.56, y+.6, 4.5), 'frame2'); m.bone('sight_illuminated', i_, (0, y, 0)); m.box('sight_illuminated', (-.06, y+.2, -6.8), (.06, y+1.08, -6.68), 'glow'); both(m, 'sight_illuminated', .4, .5, (y+.95, 4.5), (y+1.08, 4.52), 'glow')
     # ---- the charged shot. At rest it is a speck inside the emitter, so that nothing has to hide it in third person; the animation brings it to the tips and makes it 1/SPECK times as large
-    o = 'orb_illuminated'; m.bone(o, 'gun', NEST); k = SPECK
+    o = 'orb_illuminated'; stepped(m, o, 'gun', NEST); k = SPECK
     for g in ((0, 0, 0), (45, 0, 0), (0, 45, 0), (0, 0, 45)): m.box(o, NEST-k, NEST+k, 'core', rot=g, pivot=NEST)
     for g in ((20, 0, 30), (70, 0, 100), (110, 40, 60), (150, 10, 10), (40, 0, 150)): m.box(o, NEST-np.array([.09, 2.1, .09])*k, NEST+np.array([.09, 2.1, .09])*k, 'glow', rot=g, pivot=NEST)
-    o = 'orb_red_illuminated'; m.bone(o, 'gun', NEST)
+    o = 'orb_red_illuminated'; stepped(m, o, 'gun', NEST)
     for g in ((0, 0, 0), (45, 0, 0), (0, 45, 0), (0, 0, 45)): m.box(o, NEST-k, NEST+k, 'red_core', rot=g, pivot=NEST)
     for g in ((20, 0, 30), (70, 0, 100), (110, 40, 60), (150, 10, 10), (40, 0, 150), (80, 20, 20), (10, 60, 75)): m.box(o, NEST-np.array([.07, 1.9, .07])*k, NEST+np.array([.07, 1.9, .07])*k, 'red_ray', rot=g, pivot=NEST)
     m.alarm = {**alarm(m), 'arc': arcs(m)}

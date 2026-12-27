@@ -22,6 +22,9 @@ public final class ArsenalConfig {
     public static final ForgeConfigSpec.DoubleValue BLOWBACK = CLIENT.push("m250")
             .comment("How hard firing the M250 without its bipod pushes you backwards. 1 = normal, 0 = off.")
             .defineInRange("blowback", 1.0, 0.0, 5.0);
+    public static final ForgeConfigSpec.DoubleValue SCREEN_SHAKE = CLIENT.pop().push("ssiar")
+            .comment("How hard the blast of an overcharged SSIAR orb shakes your screen. 1 = normal, 0 = off.")
+            .defineInRange("screenShake", 1.0, 0.0, 3.0);
 
     private ArsenalConfig() {
     }

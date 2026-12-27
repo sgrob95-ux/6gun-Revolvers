@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.17.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.18.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -93,7 +93,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - It never hurts you, your pets or your team unless it is overcharged, and it leaves blocks whole. The burst does hurt animals and villagers.
   - **Overcharge:** hold a full charge for 8 more seconds and it turns red and twice as large. The rifle pulses red, a buzzer sounds and small arcs crackle off it.
     - It flies twice as fast as an uncharged orb. Its lightning does 40 damage 24 times a second and goes for everything alive: animals, villagers, your pets and your friends too.
-    - It explodes with a radius of 300 blocks and kills everything alive in it: 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. A shockwave runs out to 500 blocks and throws everything alive about 40 blocks into the air. After that no mobs spawn within those 500 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
+    - It explodes with a radius of 300 blocks and kills everything alive in it: 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. A shockwave runs out to 500 blocks and throws everything alive about 40 blocks into the air. The screen shakes hard as it passes; `screenShake` in `config/stonesarsenal-client.toml` sets how hard, 0 turns it off. After that no mobs spawn within those 500 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
     - Only you and what you ride are spared. Blocks stay whole. Land that is not loaded is not hit.
   - Changing to another item or opening a screen while you hold it calls it off, and no rounds are lost.
 - B can be changed under Controls. The modular rifle uses the same key for its under-barrel weapon. Each only reacts to its own gun, so they do not get in each other's way.
@@ -160,6 +160,7 @@ Third-person arms of the akimbo pairs need the optional Player Animator mod. The
 | `stonesarsenal-common.toml` | `blankChance` | chance that a Mossberg 590 shell is a blank, 0 to 1. On a server, the server's setting counts |
 | `stonesarsenal-common.toml` | `shieldLoss` | part of the M500's damage that a tripod's shield takes away as it bursts. 0.5 = two shots per tripod, 0 = one shot. On a server, the server's setting counts |
 | `stonesarsenal-client.toml` | `blowback` | push of the M250, 1 = normal, 0 = off |
+| `stonesarsenal-client.toml` | `screenShake` | screen shake of the SSIAR's red blast, 1 = normal, 0 = off |
 
 These replace `mossberg590-common.toml` and `m250-client.toml`. If you changed a value there, set it again here.
 

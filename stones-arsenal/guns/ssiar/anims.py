@@ -1,7 +1,7 @@
 """Animations of the SSIAR. Everything is authored in model space; see poses.hand()."""
 import json, math
 from poses import *
-from guns import B, CELL, LEAN, ORB, NEST, SPECK, DOT, ssiar as model
+from guns import B, CELL, LEAN, ORB, NEST, SPECK, DOT, STEP, ssiar as model
 WARN = model().alarm
 
 Z3 = (0, 0, 0); ZERO = {'scale': [0, 0, 0]}; ROOT = np.array([0, 7, 1.]); S8 = (.8, 1.4, .8); S7 = (.7, 1.5, .7); LONG = (.75, 2.2, .75)
@@ -82,7 +82,7 @@ def charge_full():                 # goes round for as long as the key is held
     return {'loop': True, 'animation_length': L, 'bones': {'root': {'rotation': keys(r), 'position': keys(p)}, 'camera': {'rotation': keys(cam)}, 'tine_top': {'rotation': [-9, 0, 0]}, 'tine_low': {'rotation': [9, 0, 0]}, 'rotor': {'rotation': keys({t: (0, 0, a0+SPIN*t) for t in np.linspace(0, L, 21)}, False)}, 'righthand': rh(HELD), 'lefthand': LH,
         'orb_illuminated': orb({0: (GROWN,)*3, .12: (GROWN*1.06,)*3, .25: (GROWN,)*3, .37: (GROWN*.95,)*3, L: (GROWN,)*3}, L)}}
 RED = 2*GROWN                                   # overcharged: twice the size, all of a sudden
-RAISED = ((-60, 0, 0), (-18, 5, -17))           # and the rifle goes up and to the side with it, or the orb would hide both the target and the warning
+RAISED = ((-50, 0, 0), (-13.2, 0, -9))          # and the rifle goes up and to the side with it, or the orb would hide both the target and the warning
 REACH_L = dict(LH, scale=[LONG[0], 5, LONG[2]])
 def warn(high, low, L):            # high, low: (from, to) in seconds, when the plates are bright and dark red. The glowing parts are red all the time
     on = lambda spans: {'scale': step({0: (1/DOT if any(a <= 0 < b for a, b in spans) else 0), **{t: v for a, b in spans for t, v in ((a, 1/DOT), (b, 0)) if 0 < t < L}})}
@@ -135,5 +135,16 @@ def ssiar():
     A['put_away'] = {'animation_length': .45, 'bones': {'root': {'rotation': keys({0: Z3, .1: (-3, 2, -2), .26: (18, -8, 13), .45: (46, -18, 26)}), 'position': keys({0: Z3, .1: (0, .3, 0), .26: (-.7, -5, 1.4), .45: (-2, -20, 4)})}, 'lefthand': hands({0: LH, .12: LH, .32: AWAY, .45: AWAY})}}
     A['reload_tactical'], A['reload_empty'] = reload(0), reload(1); A['inspect'] = A['inspect_empty'] = inspect()
     A['melee_push'] = {'animation_length': .7, 'bones': {'root': {'rotation': keys({0: Z3, .12: (6, 6, 4), .24: (-4, -8, -4), .4: (-1, -3, -1), .7: Z3}), 'position': keys({0: Z3, .12: (0, -.6, 2.8), .24: (0, .6, -6.5), .4: (0, .2, -2.5), .7: Z3})}}}
+    return stepped(A)
+def stepped(A):                    # see STEP in guns.py: the bone that carries a hidden part takes its position and a fixed share of its size
+    H = ['orb_illuminated', 'orb_red_illuminated', *(n for k in WARN.values() for n in k)]
+    less = lambda v: {k: less(x) for k, x in v.items()} if isinstance(v, dict) else [x/STEP for x in v] if isinstance(v, list) else v
+    for a in A.values():
+        for n in H:
+            c = a['bones'].get(n)
+            if not c: continue
+            a['bones'][n] = {**{k: v for k, v in c.items() if k != 'position'}, 'scale': less(c['scale'])}
+            if 'position' in c: a['bones'][f'grow_{n}'] = {'position': c['position'], 'scale': [STEP]*3}
+    A['static_idle']['bones'].update({f'grow_{n}': {'position': [0]*3, 'scale': [STEP]*3} for n in H})
     return A
 def dump(path): json.dump({'format_version': '1.8.0', 'animations': ssiar()}, open(path, 'w'), separators=(',', ':'))
