@@ -14,10 +14,12 @@ import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ViewportEvent;
@@ -33,10 +35,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/** Draws the blast of a red orb: a ball of fire that swells and fades, and the front of the shockwave, a thin dome with a bright wall at its foot.
+/** Draws the blast of a red orb: a ball of fire that swells and fades, and the front of the shockwave, a thin shell all around it with a bright wall where it runs over the ground.
  * The screen trembles from the moment of the blast, and is shaken hard when the front comes past. The damage is done by {@link Shockwave}. */
 public final class ShockwaveRenderer {
     private static final int AROUND = 72, UPWARDS = 12;
+    /** Of the front, which gets much larger. */
+    private static final int FRONT_AROUND = 120, FRONT_NEAR = 16, FRONT_FAR = 32;
+    /** How well the front covers what is behind it, where one looks straight at it and where one looks along it. */
+    private static final float FRONT_THIN = 0.13F, FRONT_EDGE = 0.75F;
     private static final float[] HOT = {1, 0.78F, 0.6F};
     private static final float[] RED = {1, 0.12F, 0.06F};
     /** The fire: how long it takes to swell and to burn out, and how large it gets, both without and with the surge grip. */
@@ -60,6 +66,8 @@ public final class ShockwaveRenderer {
         private final ClientLevel level;
         private final Blast blast;
         private final Vec3 at;
+        /** How far below the blast the ground is. */
+        private final double drop;
         private int ticks;
         /** When the front reached the camera, -1 before that, and what was left of its force there. */
         private int hit = -1;
@@ -69,6 +77,28 @@ public final class ShockwaveRenderer {
             this.level = level;
             this.blast = blast;
             this.at = blast.at();
+            this.drop = Math.max(0, this.at.y - ground(level, this.at));
+        }
+
+        /** Under the blast, or under the camera if that land is too far away to be known. */
+        private static double ground(ClientLevel level, Vec3 at) {
+            BlockPos under = BlockPos.containing(at);
+            if (!level.hasChunkAt(under)) {
+                under = Minecraft.getInstance().gameRenderer.getMainCamera().getBlockPosition();
+            }
+            return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, under.getX(), under.getZ());
+        }
+
+        /** Of the front, or -1 once it is through. */
+        private double radius(float partialTick) {
+            double radius = (this.ticks + partialTick) * this.blast.speed();
+            return radius > this.blast.reach() ? -1 : radius;
+        }
+
+        /** It gets weaker on its way, but can be seen until just before its end. */
+        private float left(double radius) {
+            double share = radius / this.blast.reach();
+            return (float) (Math.min(1, (1 - share) * 8) * (1 - 0.5 * share));
         }
     }
 
@@ -156,7 +186,6 @@ public final class ShockwaveRenderer {
             return;
         }
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         Vec3 camera = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
         // the light of the fire goes through the fog in which the land ends
@@ -164,6 +193,16 @@ public final class ShockwaveRenderer {
         FogRenderer.setupNoFog();
         // light only adds to what is behind it, and red would look pink before the sky, so the arcs cover it instead
         BufferBuilder bolts = Tesselator.getInstance().getBuilder();
+        // the front goes first, as the fire inside it hides what is drawn later
+        bolts.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (Wave wave : WAVES) {
+            double radius = wave.radius(event.getPartialTick());
+            if (radius > 0) {
+                front(bolts, pose.last().pose(), wave.at.subtract(camera), radius, wave.left(radius));
+            }
+        }
+        cover(bolts);
+        VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         bolts.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (Wave wave : WAVES) {
             float age = wave.ticks + event.getPartialTick();
@@ -189,40 +228,91 @@ public final class ShockwaveRenderer {
             }
         }
         buffers.endBatch(RenderType.lightning());
+        cover(bolts);
+        out = buffers.getBuffer(RenderType.lightning());
+        for (Wave wave : WAVES) {
+            double radius = wave.radius(event.getPartialTick());
+            // in the sky it has not reached the ground yet
+            if (radius > wave.drop) {
+                Vec3 middle = wave.at.subtract(camera).subtract(0, wave.drop, 0);
+                double foot = Math.sqrt(radius * radius - wave.drop * wave.drop);
+                // once it is past the camera it fades beyond the land that can be seen, or it would hang in the empty sky there
+                double land = Minecraft.getInstance().gameRenderer.getRenderDistance(), past = radius - camera.distanceTo(wave.at);
+                float left = wave.left(radius) * (float) Mth.clamp(2 - past / land, 0, 1);
+                wall(out, pose.last().pose(), middle, foot, HOT, 0.75F * left, WALL_HEIGHT * wave.blast.power() * 0.35F);
+                wall(out, pose.last().pose(), middle, foot * 0.985, RED, 0.6F * left, WALL_HEIGHT * wave.blast.power());
+            }
+        }
+        buffers.endBatch(RenderType.lightning());
+        RenderSystem.setShaderFogStart(fogStart);
+        RenderSystem.setShaderFogEnd(fogEnd);
+    }
+
+    /** Draws what is in there over the picture, from both sides, and without hiding what comes after it. */
+    private static void cover(BufferBuilder shapes) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableCull();
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferUploader.drawWithShader(bolts.end());
+        BufferUploader.drawWithShader(shapes.end());
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
-        RenderSystem.setShaderFogStart(fogStart);
-        RenderSystem.setShaderFogEnd(fogEnd);
-        out = buffers.getBuffer(RenderType.lightning());
-        for (Wave wave : WAVES) {
-            float age = wave.ticks + event.getPartialTick();
-            pose.pushPose();
-            pose.translate(wave.at.x - camera.x, wave.at.y - camera.y, wave.at.z - camera.z);
-            Matrix4f matrix = pose.last().pose();
-            float radius = (float) (age * wave.blast.speed());
-            if (radius > wave.blast.reach()) {
-                pose.popPose();
-                continue;
+    }
+
+    /**
+     * The whole shell of the shockwave, brightest where one looks along it, like the edge of a soap bubble. It is made of rings around the line from its middle to
+     * the camera, close together near the camera and at the edge, so that it stays smooth however large it is and however near it comes.
+     *
+     * @param middle seen from the camera
+     */
+    private static void front(VertexConsumer out, Matrix4f matrix, Vec3 middle, double radius, float strength) {
+        double away = middle.length();
+        Vec3 axis = away < 1.0E-3 ? new Vec3(0, 1, 0) : middle.scale(-1 / away);
+        Vec3 side = axis.cross(Math.abs(axis.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), other = axis.cross(side);
+        // from outside, the angle at which its edge is seen
+        double edge = away > radius ? Math.acos(radius / away) : 0;
+        Vec3[] last = null;
+        float[] lastAlpha = null;
+        for (int i = edge > 0 ? 0 : FRONT_NEAR; i <= FRONT_NEAR + FRONT_FAR; i++) {
+            double beyond = Math.max(0, i - FRONT_NEAR) / (double) FRONT_FAR;
+            double angle = i < FRONT_NEAR ? edge * Math.sin(Math.PI / 2 * i / FRONT_NEAR) : edge + (Math.PI - edge) * beyond * beyond;
+            Vec3[] ring = new Vec3[FRONT_AROUND + 1];
+            float[] alpha = new float[FRONT_AROUND + 1];
+            for (int k = 0; k <= FRONT_AROUND; k++) {
+                double turn = Math.PI * 2 * (k % FRONT_AROUND) / FRONT_AROUND;
+                Vec3 way = axis.scale(Math.cos(angle)).add(side.scale(Math.sin(angle) * Math.cos(turn))).add(other.scale(Math.sin(angle) * Math.sin(turn)));
+                Vec3 at = middle.add(way.scale(radius));
+                double along = 1 - Math.abs(at.normalize().dot(way));
+                ring[k] = at;
+                alpha[k] = strength * ripple(way) * (float) (FRONT_THIN + (FRONT_EDGE - FRONT_THIN) * along * along * along);
             }
-            float left = Mth.sqrt(Math.max(0, 1 - radius / (float) wave.blast.reach()));
-            dome(out, matrix, radius, RED, 0.16F * left, false);
-            wall(out, matrix, radius, HOT, 0.75F * left, WALL_HEIGHT * wave.blast.power() * 0.35F);
-            wall(out, matrix, radius * 0.985F, RED, 0.6F * left, WALL_HEIGHT * wave.blast.power());
-            pose.popPose();
+            for (int k = 0; last != null && k < FRONT_AROUND; k++) {
+                far(out, matrix, last[k], RED, lastAlpha[k]);
+                far(out, matrix, last[k + 1], RED, lastAlpha[k + 1]);
+                far(out, matrix, ring[k + 1], RED, alpha[k + 1]);
+                far(out, matrix, ring[k], RED, alpha[k]);
+            }
+            last = ring;
+            lastAlpha = alpha;
         }
-        buffers.endBatch(RenderType.lightning());
+    }
+
+    /** Uneven patches, so that one can see it move. */
+    private static float ripple(Vec3 way) {
+        return (float) (0.8 + 0.2 * Math.sin(way.x * 17 + 3 * Math.sin(way.y * 11)) * Math.sin(way.z * 19 + 3 * Math.sin(way.x * 7)));
+    }
+
+    /** The game draws nothing beyond a certain distance. What is farther away is moved nearer on the line to the camera, which looks the same. */
+    private static void far(VertexConsumer out, Matrix4f matrix, Vec3 at, float[] color, float alpha) {
+        double nearer = Math.min(1, 0.9 * Minecraft.getInstance().gameRenderer.getDepthFar() / Math.max(1, at.length()));
+        vertex(out, matrix, (float) (at.x * nearer), (float) (at.y * nearer), (float) (at.z * nearer), color, alpha);
     }
 
     private static void fire(VertexConsumer out, Matrix4f matrix, float radius, float[] color, float alpha, float away) {
-        dome(out, matrix, radius, color, away < radius ? alpha * INSIDE : alpha, true);
+        ball(out, matrix, radius, color, away < radius ? alpha * INSIDE : alpha);
     }
 
     /** From one place on the fire to another in a high bow, and every third one straight away from it. */
@@ -259,34 +349,41 @@ public final class ShockwaveRenderer {
         return new Vec3(way.x, Math.abs(way.y), way.z);
     }
 
-    private static void dome(VertexConsumer out, Matrix4f matrix, float radius, float[] color, float alpha, boolean whole) {
-        for (int i = whole ? -UPWARDS : 0; i < UPWARDS; i++) {
+    private static void ball(VertexConsumer out, Matrix4f matrix, float radius, float[] color, float alpha) {
+        for (int i = -UPWARDS; i < UPWARDS; i++) {
             float low = Mth.HALF_PI * i / UPWARDS, high = Mth.HALF_PI * (i + 1) / UPWARDS;
-            // the front fades towards its top
-            float below = whole ? alpha : alpha * (1 - i / (float) UPWARDS), above = whole ? alpha : alpha * (1 - (i + 1) / (float) UPWARDS);
-            band(out, matrix, Mth.cos(low) * radius, Mth.sin(low) * radius, below, Mth.cos(high) * radius, Mth.sin(high) * radius, above, color);
+            float r0 = Mth.cos(low) * radius, y0 = Mth.sin(low) * radius, r1 = Mth.cos(high) * radius, y1 = Mth.sin(high) * radius;
+            for (int k = 0; k < AROUND; k++) {
+                float a = Mth.TWO_PI * k / AROUND, b = Mth.TWO_PI * (k + 1) / AROUND;
+                float ax = Mth.cos(a), az = Mth.sin(a), bx = Mth.cos(b), bz = Mth.sin(b);
+                vertex(out, matrix, ax * r0, y0, az * r0, color, alpha);
+                vertex(out, matrix, bx * r0, y0, bz * r0, color, alpha);
+                vertex(out, matrix, bx * r1, y1, bz * r1, color, alpha);
+                vertex(out, matrix, ax * r1, y1, az * r1, color, alpha);
+                vertex(out, matrix, ax * r1, y1, az * r1, color, alpha);
+                vertex(out, matrix, bx * r1, y1, bz * r1, color, alpha);
+                vertex(out, matrix, bx * r0, y0, bz * r0, color, alpha);
+                vertex(out, matrix, ax * r0, y0, az * r0, color, alpha);
+            }
         }
     }
 
-    /** Brightest at the height of the blast, and fading out above and below. */
-    private static void wall(VertexConsumer out, Matrix4f matrix, float radius, float[] color, float alpha, float height) {
-        band(out, matrix, radius, -height, 0, radius, 0, alpha, color);
-        band(out, matrix, radius, 0, alpha, radius, height, 0, color);
-    }
-
-    /** A ring from one radius and height to another, seen from both sides. */
-    private static void band(VertexConsumer out, Matrix4f matrix, float r0, float y0, float alpha0, float r1, float y1, float alpha1, float[] color) {
-        for (int i = 0; i < AROUND; i++) {
-            float a = Mth.TWO_PI * i / AROUND, b = Mth.TWO_PI * (i + 1) / AROUND;
-            float ax = Mth.cos(a), az = Mth.sin(a), bx = Mth.cos(b), bz = Mth.sin(b);
-            vertex(out, matrix, ax * r0, y0, az * r0, color, alpha0);
-            vertex(out, matrix, bx * r0, y0, bz * r0, color, alpha0);
-            vertex(out, matrix, bx * r1, y1, bz * r1, color, alpha1);
-            vertex(out, matrix, ax * r1, y1, az * r1, color, alpha1);
-            vertex(out, matrix, ax * r1, y1, az * r1, color, alpha1);
-            vertex(out, matrix, bx * r1, y1, bz * r1, color, alpha1);
-            vertex(out, matrix, bx * r0, y0, bz * r0, color, alpha0);
-            vertex(out, matrix, ax * r0, y0, az * r0, color, alpha0);
+    /** Brightest at the ground, and fading out above and below. Seen from both sides. */
+    private static void wall(VertexConsumer out, Matrix4f matrix, Vec3 middle, double radius, float[] color, float alpha, float height) {
+        for (int k = 0; k < FRONT_AROUND; k++) {
+            double a = Math.PI * 2 * k / FRONT_AROUND, b = Math.PI * 2 * (k + 1) / FRONT_AROUND;
+            Vec3 from = middle.add(Math.cos(a) * radius, 0, Math.sin(a) * radius), to = middle.add(Math.cos(b) * radius, 0, Math.sin(b) * radius);
+            for (int up = -1; up <= 1; up += 2) {
+                Vec3 fromEnd = from.add(0, up * height, 0), toEnd = to.add(0, up * height, 0);
+                far(out, matrix, from, color, alpha);
+                far(out, matrix, to, color, alpha);
+                far(out, matrix, toEnd, color, 0);
+                far(out, matrix, fromEnd, color, 0);
+                far(out, matrix, fromEnd, color, 0);
+                far(out, matrix, toEnd, color, 0);
+                far(out, matrix, to, color, alpha);
+                far(out, matrix, from, color, alpha);
+            }
         }
     }
 

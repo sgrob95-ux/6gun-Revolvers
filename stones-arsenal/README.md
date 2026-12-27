@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.26.4.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.26.5.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -121,7 +121,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - It never hurts you, your pets or your team unless it is overcharged, and it leaves all other blocks whole. The burst does hurt animals and villagers.
   - **Overcharge:** hold a full charge for 4 more seconds and it turns red and twice as large. The rifle pulses red, a buzzer sounds and small arcs crackle off it.
     - It flies six times as fast as an uncharged orb, 300 blocks in 5 seconds. Its lightning does 40 damage 24 times a second and goes for everything alive: animals, villagers, your pets and your friends too.
-    - It explodes with a radius of 700 blocks and kills everything alive in it except [the Quartermaster](#boss-the-quartermaster): 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. It also breaks all glass that far, except tinted glass. A shockwave runs out to 1300 blocks and throws everything alive about 40 blocks into the air and, starting as fast as the shockwave itself, 90 blocks back. The screen shakes hard as it passes; `screenShake` in `config/stonesarsenal-client.toml` sets how hard, 0 turns it off. After that no mobs spawn within those 1300 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
+    - It explodes with a radius of 700 blocks and kills everything alive in it except [the Quartermaster](#boss-the-quartermaster): 9000 damage in the middle, less farther out but always enough. Walls, armor, effects and totems do not help. It also breaks all glass that far, except tinted glass. A shockwave runs out to 1300 blocks in every direction, seen as a red shell that grows from the blast, and throws everything alive about 40 blocks into the air and, starting as fast as the shockwave itself, 90 blocks back. The screen shakes hard as it passes; `screenShake` in `config/stonesarsenal-client.toml` sets how hard, 0 turns it off. After that no mobs spawn within those 1300 blocks for 10 minutes of playing, not even from spawners or in caves. Spawn eggs, commands, breeding, raids and players respawning still work.
     - Only you and what you ride are spared. The shockwave throws you into the air as well, unless you are flying, but you land without fall damage. All blocks but glass stay whole.
     - Most of that land is too far away for the game to run it. It is hit all the same: when somebody gets there later, whatever lived there within 700 blocks is gone and the glass is broken.
   - Changing to another item or opening a screen while you hold it calls it off, and no rounds are lost.
