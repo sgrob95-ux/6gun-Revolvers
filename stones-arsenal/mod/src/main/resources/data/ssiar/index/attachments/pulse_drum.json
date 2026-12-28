@@ -1,0 +1,8 @@
+{
+  "name": "ssiar.attachment.pulse_drum.name",
+  "tooltip": "ssiar.attachment.pulse_drum.desc",
+  "display": "ssiar:pulse_drum_display",
+  "data": "ssiar:pulse_drum_data",
+  "type": "extended_mag",
+  "sort": 1028
+}

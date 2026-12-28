@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.28.3.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.29.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -31,7 +31,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod, and a tripod to set it up on; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
 | XM29 OICW (5.56x45mm and 20 mm) | no | assault rifle, 30 rounds, with a 6-round grenade launcher above it; the grenades burst in the air at the range you lock; computer sight with thermal built in |
-| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, a grip makes the orbs charge faster and hit harder, and a silencer adds a white charge that digs a crater 1000 blocks across |
+| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, a drum holds 360 rounds, a grip makes the orbs charge faster and hit harder, and a silencer adds a white charge that digs a crater 1000 blocks across |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 | Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
 | BGL-3 Burst Grenade Launcher (40 mm) | no | bursts of 3, 12 rounds or 24 with the drum; also works as a mortar on the Gun Harness; does not break blocks |
@@ -131,6 +131,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - **Scatter Cell**, a shotgun: ten pulses per shot, 80 damage together up to 10 blocks and less beyond, 162 shots a minute, 4 rounds each.
   - **Lance Cell**, a sniper rifle: 140 damage up to 200 blocks, 2.5 times as much to the head, goes through up to 4 targets, 144 shots a minute, 6 rounds each.
   - **Lightning Thrower Cell**, 120 rounds, ten a second: a stream of lightning that goes through everything alive within 42 blocks, 8 damage with every round, and slows it down. The floor does not end it. Every shot at the floor sends out a wave of arcs that jump off it and land again farther on, ten times over about 44 blocks, 10 damage per wave. Aimed flat they run ahead of you, straight down they spread all around. They climb walls and steps. It never hurts you, your pets or your team.
+- **Pulse Drum:** also for the ammo slot, a big drum magazine. The rifle stays as it is but holds 360 rounds instead of 60. A reload takes just as long.
 - **Gyro Stock:** an attachment for the stock slot. No recoil, and next to no spread even from the hip, but you move 30% slower. The Scatter Cell still spreads with it, less than half as much.
 - **Guidance Laser:** an attachment for the laser slot. Storm orbs keep steering to where you point until they burst, for as long as you hold the rifle. They even turn around. An overcharged one is so fast that it makes wide turns, about 20 blocks in radius.
 - **Surge Grip:** an attachment for the grip slot, for charged shots only.
@@ -154,7 +155,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
     - As with the red one, you and what you ride are spared, and you land without fall damage.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
 - It also takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
-- The Storm Scope is made at the attachment workbench from 24 iron, 34 copper, 2 diamonds, 8 glass and an ender eye, the Quiet Storm from 24 iron, 48 copper, 4 diamonds and 4 lightning rods.
+- The Pulse Drum is made at the attachment workbench from 32 iron and 64 copper, the Storm Scope from 24 iron, 34 copper, 2 diamonds, 8 glass and an ender eye, the Quiet Storm from 24 iron, 48 copper, 4 diamonds and 4 lightning rods.
 - The cells, the stock and the laser are made at the attachment workbench from copper, redstone, iron, diamonds, lightning rods or an ender eye.
 - The rifle is made at the gun smith table from 48 iron, 56 copper, 4 diamonds, 32 redstone and 2 lightning rods. 60 Pulse Charges take 12 copper at the ammo workbench.
 

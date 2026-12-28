@@ -44,6 +44,9 @@ public final class Ssiar {
     private static final ResourceLocation GUIDANCE_LASER = new ResourceLocation(ID, "guidance_laser");
     private static final ResourceLocation SURGE_GRIP = new ResourceLocation(ID, "surge_grip");
     private static final ResourceLocation SILENCER = new ResourceLocation(ID, "quiet_storm");
+    private static final ResourceLocation DRUM = new ResourceLocation(ID, "pulse_drum");
+    /** Also in the texts of guns/ssiar/build.py. */
+    public static final int DRUM_ROUNDS = 360;
     public static final ResourceLocation SCOPE = new ResourceLocation(ID, "storm_scope");
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
     private static final int COST = 10, GRIP_COST = 1;
@@ -169,6 +172,11 @@ public final class Ssiar {
     /** The silencer makes the shots quiet, charges faster, and lets them turn white. */
     public static boolean hasSilencer(ItemStack stack) {
         return isSsiar(stack) && SILENCER.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.MUZZLE));
+    }
+
+    /** The drum is only a bigger magazine, so it is not one of the {@link Cell}s. */
+    public static boolean hasDrum(ItemStack stack) {
+        return isSsiar(stack) && DRUM.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.EXTENDED_MAG));
     }
 
     /** Age at which a charge of this rifle turns white, more than it ever gets to without the silencer. */

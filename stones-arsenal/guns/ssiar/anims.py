@@ -193,6 +193,6 @@ def stepped(A):                    # see STEP in guns.py: the bone that carries 
     return A
 def cells(A):                      # the glow of every cell goes out like that of the rifle's own
     for a in A.values():
-        if 'cell_illuminated' in a['bones']: a['bones'].update({n: a['bones']['cell_illuminated'] for n in ('cell_scatter_illuminated', 'cell_lance_illuminated', 'cell_thrower_illuminated')})
+        if 'cell_illuminated' in a['bones']: a['bones'].update({n: a['bones']['cell_illuminated'] for n in ('cell_scatter_illuminated', 'cell_lance_illuminated', 'cell_thrower_illuminated', 'cell_drum_illuminated')})
     return A
 def dump(path): json.dump({'format_version': '1.8.0', 'animations': ssiar()}, open(path, 'w'), separators=(',', ':'))

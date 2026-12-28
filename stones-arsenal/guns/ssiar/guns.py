@@ -108,8 +108,22 @@ def thrower_core(m, b, lit, o):
         for i in range(n//2): j = .004*i; m.box(bone, (x-w+j, cy-h(r), z-r), (x+w-j, cy+h(r), z+r), mat, rot=(360/n*i, 0, 0), pivot=(x, cy, z))
     for s in (-1, 1):
         for i in range(n//2): m.box(b, (x+min(s*1.2, s*1.45), cy-h(1.86), z-1.86), (x+max(s*1.2, s*1.45), cy+h(1.86), z+1.86), 'copper2', rot=(360/n*i, 0, 0), pivot=(x, cy, z))
+def drum_core(m, b, lit, o):
+    """More of the same: the rifle's own columns above a wide drum with a ring of charges behind glass."""
+    pulse_core(m, b, lit, o); x, y, z = o; cy, cz, n = y-8.35, z+.35, 16; h = lambda r: r*math.tan(math.pi/n)
+    def wheel(bone, r, x0, x1, mat):
+        for i in range(n//2): j = .003*i; m.box(bone, (x0+j, cy-h(r), cz-r), (x1-j, cy+h(r), cz+r), mat, rot=(360/n*i, 0, 0), pivot=(x, cy, cz))
+    m.box(b, (x-1.1, y-6.6, z-1.5), (x+1.1, y-5.5, z+1.5), 'frame')
+    wheel(b, 3.1, x-1.7, x+1.7, 'shell2'); wheel(b, 3.24, x-1.0, x-.6, 'copper'); wheel(b, 3.24, x+.6, x+1.0, 'copper'); wheel(b, 3.18, x-.3, x+.3, 'frame2')
+    for s in (-1, 1):
+        a = lambda u, v: (min(x+s*u, x+s*v), max(x+s*u, x+s*v))
+        wheel(b, 2.72, *a(1.6, 1.78), 'frame2'); wheel(b, 1.3, *a(1.6, 1.98), 'shell'); wheel(b, .8, *a(1.6, 2.1), 'copper'); wheel(lit, .5, *a(1.6, 2.16), 'glow'); wheel(lit, .24, *a(1.6, 2.2), 'core')
+        for i in range(12):
+            g = math.radians(30*i); py, pz = cy+2.0*math.cos(g), cz+2.0*math.sin(g); u, v = a(1.6, 1.9)
+            m.box(lit, (u, py-.42, pz-.27), (v, py+.42, pz+.27), 'glow', rot=(30*i, 0, 0), pivot=(x, py, pz)); u, v = a(1.6, 1.94); m.box(lit, (u, py-.36, pz-.1), (v, py+.36, pz+.1), 'core', rot=(30*i, 0, 0), pivot=(x, py, pz))
 # the bones that TaCZ shows for the attachment in the ammo slot, by its extended_mag_level
-CORES = {'mag_standard': ('cell_illuminated', pulse_core), 'mag_extended_1': ('cell_scatter_illuminated', scatter_core), 'mag_extended_2': ('cell_lance_illuminated', lance_core), 'mag_extended_3': ('cell_thrower_illuminated', thrower_core)}
+CORES = {'mag_standard': ('cell_illuminated', pulse_core), 'mag_extended_1': ('cell_scatter_illuminated', scatter_core), 'mag_extended_2': ('cell_lance_illuminated', lance_core), 'mag_extended_3': ('cell_thrower_illuminated', thrower_core),
+         'mag_drum': ('cell_drum_illuminated', drum_core)}         # TaCZ has no fourth level, client/DrumModel shows this one
 def core(m, n, parent): lit, f = CORES[n]; m.bone(n, parent, CELL); m.bone(lit, n, CELL); f(m, n, lit, CELL)
 
 STOCK = np.array([0, 7.6, REAR+.45])                # where the precision stock is put on

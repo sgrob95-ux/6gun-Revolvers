@@ -11,11 +11,11 @@ def crop(im, size, pad=1):
     o = Image.new('RGBA', size); o.paste(im, ((W-im.width)//2, (H-im.height)//2)); return o
 
 # what can be put on it. What TaCZ does not let an attachment change is in Cell.java: the ten pellets, the rounds per shot, and that the thrower fires no bullets
-PARTS = {'scatter_cell': 'mag_extended_1', 'lance_cell': 'mag_extended_2', 'thrower_cell': 'mag_extended_3', 'precision_stock': None, 'guidance_laser': None, 'surge_grip': None, 'storm_scope': None, 'quiet_storm': None}
+PARTS = {'scatter_cell': 'mag_extended_1', 'lance_cell': 'mag_extended_2', 'thrower_cell': 'mag_extended_3', 'pulse_drum': 'mag_drum', 'precision_stock': None, 'guidance_laser': None, 'surge_grip': None, 'storm_scope': None, 'quiet_storm': None}
 
 # ---- the rifle
 geo, tex = f'{A}/geo_models/gun/{G}_geo.json', f'{A}/textures/gun/uv/{G}.png'; guns.ssiar().save(geo, tex); shutil.copy(geo, 'out/ssiar.geo.json'); shutil.copy(tex, 'out/ssiar.png'); anims.dump(f'{A}/animations/{G}.animation.json')
-S = Scene(geo, tex); bare = lambda n: not n.startswith(('orb', 'mag_ext', 'cell_scatter', 'cell_lance', 'cell_thrower')); side = S.render([], eye=((0, 7, -4), (0, 90, 0)), size=(1000, 480), hands=False, bg=(0, 0, 0), ortho=26, only=bare)
+S = Scene(geo, tex); bare = lambda n: not n.startswith(('orb', 'mag_ext', 'cell_scatter', 'cell_lance', 'cell_thrower', 'mag_drum', 'cell_drum')); side = S.render([], eye=((0, 7, -4), (0, 90, 0)), size=(1000, 480), hands=False, bg=(0, 0, 0), ortho=26, only=bare)
 crop(S.render([], eye=((22, 18, -30), (15, 143, 0)), size=(900, 900), hands=False, bg=(0, 0, 0), fov=50, only=bare), (64, 64)).save(f'{A}/textures/gun/slot/{G}.png'); al = crop(side, (180, 60)); hud = Image.new('RGBA', al.size, (255, 255, 255, 0)); hud.putalpha(al.getchannel('A')); hud.save(f'{A}/textures/gun/hud/{G}.png')
 K = lambda *v: [{'time': t, 'value': list(x)} for t, x in v]
 w(f'{D}/index/guns/{G}.json', {'name': f'{NS}.gun.{G}.name', 'display': f'{NS}:{G}_display', 'data': f'{NS}:{G}_data', 'tooltip': f'{NS}.gun.{G}.desc', 'type': 'rifle', 'sort': 63})
@@ -53,7 +53,7 @@ w(f'{D}/index/ammo/pulse_charge.json', {'name': f'{NS}.ammo.pulse_charge.name', 
 # ---- the cells, which are parts of the rifle's own model, and the stock
 def icon(m, n, eye, fov=32): g, t = f'out/{n}.geo.json', f'out/{n}.png'; m.save(g, t); crop(Scene(g, t).render([], eye=eye, size=(900, 900), hands=False, bg=(0, 0, 0), fov=fov), (64, 64)).save(f'{A}/textures/attachment/slot/{n}.png')
 for n, b in PARTS.items():
-    if b: m = guns.Gun(n, dict(guns.MATS), 512); m.bone('root'); m.bone('cell', 'root', guns.CELL); guns.cell(m, 'cell', guns.CELL); guns.core(m, b, 'cell'); icon(m, n, ((18, 8, -9), (14, 131, 0)))
+    if b: m = guns.Gun(n, dict(guns.MATS), 512); m.bone('root'); m.bone('cell', 'root', guns.CELL); guns.cell(m, 'cell', guns.CELL); guns.core(m, b, 'cell'); icon(m, n, ((18, 8, -9), (14, 131, 0)) if n != 'pulse_drum' else ((22, 6.5, -11), (14, 131, 0)))
 m = guns.precision_stock(); m.save(f'{A}/geo_models/attachment/precision_stock_geo.json', f'{A}/textures/attachment/uv/precision_stock.png'); icon(m, 'precision_stock', ((17, 6, -11), (17, 129, 0)))
 m = guns.guidance_laser(); m.save(f'{A}/geo_models/attachment/guidance_laser_geo.json', f'{A}/textures/attachment/uv/guidance_laser.png'); icon(m, 'guidance_laser', ((7, 1.5, -9.5), (12, 143, 0)))
 m = guns.surge_grip(); m.save(f'{A}/geo_models/attachment/surge_grip_geo.json', f'{A}/textures/attachment/uv/surge_grip.png'); icon(m, 'surge_grip', ((9, 1.5, -11.5), (14, 142, 0)))
@@ -68,6 +68,7 @@ kick = lambda k: {'pitch': {'multiplier': k}, 'yaw': {'multiplier': k}}; m = lam
 attach('scatter_cell', 'extended_mag', 1020, {'weight': .5, 'extended_mag_level': 1, 'rpm': m(162.5/1050), 'damage': m(80/9), 'effective_range': m(.25), 'inaccuracy': m(1.4), 'recoil': kick(4)})
 attach('lance_cell', 'extended_mag', 1021, {'weight': .5, 'extended_mag_level': 2, 'rpm': m(144.5/1050), 'damage': m(140/9), 'effective_range': m(5), 'ammo_speed': m(3), 'inaccuracy': m(1.2), 'aim_inaccuracy': m(.1), 'armor_ignore': {'addend': .4}, 'head_shot': {'addend': 1}, 'pierce': {'addend': 3}, 'recoil': kick(6)})
 attach('thrower_cell', 'extended_mag', 1022, {'weight': 1, 'extended_mag_level': 3, 'rpm': m(600.5/1050)})
+attach('pulse_drum', 'extended_mag', 1028, {'weight': 2.5, 'extended_mag_level': 4})        # its 360 rounds are Ssiar.DRUM_ROUNDS
 attach('precision_stock', 'stock', 1023, {'inaccuracy': m(.04), 'sneak_inaccuracy': m(.05), 'lie_inaccuracy': m(.05), 'aim_inaccuracy': m(.2), 'recoil': kick(0), 'movement_speed': {'base': -.3, 'aim': -.3, 'reload': -.3}}, {'model': f'{NS}:attachment/precision_stock_geo', 'texture': f'{NS}:attachment/uv/precision_stock'})
 attach('guidance_laser', 'laser', 1024, {'weight': .3}, {'model': f'{NS}:attachment/guidance_laser_geo', 'texture': f'{NS}:attachment/uv/guidance_laser', 'laser': {'default_color': '0x3A9BFF', 'can_edit': True, 'length': 75, 'width': .008}})
 attach('surge_grip', 'grip', 1025, {'weight': .4}, {'model': f'{NS}:attachment/surge_grip_geo', 'texture': f'{NS}:attachment/uv/surge_grip'})
@@ -90,7 +91,7 @@ rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_s
 rec(f'gun/{G}', [mat('forge:ingots/iron', 48), mat('forge:ingots/copper', 56), mat('forge:gems/diamond', 4), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)], {'type': 'gun', 'id': f'{NS}:{G}'})
 rec('ammo/pulse_charge', [mat('forge:ingots/copper', 12)], {'type': 'ammo', 'id': f'{NS}:pulse_charge', 'count': 60})
 for n, mats in {'scatter_cell': [mat('forge:ingots/copper', 40), mat('forge:dusts/redstone', 16)], 'lance_cell': [mat('forge:ingots/copper', 40), mat('forge:gems/diamond', 2)],
-    'thrower_cell': [mat('forge:ingots/copper', 72), item('minecraft:lightning_rod', 4)], 'precision_stock': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 12), mat('forge:gems/diamond', 1)],
+    'thrower_cell': [mat('forge:ingots/copper', 72), item('minecraft:lightning_rod', 4)], 'pulse_drum': [mat('forge:ingots/iron', 32), mat('forge:ingots/copper', 64)], 'precision_stock': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 12), mat('forge:gems/diamond', 1)],
     'guidance_laser': [mat('forge:ingots/iron', 8), mat('forge:ingots/copper', 20), item('minecraft:ender_eye', 1)], 'surge_grip': [mat('forge:ingots/copper', 48), mat('forge:dusts/redstone', 32), item('minecraft:lightning_rod', 2)],
     'quiet_storm': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 48), mat('forge:gems/diamond', 4), item('minecraft:lightning_rod', 4)],
     'storm_scope': [mat('forge:ingots/iron', 24), mat('forge:ingots/copper', 34), mat('forge:gems/diamond', 2), item('minecraft:glass', 8), item('minecraft:ender_eye', 1)]}.items(): rec(f'attachments/{n}', mats, {'type': 'attachment', 'id': f'{NS}:{n}'})
@@ -98,6 +99,7 @@ w(f'{A}/lang/en_us.json', {
   f'{NS}.attachment.scatter_cell.name': 'Scatter Cell', f'{NS}.attachment.scatter_cell.desc': 'Turns the SSIAR into a shotgun: ten pulses per shot for 4 rounds.',
   f'{NS}.attachment.lance_cell.name': 'Lance Cell', f'{NS}.attachment.lance_cell.desc': 'Turns the SSIAR into a sniper rifle: one heavy beam per shot for 6 rounds.',
   f'{NS}.attachment.thrower_cell.name': 'Lightning Thrower Cell', f'{NS}.attachment.thrower_cell.desc': 'Turns the SSIAR into a lightning thrower with 120 rounds. Point it at the floor and every shot sends lightning running on along it.',
+  f'{NS}.attachment.pulse_drum.name': 'Pulse Drum', f'{NS}.attachment.pulse_drum.desc': 'For the SSIAR. Holds 360 rounds instead of 60 and changes nothing else.',
   f'{NS}.attachment.precision_stock.name': 'Gyro Stock', f'{NS}.attachment.precision_stock.desc': 'For the SSIAR. No recoil, and it hits where it points even from the hip, but you walk 30%% slower.',
   f'{NS}.attachment.guidance_laser.name': 'Guidance Laser', f'{NS}.attachment.guidance_laser.desc': 'For the SSIAR. Storm orbs keep steering to where you point, for as long as you hold the rifle.',
   f'{NS}.attachment.surge_grip.name': 'Surge Grip', f'{NS}.attachment.surge_grip.desc': 'For the SSIAR. A tap launches a storm orb at once, and orbs charge up and overcharge 5.6 times as fast. They hurt, reach and fly twice as much, go ten times as far and cost 1 round.',
