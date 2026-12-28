@@ -37,7 +37,7 @@
   },
   "text_show": {
     "ammo_text": {
-      "scale": 0.8,
+      "scale": 0.6,
       "align": "center",
       "shadow": false,
       "color": "#9FD4FF",

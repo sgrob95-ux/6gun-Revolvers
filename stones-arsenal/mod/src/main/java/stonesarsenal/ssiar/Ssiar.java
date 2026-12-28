@@ -1,11 +1,16 @@
 package stonesarsenal.ssiar;
 
+import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.GunReloadEvent;
 import com.tacz.guns.api.event.common.GunShootEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.api.item.builder.AmmoItemBuilder;
+import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.api.item.gun.FireMode;
+import com.tacz.guns.resource.index.CommonAmmoIndex;
+import com.tacz.guns.util.AttachmentDataUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -26,6 +31,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -46,8 +52,13 @@ public final class Ssiar {
     private static final ResourceLocation SILENCER = new ResourceLocation(ID, "quiet_storm");
     private static final ResourceLocation DRUM = new ResourceLocation(ID, "pulse_drum");
     /** Also in the texts of guns/ssiar/build.py. */
-    public static final int DRUM_ROUNDS = 360;
+    private static final int DRUM_ROUNDS = 360;
+    /** The surge grip makes every magazine this many times as big. */
+    private static final int GRIP_ROUNDS = 5;
     public static final ResourceLocation SCOPE = new ResourceLocation(ID, "storm_scope");
+    /** What a rifle needs to have on it for a white charge. Also in the texts of guns/ssiar/build.py. */
+    private static final Map<AttachmentType, ResourceLocation> WHITE_KIT = Map.of(AttachmentType.SCOPE, SCOPE, AttachmentType.MUZZLE, SILENCER, AttachmentType.STOCK, new ResourceLocation(ID, "precision_stock"),
+            AttachmentType.LASER, GUIDANCE_LASER, AttachmentType.GRIP, SURGE_GRIP, AttachmentType.EXTENDED_MAG, new ResourceLocation(ID, "thrower_cell"));
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
     private static final int COST = 10, GRIP_COST = 1;
     /** The orbs of a rifle with the surge grip hurt, reach, fly and throw this many times as much. */
@@ -62,7 +73,7 @@ public final class Ssiar {
     /** Held for this much longer it is overcharged and turns red. That takes SURGE_TICKS to show, the length of surge() in anims.py. */
     public static final int RED_TICKS = 80;
     public static final int SURGE_TICKS = 10;
-    /** With the silencer a red charge that is held for this much longer turns white. The silencer and the grip make that shorter too. */
+    /** With {@link #WHITE_KIT} a red charge that is held for this much longer turns white. The silencer and the grip in it make that a lot shorter. */
     private static final int WHITE_TICKS = 400;
     /** Age at which a charge turns red. */
     public static final int RED_AGE = CHARGE_TICKS + FULL_TICKS + RED_TICKS;
@@ -169,7 +180,7 @@ public final class Ssiar {
         return (hasSurgeGrip(stack) ? GRIP_SPEED : 1) * (hasSilencer(stack) ? SILENCER_SPEED : 1);
     }
 
-    /** The silencer makes the shots quiet, charges faster, and lets them turn white. */
+    /** The silencer makes the shots quiet and charges faster. */
     public static boolean hasSilencer(ItemStack stack) {
         return isSsiar(stack) && SILENCER.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.MUZZLE));
     }
@@ -179,9 +190,44 @@ public final class Ssiar {
         return isSsiar(stack) && DRUM.equals(IGun.getIGunOrNull(stack).getAttachmentId(stack, AttachmentType.EXTENDED_MAG));
     }
 
-    /** Age at which a charge of this rifle turns white, more than it ever gets to without the silencer. */
+    /** How many rounds fit in, where TaCZ counts this many for the cell in the ammo slot. */
+    public static int magazine(ItemStack stack, int rounds) {
+        return (hasDrum(stack) ? DRUM_ROUNDS : rounds) * (hasSurgeGrip(stack) ? GRIP_ROUNDS : 1);
+    }
+
+    /** What does not fit in any more after the grip has been taken off goes back to the player. */
+    public static void giveBackExtraRounds(ServerPlayer player, ItemStack stack) {
+        TimelessAPI.getCommonGunIndex(RIFLE).ifPresent(index -> {
+            AbstractGunItem gun = (AbstractGunItem) stack.getItem();
+            int most = AttachmentDataUtils.getAmmoCountWithAttachment(stack, index.getGunData()), extra = gun.getCurrentAmmoCount(stack) - most;
+            if (extra <= 0) {
+                return;
+            }
+            gun.setCurrentAmmoCount(stack, most);
+            if (player.isCreative()) {
+                return;
+            }
+            if (gun.useDummyAmmo(stack)) {
+                gun.addDummyAmmoAmount(stack, extra);
+                return;
+            }
+            ResourceLocation ammo = index.getGunData().getAmmoId();
+            int stackSize = TimelessAPI.getCommonAmmoIndex(ammo).map(CommonAmmoIndex::getStackSize).orElse(1);
+            for (int left = extra; left > 0; left -= stackSize) {
+                ItemHandlerHelper.giveItemToPlayer(player, AmmoItemBuilder.create().setId(ammo).setCount(Math.min(left, stackSize)).build());
+            }
+        });
+    }
+
+    /** Only a rifle with every one of its own attachments on it can do that. */
+    private static boolean canTurnWhite(ItemStack stack) {
+        IGun gun = isSsiar(stack) ? IGun.getIGunOrNull(stack) : null;
+        return gun != null && WHITE_KIT.entrySet().stream().allMatch(part -> part.getValue().equals(gun.getAttachmentId(stack, part.getKey())));
+    }
+
+    /** Age at which a charge of this rifle turns white, more than it ever gets to without {@link #WHITE_KIT}. */
     public static float whiteAge(ItemStack stack) {
-        return hasSilencer(stack) ? RED_AGE + WHITE_TICKS / chargeSpeed(stack) : Float.MAX_VALUE;
+        return canTurnWhite(stack) ? RED_AGE + WHITE_TICKS / chargeSpeed(stack) : Float.MAX_VALUE;
     }
 
     /** Lets a charge grow for one tick. Its age counts in ticks of a rifle without the grip. Once it is red it counts real ticks, as what the rifle shows then takes the same time with every grip. */

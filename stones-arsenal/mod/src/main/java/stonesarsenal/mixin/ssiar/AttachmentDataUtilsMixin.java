@@ -9,13 +9,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import stonesarsenal.ssiar.Ssiar;
 
-/** TaCZ only knows three magazine sizes per gun, and the cells take all of them. */
+/** TaCZ only knows three magazine sizes per gun, and the cells take all of them. A grip does not change any of them either. */
 @Mixin(value = AttachmentDataUtils.class, remap = false)
 public abstract class AttachmentDataUtilsMixin {
-    @Inject(method = "getAmmoCountWithAttachment", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void ssiar$drum(ItemStack gun, GunData data, CallbackInfoReturnable<Integer> info) {
-        if (Ssiar.hasDrum(gun)) {
-            info.setReturnValue(Ssiar.DRUM_ROUNDS);
+    @Inject(method = "getAmmoCountWithAttachment", at = @At("RETURN"), cancellable = true, remap = false)
+    private static void ssiar$rounds(ItemStack gun, GunData data, CallbackInfoReturnable<Integer> info) {
+        if (Ssiar.isSsiar(gun)) {
+            info.setReturnValue(Ssiar.magazine(gun, info.getReturnValue()));
         }
     }
 }

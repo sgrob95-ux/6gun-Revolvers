@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.29.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.30.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -31,7 +31,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod, and a tripod to set it up on; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
 | XM29 OICW (5.56x45mm and 20 mm) | no | assault rifle, 30 rounds, with a 6-round grenade launcher above it; the grenades burst in the air at the range you lock; computer sight with thermal built in |
-| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, a drum holds 360 rounds, a grip makes the orbs charge faster and hit harder, and a silencer adds a white charge that digs a crater 1000 blocks across |
+| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, a drum holds 360 rounds, a grip makes the orbs charge faster and hit harder, and with every attachment on it a white charge digs a crater 1000 blocks across |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 | Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
 | BGL-3 Burst Grenade Launcher (40 mm) | no | bursts of 3, 12 rounds or 24 with the drum; also works as a mortar on the Gun Harness; does not break blocks |
@@ -134,7 +134,8 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **Pulse Drum:** also for the ammo slot, a big drum magazine. The rifle stays as it is but holds 360 rounds instead of 60. A reload takes just as long.
 - **Gyro Stock:** an attachment for the stock slot. No recoil, and next to no spread even from the hip, but you move 30% slower. The Scatter Cell still spreads with it, less than half as much.
 - **Guidance Laser:** an attachment for the laser slot. Storm orbs keep steering to where you point until they burst, for as long as you hold the rifle. They even turn around. An overcharged one is so fast that it makes wide turns, about 20 blocks in radius.
-- **Surge Grip:** an attachment for the grip slot, for charged shots only.
+- **Surge Grip:** an attachment for the grip slot, mostly for charged shots.
+  - Whatever is in the ammo slot holds five times as many rounds: 300 instead of 60, 600 with the Lightning Thrower Cell and 1800 with the Pulse Drum. A reload fills it as far as your Pulse Charges go. Take the grip off and what no longer fits goes back to your inventory, or to the ground if that is full.
   - A tap launches a small one at once. Held, they charge 5.6 times as fast: full after 0.7 seconds and red after 1.4.
   - Damage, radius and speed are doubled. Lightning does 24 to 80 damage within 40 blocks, and the burst 160 damage and reaches 35 blocks, or 56 with a full charge.
   - An overcharged one does 18000 damage in the middle and kills everything within 1400 blocks. The fireball swells to 864 blocks instead of 72, and red lightning jumps off it. The shockwave runs out to 5000 blocks at twice the speed and does 5000 damage to every mob it reaches, pets, villagers and farm animals too. With the mod "Ground Zero - Tripods Of Apocalypse" it also brings down every tripod, shield or not, and every Colossus. It throws everything about 80 blocks into the air and 180 blocks back, other players as well, and shakes the screen twice as hard. Nothing spawns within those 5000 blocks for 10 minutes. As without the grip, land that is not loaded is hit all the same when somebody gets there. While you hold it, it goes slowly from red to dark red, back and on to light red.
@@ -147,10 +148,10 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **Quiet Storm:** an attachment for the muzzle, made for this rifle only.
   - It silences the shots, so they carry 48 blocks less far.
   - It halves the time that charges take, on top of the Surge Grip: with both they charge 11.2 times as fast.
-  - **White charge:** keep holding a red charge for 10 more seconds, or 1.8 with the grip as well, and it turns glaring white. An air raid siren and synth music start and the buzzer gets louder. It costs no more rounds than any other charge.
+  - **White charge:** it takes a rifle with everything on it: the Storm Scope, Quiet Storm, Gyro Stock, Guidance Laser and Surge Grip, and the Lightning Thrower Cell in the ammo slot. Then keep holding a red charge for 1.8 more seconds and it turns glaring white. With any of them missing, or another cell or scope, it stays red. An air raid siren and synth music start and the buzzer gets louder. It costs no more rounds than any other charge.
     - While you hold it, white arcs jump off the rifle and hit anyone alive within 9 blocks who is not behind a wall, 40 damage four times a second. That includes your friends and pets, but not you.
-    - It is ten times the red charge: speed, lightning damage and reach, 90000 damage in the middle, everything dead within 7000 blocks, a shockwave out to 13000 blocks that throws everything about 400 blocks up, and no spawns there for 100 minutes. The grip goes on top: 14000 and 50000 blocks, and 800 blocks up. Only the screen shake (twice as hard, three times as long), the throw to the side (about 270 blocks) and the range of the orb (3000 blocks) stay below ten times.
-    - It brings down the tripods and Colossi of "Ground Zero - Tripods Of Apocalypse" without the grip too.
+    - It is ten times a red charge with the grip: speed, lightning damage and reach, 180000 damage in the middle, everything dead within 14000 blocks, a shockwave out to 50000 blocks that throws everything about 800 blocks up, and no spawns there for 100 minutes. Only the screen shake (twice as hard, three times as long), the throw to the side (about 270 blocks) and the range of the orb (3000 blocks) stay below ten times.
+    - It brings down the tripods and Colossi of "Ground Zero - Tripods Of Apocalypse" as well.
     - **Crater:** it digs a crater 1000 blocks across, down to the bottom of the world, with everything built there. **That is permanent, so make a backup of the world first.** Land that is not loaded is dug when somebody gets there. Bedrock stays. In a flat world the crater is only as deep as the ground. `whiteCrater` in `config/stonesarsenal-common.toml` turns it off.
     - As with the red one, you and what you ride are spared, and you land without fall damage.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
