@@ -166,6 +166,7 @@ def arcs(m, kind='arc', count=ARCS, mats=('red', 'red_ray'), seed=12, off=10, bi
                 m.box(n, c-h, c+h, mats[1], rot=(math.degrees(math.asin(z)), 0, math.degrees(math.atan2(-x, y))), pivot=c)
     return names
 
+LEGS = np.array([0, 5.55, -13.2]); FOLD = 89             # the bipod in front of the hand guard. Ssiar.LEGS turns the legs down by as much
 LASER = np.array([0, 4.6, -10.4])                    # below the front of the hand guard
 def guidance_laser():
     """A dish that watches over the storm orb, with the laser in its middle. Its top is y = 0."""
@@ -283,6 +284,11 @@ def ssiar():
     # ---- the cell
     m.bone('cell', 'gun', CELL, (LEAN, 0, 0)); cell(m, 'cell', CELL)
     for n in CORES: core(m, n, 'cell')
+    # ---- bipod: modelled straight down, its rest rotation folds it forward under the fork
+    x_, y, z = LEGS; p = 'bipod'; m.bone(p, 'gun', LEGS); m.box(p, (-.75, y-.35, z-.45), (.75, 6.75, z+.7), 'frame'); m.box(p, (-.6, 6.1, z-.75), (.6, 6.6, z-.4), 'frame3'); m.box(p, (-1.3, y-.2, z-.2), (1.3, y+.2, z+.2), 'copper')
+    for n, s in (('l', 1), ('r', -1)):
+        X = s*.98; L = f'leg_{n}'; m.bone(L, p, (X, y, z), (-FOLD, 0, 0)); g = f'{L}_illuminated'; m.bone(g, L, (X, y, z)); c = lambda w, y0, y1, d, mat, bone=L: m.box(bone, (X-w, y-y1, z-d), (X+w, y-y0, z+d), mat)
+        c(.24, -.35, 1.2, .38, 'frame3'); c(.2, 1.1, 4.4, .32, 'shell'); c(.25, 1.0, 1.25, .37, 'copper2'); c(.25, 4.15, 4.5, .37, 'copper'); c(.13, 4.4, 6.6, .22, 'steel'); c(.26, 6.5, 7.15, .42, 'rubber'); c(.215, 1.6, 3.8, .07, 'glow', g)
     m.bone('stock_pos', 'gun', STOCK); m.bone('laser_pos', 'gun', LASER); m.bone('grip_pos', 'gun', GRIP)
     # ---- rail and sights
     m.box(b, (-.8, 12.4, -7.6), (.8, TOP-.3, 5.6), 'frame'); rail(m, b, TOP, -7.4, 5.4)

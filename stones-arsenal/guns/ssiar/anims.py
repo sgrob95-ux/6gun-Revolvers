@@ -1,7 +1,7 @@
 """Animations of the SSIAR. Everything is authored in model space; see poses.hand()."""
 import json, math
 from poses import *
-from guns import SHADES, B, CELL, LEAN, ORB, NEST, SPECK, DOT, STEP, ssiar as model
+from guns import SHADES, B, CELL, LEAN, ORB, NEST, SPECK, DOT, STEP, FOLD, ssiar as model
 WARN = model().alarm
 
 Z3 = (0, 0, 0); ZERO = {'scale': [0, 0, 0]}; ROOT = np.array([0, 7, 1.]); S8 = (.8, 1.4, .8); S7 = (.7, 1.5, .7); LONG = (.75, 2.2, .75)
@@ -170,10 +170,14 @@ def inspect():
 def ssiar():
     A = {}; z3 = [0]*3; I = 2.0
     A['static_idle'] = {'loop': True, 'animation_length': I, 'bones': {'root': {'rotation': z3, 'position': z3}, 'righthand': RH, 'lefthand': LH, 'constraint': CON, 'orb_illuminated': ZERO, 'orb_red_illuminated': ZERO, 'orb_white_illuminated': ZERO, **{n: ZERO for n in SHADED}, **{n: ZERO for k in WARN.values() for n in k}, 'rotor': {'rotation': keys(spin(0, I, 1, 8), False)}, **{n: {'position': z3, 'rotation': z3} for n in ('trigger', 'tine_top', 'tine_low', 'cell')}}}
+    legs = lambda a: {f'leg_{n}': {'rotation': [a, 0, s*13*(a > 0)]} for n, s in (('l', 1), ('r', -1))}; A['static_idle']['bones'].update(legs(0))
+    A['bipod_up'], A['bipod_down'] = ({'loop': True, 'animation_length': .5, 'bones': legs(a)} for a in (0, FOLD))     # above the idle pose, on a track of their own
     A['static_bolt_caught'] = {'loop': True, 'animation_length': .5, 'bones': {'cell_illuminated': ZERO, 'body_illuminated': ZERO, 'rotor': {'rotation': z3}}}
     T = .22; tw = lambda s: {'rotation': keys({0: Z3, .015: (s*-2.2, 0, 0), .09: (s*.4, 0, 0), T: Z3})}
     A['shoot'] = {'animation_length': T, 'bones': {'root': {'rotation': keys({0: Z3, .015: (-.9, .35, -.9), .05: (-.7, -.15, .5), .11: (.25, 0, -.15), T: Z3}), 'position': keys({0: Z3, .015: (0, .03, 1.0), .05: (0, .06, .55), .11: (0, -.03, -.1), T: Z3})}, 'tine_top': tw(1), 'tine_low': tw(-1), 'trigger': {'rotation': keys({0: (16, 0, 0), .06: (16, 0, 0), .12: Z3, T: Z3}, False)},
         'camera': {'rotation': keys({0: Z3, .015: (-.2, .06, .3), .05: (.14, 0, -.2), .1: (-.05, 0, .08), T: Z3})}}}
+    calm = lambda v: {k: calm(x) for k, x in v.items()} if isinstance(v, dict) else [x*.4 for x in v] if isinstance(v, list) else v
+    A['shoot_bipod'] = {**A['shoot'], 'bones': {n: calm(b) if n in ('root', 'camera') else b for n, b in A['shoot']['bones'].items()}}
     A['launch_tap'] = launch_tap(); A['charge_silencer'], A['charge_fast'], A['charge_fastest'] = charge(MUZZLE), charge(FAST), charge(FAST*MUZZLE); A['surge_white'], A['charge_white'], A['launch_white'] = surge_white(), charge_white(), launch_white(); A['charge_red_grip'] = charge_red(True); A['charge'], A['charge_full'], A['launch'], A['surge'], A['charge_red'], A['launch_red'] = charge(), charge_full(), launch(), surge(), charge_red(), launch_red()
     A['draw'] = {'animation_length': .6, 'bones': {'root': {'rotation': keys({0: (44, -12, 24), .2: (18, -7, 13), .38: (-5, 1, -3), .48: (1.2, -.3, .8), .6: Z3}), 'position': keys({0: (-2, -18, 4), .2: (-.6, -5, 1.4), .38: (0, .6, -.2), .6: Z3})}, 'lefthand': hands({0: AWAY, .16: AWAY, .4: LH, .6: LH}), 'rotor': {'rotation': keys(spin(0, .6, 1, 8), False)}}, 'sound_effects': SND({.02: 'handle', .2: 'power_up'})}
     A['put_away'] = {'animation_length': .45, 'bones': {'root': {'rotation': keys({0: Z3, .1: (-3, 2, -2), .26: (18, -8, 13), .45: (46, -18, 26)}), 'position': keys({0: Z3, .1: (0, .3, 0), .26: (-.7, -5, 1.4), .45: (-2, -20, 4)})}, 'lefthand': hands({0: LH, .12: LH, .32: AWAY, .45: AWAY})}}

@@ -59,6 +59,9 @@ public final class Ssiar {
     /** What a rifle needs to have on it for a white charge. Also in the texts of guns/ssiar/build.py. */
     private static final Map<AttachmentType, ResourceLocation> WHITE_KIT = Map.of(AttachmentType.SCOPE, SCOPE, AttachmentType.MUZZLE, SILENCER, AttachmentType.STOCK, new ResourceLocation(ID, "precision_stock"),
             AttachmentType.LASER, GUIDANCE_LASER, AttachmentType.GRIP, SURGE_GRIP, AttachmentType.EXTENDED_MAG, new ResourceLocation(ID, "thrower_cell"));
+    private static final float BIPOD_SPREAD = 1F / 3F, BIPOD_KICK = 0.35F;
+    /** Turns the legs of the bipod down. They are folded forward under the fork, FOLD in guns/ssiar/guns.py. */
+    public static final float LEGS = 89;
     /** Rounds per charged shot, also in the texts of guns/ssiar/build.py. */
     private static final int COST = 10, GRIP_COST = 1;
     /** The orbs of a rifle with the surge grip hurt, reach, fly and throw this many times as much. */
@@ -139,7 +142,7 @@ public final class Ssiar {
         SOUNDS.register(bus);
         SsiarNetwork.register();
         MinecraftForge.EVENT_BUS.register(Ssiar.class);
-        BipodHandler.add(BipodHandler.Bipod.restOnly(ID, Ssiar::isSsiar));
+        BipodHandler.add(new BipodHandler.Bipod(ID, Ssiar::isSsiar, BIPOD_SPREAD, BIPOD_KICK));
         MinecraftForge.EVENT_BUS.register(Cell.class);
         MinecraftForge.EVENT_BUS.register(LightningThrower.class);
         MinecraftForge.EVENT_BUS.register(Shockwave.class);

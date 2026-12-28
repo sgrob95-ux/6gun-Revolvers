@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.30.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.31.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -31,7 +31,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | M500 Anti-Tripod Rifle (500 caliber) | no | one shell, then a 5 second reload; bipod, and a tripod to set it up on; 1200 damage, 2400 to the head; brings down a Ground Zero tripod with two hits |
 | Modular Rifle (.308) | no | semi-automatic, 20 rounds from the side; takes a shotgun or grenade launcher under the barrel, and a flashlight |
 | XM29 OICW (5.56x45mm and 20 mm) | no | assault rifle, 30 rounds, with a 6-round grenade launcher above it; the grenades burst in the air at the range you lock; computer sight with thermal built in |
-| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, a drum holds 360 rounds, a grip makes the orbs charge faster and hit harder, and with every attachment on it a white charge digs a crater 1000 blocks across |
+| SSIAR (pulse charges) | no | fully automatic energy rifle, 60 rounds; bipod on blocks or while crawling, and it fits the M500's tripod; hold B to charge up a storm orb that strikes everything it passes; cells for the ammo slot make it a shotgun, a sniper rifle or a lightning thrower, a drum holds 360 rounds, a grip makes the orbs charge faster and hit harder, and with every attachment on it a white charge digs a crater 1000 blocks across |
 | M202 Quad Rocket Launcher (66 mm) | no | fully automatic, 8 rockets in four tubes; 1000 damage plus 500 from the explosion; breaks blocks |
 | Swarm-32 Missile Launcher | no | 32 missiles, eight in every burst; also fires from the harness on your back; 90 damage plus 60 from the explosion per missile; keeps blocks whole unless you fit an attachment |
 | BGL-3 Burst Grenade Launcher (40 mm) | no | bursts of 3, 12 rounds or 24 with the drum; also works as a mortar on the Gun Harness; does not break blocks |
@@ -154,6 +154,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
     - It brings down the tripods and Colossi of "Ground Zero - Tripods Of Apocalypse" as well.
     - **Crater:** it digs a crater 1000 blocks across, down to the bottom of the world, with everything built there. **That is permanent, so make a backup of the world first.** Land that is not loaded is dug when somebody gets there. Bedrock stays. In a flat world the crater is only as deep as the ground. `whiteCrater` in `config/stonesarsenal-common.toml` turns it off.
     - As with the red one, you and what you ride are spared, and you land without fall damage.
+- **Bipod:** built in and works like the M150's: lie down, or stand or crouch still behind a block that the legs can stand on. It then is three times as accurate and has about a third of the recoil. It takes no attachment slot, and charged shots work with it.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
 - It also takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
 - The Pulse Drum is made at the attachment workbench from 32 iron and 64 copper, the Storm Scope from 24 iron, 34 copper, 2 diamonds, 8 glass and an ender eye, the Quiet Storm from 24 iron, 48 copper, 4 diamonds and 4 lightning rods.

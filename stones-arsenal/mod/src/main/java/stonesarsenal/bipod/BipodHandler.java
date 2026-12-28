@@ -62,16 +62,8 @@ public final class BipodHandler {
      * @param fits      whether this stack is that gun
      * @param spread    what is left of the spread while the bipod carries the gun
      * @param kick      what is left of the recoil
-     * @param legs      false for a gun without a bipod of its own, which only a {@link GunRest} can carry
      */
-    public record Bipod(String namespace, Predicate<ItemStack> fits, float spread, float kick, boolean legs) {
-        public Bipod(String namespace, Predicate<ItemStack> fits, float spread, float kick) {
-            this(namespace, fits, spread, kick, true);
-        }
-
-        public static Bipod restOnly(String namespace, Predicate<ItemStack> fits) {
-            return new Bipod(namespace, fits, 1, 1, false);
-        }
+    public record Bipod(String namespace, Predicate<ItemStack> fits, float spread, float kick) {
     }
 
     private BipodHandler() {
@@ -123,7 +115,7 @@ public final class BipodHandler {
         boolean still = !Double.isNaN(state.x) && Mth.square(player.getX() - state.x) + Mth.square(player.getZ() - state.z) < STILL * STILL;
         state.x = player.getX();
         state.z = player.getZ();
-        boolean rest = bipod.legs && (isCrawling(player) || still && hasRest(player));
+        boolean rest = isCrawling(player) || still && hasRest(player);
         state.settled = rest ? Math.min(state.settled + 1, SETTLE_TICKS) : 0;
         GunRest stand = GunRest.of(player);
         state.mounted = stand != null || state.settled == SETTLE_TICKS;

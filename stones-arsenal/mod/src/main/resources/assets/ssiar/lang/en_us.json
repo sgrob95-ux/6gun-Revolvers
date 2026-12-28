@@ -22,6 +22,8 @@
   "subtitles.ssiar.synth": "Synth music plays",
   "subtitles.ssiar.white_surge": "SSIAR turns white",
   "subtitles.ssiar.white_burst": "White storm orb explodes",
+  "ssiar.bipod.down": "Bipod down",
+  "ssiar.bipod.up": "Bipod up",
   "key.ssiar.lock": "Storm Scope: lock on / let go",
   "ssiar.fire.ready": "FIRE CONTROL READY",
   "ssiar.fire.target": "LOCK %s  %s m",
