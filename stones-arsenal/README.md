@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.33.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.34.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -232,8 +232,10 @@ He carries every gun of this mod and fights you with all of them.
 - If nobody alive has been near him for two minutes, he leaves and drops the totem, so you can try again. He waits as long as that part of the world is not loaded.
 - [Settings](#settings) make him stronger or weaker.
 
-## Compass without redstone
+## Compass and attachment workbench without redstone
 The seeker of the Swarm-32, the scopes of the M150 and the SSIAR and the SSIAR's laser are made with a compass. Besides Minecraft's own recipe, a compass can be made at a normal crafting table from a stick in the middle and 4 iron ingots above, below, left and right of it.
+
+TaCZ's attachment workbench can also be made with a normal torch in place of the redstone torch: glass, torch, glass in the top row, glass left and right in the middle row, and iron ingot, chest, iron ingot in the bottom row.
 
 ## Settings
 | File in `config` | Setting | Meaning |

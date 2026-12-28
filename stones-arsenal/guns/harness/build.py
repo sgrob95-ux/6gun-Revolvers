@@ -74,6 +74,8 @@ for name, number, g, rounds, title, look in WEAPONS:
 w(f'{D}/recipes/detach_from_harness.json', {'type': f'{NS}:detach_from_harness', 'category': 'equipment'})
 # not part of the harness: a compass without redstone, because attachments of several guns are made with one
 w(f'{D}/recipes/compass_from_stick.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'group': 'compass', 'pattern': [' I ', 'ISI', ' I '], 'key': {'I': {'tag': 'forge:ingots/iron'}, 'S': {'tag': 'forge:rods/wooden'}}, 'result': it('minecraft:compass')})
+# TaCZ's own recipe for its attachment workbench, with a normal torch instead of a redstone torch
+w(f'{D}/recipes/attachment_workbench_from_torch.json', {'type': 'minecraft:crafting_shaped', 'result': {'item': 'tacz:workbench_c', 'nbt': {'BlockId': 'tacz:attachment_workbench'}}, 'pattern': ['GCG', 'G G', 'IBI'], 'key': {'G': {'tag': 'forge:glass'}, 'I': {'tag': 'forge:ingots/iron'}, 'C': {'item': 'minecraft:torch'}, 'B': {'item': 'minecraft:chest'}}})
 
 H = 'stonesarsenal.harness'
 w(f'{A}/lang/en_us.json', {f'itemGroup.{NS}.arsenal': "Stone's Arsenal",
