@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.32.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.32.1.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -108,7 +108,7 @@ The prototype of the 1990s that joins an assault rifle and a 20 mm airburst laun
 - **Attachments:** TaCZ's suppressors and muzzle brakes for rifles and the Modular Suppressor on the rifle's barrel, and TaCZ's lasers.
 - **Reloads:** 2.2 seconds for the rifle, 2.8 when empty. 2.7 and 3.4 for the launcher.
 - B, J and N can be changed under Controls.
-- The gun is made at the gun smith table from 24 iron, 3 gold, a diamond, 8 redstone, 4 amethyst shards and 2 green dye. 12 20mm Airburst Grenades take 3 copper, 1 iron, 2 gunpowder and 1 redstone at the ammo workbench.
+- The gun is made at the gun smith table from 24 iron, 3 gold, a diamond, 8 redstone, 4 copper and 2 green dye. 12 20mm Airburst Grenades take 3 copper, 1 iron, 2 gunpowder and 1 redstone at the ammo workbench.
 
 ### SSIAR
 Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with its own model, animations and sounds.

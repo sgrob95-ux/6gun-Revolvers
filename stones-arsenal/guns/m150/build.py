@@ -73,7 +73,7 @@ w(f'{D}/data/attachments/mag_8_data.json', {'weight': 3.5, 'ads': {'addend': .06
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; item = lambda i, k: {'item': {'item': i}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
 rec('gun/m150', [mat('forge:ingots/iron', 40), mat('forge:ingots/gold', 6), mat('forge:gems/diamond', 2), item('minecraft:obsidian', 1), mat('forge:leather', 1)], {'type': 'gun', 'id': f'{NS}:m150'})
-rec('attachments/'+n, [mat('forge:ingots/iron', 8), mat('forge:gems/diamond', 1), item('minecraft:spyglass', 1), mat('forge:dusts/redstone', 6), mat('forge:gems/amethyst', 4), item('minecraft:ender_pearl', 1)], {'type': 'attachment', 'id': f'{NS}:{n}'})
+rec('attachments/'+n, [mat('forge:ingots/iron', 8), mat('forge:gems/diamond', 1), mat('forge:dusts/redstone', 6), mat('forge:ingots/copper', 6), mat('forge:glass', 2), item('minecraft:ender_pearl', 1)], {'type': 'attachment', 'id': f'{NS}:{n}'})
 rec('attachments/mag_8', [mat('forge:ingots/iron', 12), mat('forge:ingots/gold', 2), mat('forge:dusts/redstone', 1)], {'type': 'attachment', 'id': f'{NS}:mag_8'})
 rec('ammo/150cal', [mat('forge:ingots/copper', 12), mat('forge:ingots/iron', 2), mat('forge:gunpowder', 4), mat('forge:dusts/redstone', 1)], {'type': 'ammo', 'group': 'tacz:lc_specialized', 'id': f'{NS}:150cal', 'count': 4})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('M150 Sniper'), f'pack.{NS}.desc': 'A single-shot 150 caliber sniper rifle, its scope and its enormous round.',
