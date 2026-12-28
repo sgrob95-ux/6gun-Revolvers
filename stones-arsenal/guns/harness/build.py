@@ -72,6 +72,8 @@ w(f'{D}/recipes/gun_harness.json', {'type': 'minecraft:crafting_shaped', 'catego
 for name, number, g, rounds, title, look in WEAPONS:
     w(f'{D}/recipes/harness_{name}.json', {'type': f'{NS}:attach_to_harness', 'category': 'equipment', 'group': 'gun_harness', 'ingredients': [it(f'{NS}:gun_harness'), gun(g)], 'result': {'item': f'{NS}:gun_harness', 'nbt': {'Guns': {'id': 'tacz:modern_kinetic_gun', 'Count': 1, 'tag': {'GunId': g, 'GunCurrentAmmoCount': rounds, 'GunFireMode': 'BURST'}}}}})
 w(f'{D}/recipes/detach_from_harness.json', {'type': f'{NS}:detach_from_harness', 'category': 'equipment'})
+# not part of the harness: a compass without redstone, because attachments of several guns are made with one
+w(f'{D}/recipes/compass_from_stick.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'group': 'compass', 'pattern': [' I ', 'ISI', ' I '], 'key': {'I': {'tag': 'forge:ingots/iron'}, 'S': {'tag': 'forge:rods/wooden'}}, 'result': it('minecraft:compass')})
 
 H = 'stonesarsenal.harness'
 w(f'{A}/lang/en_us.json', {f'itemGroup.{NS}.arsenal': "Stone's Arsenal",
