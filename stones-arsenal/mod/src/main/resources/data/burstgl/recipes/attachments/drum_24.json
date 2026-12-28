@@ -5,19 +5,19 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 48
+      "count": 12
     },
     {
       "item": {
         "tag": "forge:ingots/gold"
       },
-      "count": 8
+      "count": 2
     },
     {
       "item": {
         "tag": "forge:dusts/redstone"
       },
-      "count": 8
+      "count": 2
     }
   ],
   "result": {

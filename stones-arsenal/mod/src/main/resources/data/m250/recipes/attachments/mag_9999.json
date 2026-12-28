@@ -5,23 +5,23 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 128
+      "count": 32
     },
     {
       "item": {
         "tag": "forge:ingots/gold"
       },
-      "count": 32
+      "count": 8
     },
     {
       "item": {
         "tag": "forge:gems/diamond"
       },
-      "count": 12
+      "count": 3
     },
     {
       "item": {
-        "item": "minecraft:netherite_ingot"
+        "item": "minecraft:obsidian"
       },
       "count": 1
     }

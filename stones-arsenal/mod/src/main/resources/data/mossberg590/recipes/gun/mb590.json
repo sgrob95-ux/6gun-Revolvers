@@ -5,25 +5,25 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 36
+      "count": 9
     },
     {
       "item": {
         "tag": "minecraft:logs"
       },
-      "count": 8
+      "count": 2
     },
     {
       "item": {
         "tag": "forge:dusts/redstone"
       },
-      "count": 8
+      "count": 2
     },
     {
       "item": {
         "tag": "forge:gems/lapis"
       },
-      "count": 8
+      "count": 2
     }
   ],
   "result": {

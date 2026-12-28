@@ -5,25 +5,25 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 72
+      "count": 18
     },
     {
       "item": {
         "tag": "forge:ingots/gold"
       },
-      "count": 12
+      "count": 3
     },
     {
       "item": {
-        "tag": "forge:rods/blaze"
+        "tag": "minecraft:coals"
       },
-      "count": 6
+      "count": 2
     },
     {
       "item": {
         "tag": "forge:gems/diamond"
       },
-      "count": 4
+      "count": 1
     }
   ],
   "result": {

@@ -5,23 +5,23 @@
       "item": {
         "tag": "forge:ingots/copper"
       },
-      "count": 48
+      "count": 12
     },
     {
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 8
+      "count": 2
     },
     {
       "item": {
         "tag": "forge:gunpowder"
       },
-      "count": 16
+      "count": 4
     },
     {
       "item": {
-        "tag": "forge:rods/blaze"
+        "tag": "forge:dusts/redstone"
       },
       "count": 1
     }

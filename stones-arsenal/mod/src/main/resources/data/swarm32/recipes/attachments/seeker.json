@@ -3,27 +3,27 @@
   "materials": [
     {
       "item": {
-        "item": "minecraft:ender_eye"
+        "item": "minecraft:ender_pearl"
       },
-      "count": 8
+      "count": 2
     },
     {
       "item": {
         "tag": "forge:dusts/redstone"
       },
-      "count": 32
+      "count": 8
     },
     {
       "item": {
         "tag": "forge:glass"
       },
-      "count": 8
+      "count": 2
     },
     {
       "item": {
         "tag": "forge:ingots/gold"
       },
-      "count": 8
+      "count": 2
     }
   ],
   "result": {

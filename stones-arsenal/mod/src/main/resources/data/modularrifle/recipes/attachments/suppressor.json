@@ -5,19 +5,19 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 16
+      "count": 4
     },
     {
       "item": {
         "item": "minecraft:white_wool"
       },
-      "count": 4
+      "count": 1
     },
     {
       "item": {
         "tag": "forge:dyes/green"
       },
-      "count": 2
+      "count": 1
     }
   ],
   "result": {

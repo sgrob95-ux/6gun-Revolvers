@@ -5,37 +5,37 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 96
+      "count": 24
     },
     {
       "item": {
         "tag": "forge:ingots/gold"
       },
-      "count": 12
+      "count": 3
     },
     {
       "item": {
         "tag": "forge:gems/diamond"
       },
-      "count": 6
+      "count": 1
     },
     {
       "item": {
         "tag": "forge:dusts/redstone"
       },
-      "count": 32
+      "count": 8
     },
     {
       "item": {
-        "tag": "forge:gems/quartz"
+        "tag": "forge:gems/amethyst"
       },
-      "count": 16
+      "count": 4
     },
     {
       "item": {
         "tag": "forge:dyes/green"
       },
-      "count": 8
+      "count": 2
     }
   ],
   "result": {

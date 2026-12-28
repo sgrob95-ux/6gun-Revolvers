@@ -97,12 +97,12 @@ ammo('44mag', 'copper', False, 2.6); ammo('45colt', 'lead', True, 2.4)
 
 mat = lambda tag, n: {'item': {'tag': tag}, 'count': n}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
-rec('gun/raging_bull', [mat('forge:ingots/iron', 48), mat('forge:ingots/gold', 12), mat('forge:gems/diamond', 2), mat('forge:dyes/red', 4)], {'type': 'gun', 'id': f'{NS}:raging_bull'})
-rec('gun/peacemaker', [mat('forge:ingots/iron', 28), mat('forge:ingots/gold', 4), mat('minecraft:logs', 6), mat('forge:gems/lapis', 4)], {'type': 'gun', 'id': f'{NS}:peacemaker'})
+rec('gun/raging_bull', [mat('forge:ingots/iron', 12), mat('forge:ingots/gold', 3), mat('forge:gems/diamond', 1), mat('forge:dyes/red', 1)], {'type': 'gun', 'id': f'{NS}:raging_bull'})
+rec('gun/peacemaker', [mat('forge:ingots/iron', 7), mat('forge:ingots/gold', 1), mat('minecraft:logs', 1), mat('forge:gems/lapis', 1)], {'type': 'gun', 'id': f'{NS}:peacemaker'})
 two = lambda g: {'item': {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': f'{NS}:{g}'}}, 'count': 2}
-for g in GUNS: rec(f'gun/{g}_akimbo', [two(g), mat('forge:leather', 4)], {'type': 'gun', 'id': f'{NS}:{g}_akimbo'})
-rec('ammo/44mag', [mat('forge:ingots/copper', 28), mat('forge:gunpowder', 7)], {'type': 'ammo', 'group': 'tacz:lc_specialized', 'id': f'{NS}:44mag', 'count': 48})
-rec('ammo/45colt', [mat('forge:ingots/copper', 20), mat('forge:gunpowder', 5)], {'type': 'ammo', 'group': 'tacz:pd_cartridges', 'id': f'{NS}:45colt', 'count': 48})
+for g in GUNS: rec(f'gun/{g}_akimbo', [two(g), mat('forge:leather', 1)], {'type': 'gun', 'id': f'{NS}:{g}_akimbo'})
+rec('ammo/44mag', [mat('forge:ingots/copper', 7), mat('forge:gunpowder', 1)], {'type': 'ammo', 'group': 'tacz:lc_specialized', 'id': f'{NS}:44mag', 'count': 48})
+rec('ammo/45colt', [mat('forge:ingots/copper', 5), mat('forge:gunpowder', 1)], {'type': 'ammo', 'group': 'tacz:pd_cartridges', 'id': f'{NS}:45colt', 'count': 48})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title("Revolvers"), f'pack.{NS}.desc': 'Two revolvers for TaCZ: the Raging Bull and a Peacemaker you can fan.',
   f'{NS}.gun.raging_bull.name': 'Taurus Raging Bull .44', f'{NS}.gun.raging_bull.desc': 'Six .44 Magnums and a recoil pad you will be thankful for.',
   f'{NS}.gun.peacemaker.name': 'Colt Peacemaker', f'{NS}.gun.peacemaker.desc': 'Switch to AUTO to fan the hammer: six shots in a third of a second.',

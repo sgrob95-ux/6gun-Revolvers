@@ -5,17 +5,17 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 8
+      "count": 2
     },
     {
       "item": {
         "tag": "forge:ingots/copper"
       },
-      "count": 20
+      "count": 5
     },
     {
       "item": {
-        "item": "minecraft:ender_eye"
+        "item": "minecraft:ender_pearl"
       },
       "count": 1
     }

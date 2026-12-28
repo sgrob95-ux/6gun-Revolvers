@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.31.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.32.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -43,7 +43,7 @@ Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Tripl
 - **Shooting:** semi-automatic, up to 450 rounds a minute, 8 damage up to 25 blocks and less beyond, 1.6 times as much to the head.
 - **Magazines:** 18 rounds of TaCZ's own 9mm, or 22, 26 and 30 with TaCZ's extended magazines for light weapons. The slide stays open after the last round. A reload takes 1.75 seconds, 2.05 when empty.
 - It takes TaCZ's pistol sights.
-- Made at the gun smith table from 28 iron and 4 gold.
+- Made at the gun smith table from 7 iron and 1 gold.
 
 ### MG3
 The German machine gun, with the belt drum on the left and a bipod that folds back under the barrel.
@@ -54,7 +54,7 @@ The German machine gun, with the belt drum on the left and a bipod that folds ba
 - **Barrel:** it gets hot and starts to glow. After 100 rounds without a pause it is too hot to go on, and it is pulled out and changed for a new one, which takes 3.7 seconds. Short bursts let it cool down by itself.
 - **Reload:** 120 rounds, or 150, 200 and 300 with TaCZ's extended magazines. The cover goes up and a new drum is hung on. 4.65 seconds, or 6 when empty.
 - It takes the M150's 1-48x Thermal Scope and TaCZ's scopes and sights.
-- Made at the gun smith table from 144 iron, 16 gold, 4 diamonds, 4 blaze rods and 4 logs.
+- Made at the gun smith table from 36 iron, 4 gold, a diamond, 2 coal and a log.
 
 ### M150 Sniper Rifle
 - **Bipod:** built in. Lie down, or stand or crouch still behind a block that the legs can stand on. It then is three times as accurate (200% more), kicks less and does not push you back.
@@ -78,7 +78,7 @@ A rifle for five-inch shells, made to bring down the tripods of the mod "Ground 
   - Enough damage breaks it, and both drop. If you die behind it, the rifle drops with your other things.
 - **Bipod:** built in and works like the M150's. Without it or the tripod the rifle pushes you back. Firing from the hip misses a lot, so aim.
 - It takes the M150's 1-48x Thermal Scope and TaCZ's scopes and sights.
-- The rifle is made at the gun smith table from 256 iron, 48 gold, 16 diamonds, 2 netherite ingots and 12 leather. Two 500 Caliber shells take 64 copper, 32 iron, 32 gunpowder and 2 blaze rods at the ammo workbench.
+- The rifle is made at the gun smith table from 64 iron, 12 gold, 4 diamonds, 2 obsidian and 3 leather. Two 500 Caliber shells take 16 copper, 8 iron, 8 gunpowder and a redstone at the ammo workbench.
 
 Made for Ground Zero 0.6.3. If another version of it changes how its shield works, the rifle stays a normal gun and the game's log says so.
 
@@ -108,7 +108,7 @@ The prototype of the 1990s that joins an assault rifle and a 20 mm airburst laun
 - **Attachments:** TaCZ's suppressors and muzzle brakes for rifles and the Modular Suppressor on the rifle's barrel, and TaCZ's lasers.
 - **Reloads:** 2.2 seconds for the rifle, 2.8 when empty. 2.7 and 3.4 for the launcher.
 - B, J and N can be changed under Controls.
-- The gun is made at the gun smith table from 96 iron, 12 gold, 6 diamonds, 32 redstone, 16 quartz and 8 green dye. 12 20mm Airburst Grenades take 12 copper, 6 iron, 8 gunpowder and 6 redstone at the ammo workbench.
+- The gun is made at the gun smith table from 24 iron, 3 gold, a diamond, 8 redstone, 4 amethyst shards and 2 green dye. 12 20mm Airburst Grenades take 3 copper, 1 iron, 2 gunpowder and 1 redstone at the ammo workbench.
 
 ### SSIAR
 Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with its own model, animations and sounds.
@@ -157,15 +157,15 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **Bipod:** built in and works like the M150's: lie down, or stand or crouch still behind a block that the legs can stand on. It then is three times as accurate and has about a third of the recoil. It takes no attachment slot, and charged shots work with it.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
 - It also takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
-- The Pulse Drum is made at the attachment workbench from 32 iron and 64 copper, the Storm Scope from 24 iron, 34 copper, 2 diamonds, 8 glass and an ender eye, the Quiet Storm from 24 iron, 48 copper, 4 diamonds and 4 lightning rods.
-- The cells, the stock and the laser are made at the attachment workbench from copper, redstone, iron, diamonds, lightning rods or an ender eye.
-- The rifle is made at the gun smith table from 48 iron, 56 copper, 4 diamonds, 32 redstone and 2 lightning rods. 60 Pulse Charges take 12 copper at the ammo workbench.
+- The Pulse Drum is made at the attachment workbench from 8 iron and 16 copper, the Storm Scope from 6 iron, 8 copper, a diamond, 2 glass and an ender pearl, the Quiet Storm from 6 iron, 12 copper, a diamond and a lightning rod.
+- The cells, the stock and the laser are made at the attachment workbench from copper, redstone, iron, diamonds, lightning rods or an ender pearl.
+- The rifle is made at the gun smith table from 12 iron, 14 copper, a diamond, 8 redstone and a lightning rod. 60 Pulse Charges take 3 copper at the ammo workbench.
 
 ### M202 Quad Rocket Launcher
 - **Firing:** 8 rockets, two behind each other in each of the four tubes. Hold the trigger and all of them are gone in 2 seconds. The fire mode key switches to single shots.
 - **Damage:** 1000 for the rocket that hits, whatever armor the target wears, and 500 from the explosion on top. The explosion also hurts everything within 6 blocks, less the farther away it is. Armor helps against that part.
 - **Blocks:** the explosion breaks them, a bit more than TNT does. To keep blocks whole, set `ExplosiveAmmoDestroysBlock` to `false` in TaCZ's `tacz-common.toml`. That counts for TaCZ's own rockets as well.
-- **Blaze Warheads:** an attachment for the ammo slot, made from 48 blaze rods at the attachment workbench. Its explosions reach four times as far, 24 blocks instead of 6. The damage stays the same.
+- **Blaze Warheads:** an attachment for the ammo slot, made from 4 TNT and 12 coal at the attachment workbench. Its explosions reach four times as far, 24 blocks instead of 6. The damage stays the same.
 - **Keep your distance.** Your own explosion hurts you too, and up close it kills.
 - **Reload:** the whole pack of rockets is pulled out at the rear and a new one pushed in, 4.3 seconds. Rockets that were still in it are kept.
 - It takes TaCZ's scopes and sights, on the rail on its left. The launcher is made at the gun smith table, the 66mm Rockets at the ammo workbench.
@@ -182,14 +182,14 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
   - R reloads it from your inventory while there is no gun in your hand.
   - It needs room above your head.
   - X can be changed under Controls. Put the harness in a crafting grid alone to get the launcher back.
-- The launcher is made at the gun smith table, its attachments at the attachment workbench and 16 Micro Missiles at a time at the ammo workbench.
+- The launcher is made at the gun smith table, its attachments at the attachment workbench and 32 Micro Missiles at a time at the ammo workbench.
 
 ### BGL-3 Burst Grenade Launcher
 - **In the hands:** every pull of the trigger fires 3 grenades, hold it for more bursts. The fire mode key switches to single shots.
 - **Magazines:** 12 grenades, or 24 with the Grenade Drum, an attachment for the magazine slot. It uses TaCZ's own 40mm grenades. A reload takes 2.8 seconds, 3.6 when empty.
 - **Damage:** each grenade does 10 where it hits and 50 at the center of its explosion, less the farther away something is, up to 6 blocks. All three of a burst count. The explosions do not break blocks, but they hurt you too.
 - It takes TaCZ's scopes and sights.
-- The launcher is made at the gun smith table from 96 iron, 12 gold, 4 diamonds and 24 redstone, the drum at the attachment workbench from 48 iron, 8 gold and 8 redstone.
+- The launcher is made at the gun smith table from 24 iron, 3 gold, a diamond and 6 redstone, the drum at the attachment workbench from 12 iron, 2 gold and 2 redstone.
 
 **As a mortar:** put the launcher and a Gun Harness together at a crafting table and wear it.
 

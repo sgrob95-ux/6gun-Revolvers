@@ -5,25 +5,25 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 96
+      "count": 24
     },
     {
       "item": {
         "tag": "forge:ingots/gold"
       },
-      "count": 12
+      "count": 3
     },
     {
       "item": {
         "tag": "forge:gems/diamond"
       },
-      "count": 4
+      "count": 1
     },
     {
       "item": {
         "tag": "forge:dusts/redstone"
       },
-      "count": 24
+      "count": 6
     }
   ],
   "result": {

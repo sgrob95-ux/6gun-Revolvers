@@ -64,10 +64,10 @@ for n, kind, sort, data in ((SEEKER, 'laser', 1010, {'weight': .8}), (BREACH, 'e
 
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; item = lambda i, k: {'item': {'item': i}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
-rec('gun/swarm32', [mat('forge:ingots/iron', 160), mat('forge:ingots/gold', 24), mat('forge:gems/diamond', 8), item('minecraft:netherite_ingot', 1), mat('forge:dusts/redstone', 48)], {'type': 'gun', 'id': f'{NS}:swarm32'})
-rec('ammo/micro_missile', [mat('forge:ingots/iron', 8), mat('forge:ingots/copper', 16), item('minecraft:tnt', 2)], {'type': 'ammo', 'group': 'explosives', 'id': f'{NS}:micro_missile', 'count': 16})
-rec('attachments/'+SEEKER, [item('minecraft:ender_eye', 8), mat('forge:dusts/redstone', 32), mat('forge:glass', 8), mat('forge:ingots/gold', 8)], {'type': 'attachment', 'id': f'{NS}:{SEEKER}'})
-rec('attachments/'+BREACH, [item('minecraft:tnt', 16), mat('forge:ingots/iron', 16), mat('forge:rods/blaze', 8)], {'type': 'attachment', 'id': f'{NS}:{BREACH}'})
+rec('gun/swarm32', [mat('forge:ingots/iron', 40), mat('forge:ingots/gold', 6), mat('forge:gems/diamond', 2), item('minecraft:obsidian', 1), mat('forge:dusts/redstone', 12)], {'type': 'gun', 'id': f'{NS}:swarm32'})
+rec('ammo/micro_missile', [mat('forge:ingots/iron', 4), mat('forge:ingots/copper', 8), item('minecraft:tnt', 1)], {'type': 'ammo', 'group': 'explosives', 'id': f'{NS}:micro_missile', 'count': 32})
+rec('attachments/'+SEEKER, [item('minecraft:ender_pearl', 2), mat('forge:dusts/redstone', 8), mat('forge:glass', 2), mat('forge:ingots/gold', 2)], {'type': 'attachment', 'id': f'{NS}:{SEEKER}'})
+rec('attachments/'+BREACH, [item('minecraft:tnt', 4), mat('forge:ingots/iron', 4), mat('minecraft:coals', 4)], {'type': 'attachment', 'id': f'{NS}:{BREACH}'})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('Swarm-32 Launcher'), f'pack.{NS}.desc': 'A launcher with 32 small missiles for the shoulder or the harness, and its missiles.',
   f'{NS}.gun.swarm32.name': 'Swarm-32 Missile Launcher', f'{NS}.gun.swarm32.desc': '32 missiles, eight in every burst. Also fits on the Gun Harness, where it comes up over your head to fire.', f'{NS}.ammo.micro_missile.name': '§6Micro Missile',
   f'{NS}.attachment.{SEEKER}.name': '§6Swarm Seeker', f'{NS}.attachment.{SEEKER}.desc': 'For the Swarm-32. Its missiles home in on the target closest to your crosshair, monsters and players first.',

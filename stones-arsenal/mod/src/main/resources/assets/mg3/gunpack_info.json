@@ -1,11 +1,11 @@
 {
-  "version": "1.28.0",
+  "version": "1.32.0",
   "name": "pack.mg3.name",
   "desc": "pack.mg3.desc",
   "license": "All rights reserved",
   "authors": [
     "stone"
   ],
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "logo": "mg3:textures/pack.png"
 }

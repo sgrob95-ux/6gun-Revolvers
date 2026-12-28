@@ -3,9 +3,15 @@
   "materials": [
     {
       "item": {
-        "tag": "forge:rods/blaze"
+        "item": "minecraft:tnt"
       },
-      "count": 48
+      "count": 4
+    },
+    {
+      "item": {
+        "tag": "minecraft:coals"
+      },
+      "count": 12
     }
   ],
   "result": {

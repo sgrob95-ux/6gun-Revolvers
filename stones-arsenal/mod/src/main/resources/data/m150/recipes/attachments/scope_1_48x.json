@@ -5,13 +5,13 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 32
+      "count": 8
     },
     {
       "item": {
         "tag": "forge:gems/diamond"
       },
-      "count": 4
+      "count": 1
     },
     {
       "item": {
@@ -23,17 +23,17 @@
       "item": {
         "tag": "forge:dusts/redstone"
       },
-      "count": 24
+      "count": 6
     },
     {
       "item": {
-        "tag": "forge:gems/quartz"
+        "tag": "forge:gems/amethyst"
       },
-      "count": 16
+      "count": 4
     },
     {
       "item": {
-        "item": "minecraft:ender_eye"
+        "item": "minecraft:ender_pearl"
       },
       "count": 1
     }

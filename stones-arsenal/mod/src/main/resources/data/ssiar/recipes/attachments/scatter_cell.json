@@ -5,13 +5,13 @@
       "item": {
         "tag": "forge:ingots/copper"
       },
-      "count": 40
+      "count": 10
     },
     {
       "item": {
         "tag": "forge:dusts/redstone"
       },
-      "count": 16
+      "count": 4
     }
   ],
   "result": {

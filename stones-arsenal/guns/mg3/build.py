@@ -40,7 +40,7 @@ w(f'{A}/display/guns/{G}_display.json', {'ads_preset': 'tacz:renew', 'model': f'
     'sounds': {'shoot': v('shoot'), 'shoot_3p': v('shoot_3p'), 'silence': v('silence'), 'silence_3p': v('silence_3p'), 'melee_push': 'tacz:melee_stock/melee_stock_02', 'melee_stock': 'tacz:melee_stock/melee_stock_03'},
     'offhand_show': {**back, 'pos': [6, 22, 4.5]}, 'hotbar_show': {'0': back}, 'controllable': {'auto': buzz}})
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}
-w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 144), mat('forge:ingots/gold', 16), mat('forge:gems/diamond', 4), mat('forge:rods/blaze', 4), mat('minecraft:logs', 4)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
+w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 36), mat('forge:ingots/gold', 4), mat('forge:gems/diamond', 1), mat('minecraft:coals', 2), mat('minecraft:logs', 1)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('MG3'), f'pack.{NS}.desc': 'The German MG3, one of the fastest-firing machine guns there are.',
   f'{NS}.gun.{G}.name': 'MG3', f'{NS}.gun.{G}.desc': '1300 rounds a minute. Lie down or rest it on a block for the bipod, or set it up on a tripod. After 100 rounds without a pause the barrel has to be changed.',
   f'{NS}.bipod.down': 'Bipod down', f'{NS}.bipod.up': 'Bipod up'})

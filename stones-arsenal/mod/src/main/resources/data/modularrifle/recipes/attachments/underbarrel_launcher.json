@@ -5,13 +5,13 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 40
+      "count": 10
     },
     {
       "item": {
         "tag": "forge:ingots/gold"
       },
-      "count": 6
+      "count": 1
     },
     {
       "item": {
@@ -23,7 +23,7 @@
       "item": {
         "tag": "forge:dyes/green"
       },
-      "count": 2
+      "count": 1
     }
   ],
   "result": {

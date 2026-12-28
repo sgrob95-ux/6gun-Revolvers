@@ -51,8 +51,8 @@ def pair(size, rot, dx, dy):                                    # icon: the same
 pair((64, 64), -28, .2, -.3).save(f'{A}/textures/gun/slot/{AK}.png'); al = pair((180, 60), 0, .12, -.55); hud = Image.new('RGBA', al.size, (255, 255, 255, 0)); hud.putalpha(al.getchannel('A')); hud.save(f'{A}/textures/gun/hud/{AK}.png')
 
 mat = lambda tag, n: {'item': {'tag': tag}, 'count': n}
-w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 32), mat('minecraft:logs', 10), mat('forge:ingots/gold', 4), mat('forge:gems/lapis', 4)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
-w(f'{D}/recipes/gun/{AK}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [{'item': {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': f'{NS}:{G}'}}, 'count': 2}, mat('forge:leather', 4)], 'result': {'type': 'gun', 'id': f'{NS}:{AK}'}})
+w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 8), mat('minecraft:logs', 2), mat('forge:ingots/gold', 1), mat('forge:gems/lapis', 1)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
+w(f'{D}/recipes/gun/{AK}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [{'item': {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': f'{NS}:{G}'}}, 'count': 2}, mat('forge:leather', 1)], 'result': {'type': 'gun', 'id': f'{NS}:{AK}'}})
 w(f'{A}/lang/en_us.json', {f'{NS}.gun.{AK}.name': 'Akimbo Winchester 1887s', f'{NS}.gun.{AK}.desc': 'One in each hand, twelve shells, and nobody left to hold the reins.', f'pack.{NS}.name': arsenal.title("Winchester 1887"), f'pack.{NS}.desc': 'A cut-down lever-action shotgun that cocks with a spin.', f'{NS}.gun.{G}.name': 'Winchester Model 1887', f'{NS}.gun.{G}.desc': 'Five in the tube, one in the chamber, and a spin to send them home.'})
 arsenal.pack_info(NS)
 L = Image.new('RGBA', (128, 128), (44, 52, 46, 255)); c = crop(side.rotate(-22, expand=True, resample=Image.BICUBIC), (120, 120)); L.paste(c, (4, 4), c); L.save(f'{A}/textures/pack.png')

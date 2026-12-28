@@ -5,13 +5,13 @@
       "item": {
         "tag": "forge:ingots/copper"
       },
-      "count": 28
+      "count": 7
     },
     {
       "item": {
         "tag": "forge:gunpowder"
       },
-      "count": 7
+      "count": 1
     }
   ],
   "result": {

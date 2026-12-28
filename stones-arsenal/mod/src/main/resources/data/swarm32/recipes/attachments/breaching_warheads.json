@@ -5,19 +5,19 @@
       "item": {
         "item": "minecraft:tnt"
       },
-      "count": 16
+      "count": 4
     },
     {
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 16
+      "count": 4
     },
     {
       "item": {
-        "tag": "forge:rods/blaze"
+        "tag": "minecraft:coals"
       },
-      "count": 8
+      "count": 4
     }
   ],
   "result": {

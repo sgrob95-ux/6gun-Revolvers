@@ -5,25 +5,25 @@
       "item": {
         "tag": "forge:ingots/iron"
       },
-      "count": 8
+      "count": 4
     },
     {
       "item": {
         "tag": "forge:ingots/copper"
       },
-      "count": 16
+      "count": 8
     },
     {
       "item": {
         "item": "minecraft:tnt"
       },
-      "count": 2
+      "count": 1
     }
   ],
   "result": {
     "type": "ammo",
     "group": "explosives",
     "id": "swarm32:micro_missile",
-    "count": 16
+    "count": 32
   }
 }

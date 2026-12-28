@@ -57,8 +57,8 @@ w(f'{D}/recipes/tripod.json', {'type': 'minecraft:crafting_shaped', 'category': 
 
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; item = lambda i, k: {'item': {'item': i}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
-rec('gun/m500', [mat('forge:ingots/iron', 256), mat('forge:ingots/gold', 48), mat('forge:gems/diamond', 16), item('minecraft:netherite_ingot', 2), mat('forge:leather', 12)], {'type': 'gun', 'id': f'{NS}:m500'})
-rec('ammo/500cal', [mat('forge:ingots/copper', 64), mat('forge:ingots/iron', 32), mat('forge:gunpowder', 32), mat('forge:rods/blaze', 2)], {'type': 'ammo', 'group': 'tacz:lc_specialized', 'id': f'{NS}:500cal', 'count': 2})
+rec('gun/m500', [mat('forge:ingots/iron', 64), mat('forge:ingots/gold', 12), mat('forge:gems/diamond', 4), item('minecraft:obsidian', 2), mat('forge:leather', 3)], {'type': 'gun', 'id': f'{NS}:m500'})
+rec('ammo/500cal', [mat('forge:ingots/copper', 16), mat('forge:ingots/iron', 8), mat('forge:gunpowder', 8), mat('forge:dusts/redstone', 1)], {'type': 'ammo', 'group': 'tacz:lc_specialized', 'id': f'{NS}:500cal', 'count': 2})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('M500 Sniper'), f'pack.{NS}.desc': 'A single-shot 500 caliber sniper rifle, built like a field gun, and its shell.',
   f'{NS}.gun.m500.name': 'M500 Anti-Tripod Rifle', f'{NS}.gun.m500.desc': 'One 500 caliber shell at a time. Lie down, rest it on a block or put it on its tripod, or it throws you back. Bursts the shield of a tripod.',
   f'{NS}.ammo.500cal.name': '§6500 Caliber', f'{NS}.bipod.down': 'Bipod down', f'{NS}.bipod.up': 'Bipod up',

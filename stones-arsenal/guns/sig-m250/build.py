@@ -69,11 +69,11 @@ for f, typ, sort, data in ((guns.mag5000, 'extended_mag', 90, {'weight': 6, 'ads
 
 mat = lambda tag, n: {'item': {'tag': tag}, 'count': n}; item = lambda i, n: {'item': {'item': i}, 'count': n}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
-rec('gun/m250', [mat('forge:gems/diamond', 5), mat('forge:ingots/gold', 18), mat('forge:ingots/iron', 120), mat('forge:rods/blaze', 3)], {'type': 'gun', 'id': f'{NS}:m250'})
-rec('gun/m250_akimbo', [{'item': {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': f'{NS}:m250'}}, 'count': 2}, mat('forge:leather', 6)], {'type': 'gun', 'id': f'{NS}:m250_akimbo'})
-rec('attachments/mag_5000', [mat('forge:ingots/iron', 64), mat('forge:ingots/gold', 16), mat('forge:leather', 8), mat('forge:gems/diamond', 4)], {'type': 'attachment', 'id': f'{NS}:mag_5000'})
-rec('attachments/mag_9999', [mat('forge:ingots/iron', 128), mat('forge:ingots/gold', 32), mat('forge:gems/diamond', 12), item('minecraft:netherite_ingot', 1)], {'type': 'attachment', 'id': f'{NS}:mag_9999'})
-rec('attachments/triple_barrel', [mat('forge:ingots/iron', 72), mat('forge:ingots/gold', 12), mat('forge:rods/blaze', 6), mat('forge:gems/diamond', 4)], {'type': 'attachment', 'id': f'{NS}:triple_barrel'})
+rec('gun/m250', [mat('forge:gems/diamond', 1), mat('forge:ingots/gold', 4), mat('forge:ingots/iron', 30), mat('minecraft:coals', 2)], {'type': 'gun', 'id': f'{NS}:m250'})
+rec('gun/m250_akimbo', [{'item': {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': f'{NS}:m250'}}, 'count': 2}, mat('forge:leather', 1)], {'type': 'gun', 'id': f'{NS}:m250_akimbo'})
+rec('attachments/mag_5000', [mat('forge:ingots/iron', 16), mat('forge:ingots/gold', 4), mat('forge:leather', 2), mat('forge:gems/diamond', 1)], {'type': 'attachment', 'id': f'{NS}:mag_5000'})
+rec('attachments/mag_9999', [mat('forge:ingots/iron', 32), mat('forge:ingots/gold', 8), mat('forge:gems/diamond', 3), item('minecraft:obsidian', 1)], {'type': 'attachment', 'id': f'{NS}:mag_9999'})
+rec('attachments/triple_barrel', [mat('forge:ingots/iron', 18), mat('forge:ingots/gold', 3), mat('minecraft:coals', 2), mat('forge:gems/diamond', 1)], {'type': 'attachment', 'id': f'{NS}:triple_barrel'})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title("SIG M250"), f'pack.{NS}.desc': 'The SIG Sauer M250 light machine gun, alone or one in each hand.',
   f'{NS}.gun.m250.name': 'SIG M250 Enhanced LMG', f'{NS}.gun.m250.desc': 'Rest it on a block or lie down to use the bipod. Fire it standing and it will throw you backwards.',
   f'{NS}.gun.m250_akimbo.name': 'Akimbo SIG M250s', f'{NS}.gun.m250_akimbo.desc': 'One in each hand. Mind what is behind you.',

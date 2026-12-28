@@ -38,7 +38,7 @@ w(f'{A}/display/guns/{G}_display.json', {'ads_preset': 'tacz:renew', 'model': f'
   'offhand_show': {**back, 'pos': [4, 13, -1]}, 'hotbar_show': {'0': back}, 'controllable': {'semi': {'low_frequency': .2, 'high_frequency': .35, 'time': 70}}})
 
 mat = lambda tag, n: {'item': {'tag': tag}, 'count': n}
-w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 28), mat('forge:ingots/gold', 4)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
+w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 7), mat('forge:ingots/gold', 1)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('USP Match'), f'pack.{NS}.desc': 'A long match pistol with a compensator built into its barrel weight.', f'{NS}.gun.{G}.name': 'USP Match', f'{NS}.gun.{G}.desc': 'The built-in compensator vents upwards and keeps the muzzle down.'})
 arsenal.pack_info(NS)
 L = Image.new('RGBA', (128, 128), (44, 46, 56, 255)); c = crop(side.rotate(-12, expand=True, resample=Image.BICUBIC), (120, 120)); L.paste(c, (4, 4), c); L.save(f'{A}/textures/pack.png')
