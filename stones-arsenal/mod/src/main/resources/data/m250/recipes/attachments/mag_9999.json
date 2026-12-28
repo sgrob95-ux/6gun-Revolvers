@@ -18,12 +18,6 @@
         "tag": "forge:gems/diamond"
       },
       "count": 3
-    },
-    {
-      "item": {
-        "item": "minecraft:obsidian"
-      },
-      "count": 1
     }
   ],
   "result": {

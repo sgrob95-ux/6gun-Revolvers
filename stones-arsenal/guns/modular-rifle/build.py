@@ -78,9 +78,9 @@ strip.paste(grey(flat('launcher', 60), (32, 32)), (0, 0)); strip.paste(grey(flat
 
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; item = lambda i, k: {'item': {'item': i}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res}); att = lambda n: {'type': 'attachment', 'id': f'{NS}:{n}'}
-rec('gun/rifle', [mat('forge:ingots/iron', 16), mat('forge:ingots/gold', 2), mat('forge:gems/diamond', 1), mat('forge:dyes/green', 2), mat('forge:dusts/redstone', 4)], {'type': 'gun', 'id': f'{NS}:rifle'})
+rec('gun/rifle', [mat('forge:ingots/iron', 16), mat('forge:ingots/gold', 2), mat('forge:gems/diamond', 1), mat('forge:dyes/green', 2)], {'type': 'gun', 'id': f'{NS}:rifle'})
 rec('attachments/suppressor', [mat('forge:ingots/iron', 4), item('minecraft:white_wool', 1), mat('forge:dyes/green', 1)], att('suppressor'))
-rec('attachments/flashlight', [mat('forge:ingots/iron', 2), mat('forge:glass_panes', 1), item('minecraft:torch', 2), mat('forge:dusts/redstone', 2)], att('flashlight'))
+rec('attachments/flashlight', [mat('forge:ingots/iron', 2), mat('forge:glass_panes', 1), item('minecraft:torch', 2)], att('flashlight'))
 rec('attachments/underbarrel_shotgun', [mat('forge:ingots/iron', 8), mat('forge:ingots/gold', 1), mat('forge:dyes/green', 1)], att('underbarrel_shotgun'))
 rec('attachments/underbarrel_launcher', [mat('forge:ingots/iron', 10), mat('forge:ingots/gold', 1), mat('forge:gems/diamond', 1), mat('forge:dyes/green', 1)], att('underbarrel_launcher'))
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('Modular Rifle'), f'pack.{NS}.desc': 'A green and grey rifle with a sideways magazine, and everything that can be mounted on it.',

@@ -18,12 +18,6 @@
         "tag": "forge:gunpowder"
       },
       "count": 4
-    },
-    {
-      "item": {
-        "tag": "forge:dusts/redstone"
-      },
-      "count": 1
     }
   ],
   "result": {

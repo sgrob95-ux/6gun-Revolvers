@@ -21,12 +21,6 @@
     },
     {
       "item": {
-        "item": "minecraft:obsidian"
-      },
-      "count": 2
-    },
-    {
-      "item": {
         "tag": "forge:leather"
       },
       "count": 3

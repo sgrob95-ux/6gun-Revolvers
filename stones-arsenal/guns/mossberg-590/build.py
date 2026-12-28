@@ -36,7 +36,7 @@ w(f'{A}/display/guns/{G}_display.json', {'model': f'{NS}:gun/{G}_geo', 'texture'
   'offhand_show': {'pos': [2, 22, 3.5], 'rotate': [0, 0, 60], 'scale': [.5]*3}, 'hotbar_show': {'0': {'pos': [-2, 22, 3], 'rotate': [-180, 0, 120], 'scale': [.5]*3}}, 'controllable': {'semi': {'low_frequency': 1, 'high_frequency': 1, 'time': 220}}})
 
 mat = lambda tag, n: {'item': {'tag': tag}, 'count': n}
-w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 9), mat('minecraft:logs', 2), mat('forge:dusts/redstone', 2), mat('forge:gems/lapis', 2)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
+w(f'{D}/recipes/gun/{G}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': [mat('forge:ingots/iron', 9), mat('minecraft:logs', 2), mat('forge:gems/lapis', 2)], 'result': {'type': 'gun', 'id': f'{NS}:{G}'}})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title("Mossberg 590"), f'pack.{NS}.desc': 'A pump-action shotgun loaded with live shells and blanks, in no particular order.', f'{NS}.gun.{G}.name': 'Mossberg 590', f'{NS}.gun.{G}.desc': 'Bang or click? Pull the trigger and find out.'})
 arsenal.pack_info(NS)
 L = Image.new('RGBA', (128, 128), (44, 46, 56, 255)); c = crop(side.rotate(-22, expand=True, resample=Image.BICUBIC), (120, 120)); L.paste(c, (4, 4), c); L.save(f'{A}/textures/pack.png')

@@ -12,12 +12,6 @@
         "tag": "forge:ingots/gold"
       },
       "count": 2
-    },
-    {
-      "item": {
-        "tag": "forge:dusts/redstone"
-      },
-      "count": 1
     }
   ],
   "result": {

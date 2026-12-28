@@ -18,12 +18,6 @@
         "tag": "forge:gems/diamond"
       },
       "count": 1
-    },
-    {
-      "item": {
-        "tag": "forge:dusts/redstone"
-      },
-      "count": 6
     }
   ],
   "result": {

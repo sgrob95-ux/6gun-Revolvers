@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.32.1.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.32.2.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -78,7 +78,7 @@ A rifle for five-inch shells, made to bring down the tripods of the mod "Ground 
   - Enough damage breaks it, and both drop. If you die behind it, the rifle drops with your other things.
 - **Bipod:** built in and works like the M150's. Without it or the tripod the rifle pushes you back. Firing from the hip misses a lot, so aim.
 - It takes the M150's 1-48x Thermal Scope and TaCZ's scopes and sights.
-- The rifle is made at the gun smith table from 64 iron, 12 gold, 4 diamonds, 2 obsidian and 3 leather. Two 500 Caliber shells take 16 copper, 8 iron, 8 gunpowder and a redstone at the ammo workbench.
+- The rifle is made at the gun smith table from 64 iron, 12 gold, 4 diamonds and 3 leather. Two 500 Caliber shells take 16 copper, 8 iron and 8 gunpowder at the ammo workbench.
 
 Made for Ground Zero 0.6.3. If another version of it changes how its shield works, the rifle stays a normal gun and the game's log says so.
 
@@ -108,7 +108,7 @@ The prototype of the 1990s that joins an assault rifle and a 20 mm airburst laun
 - **Attachments:** TaCZ's suppressors and muzzle brakes for rifles and the Modular Suppressor on the rifle's barrel, and TaCZ's lasers.
 - **Reloads:** 2.2 seconds for the rifle, 2.8 when empty. 2.7 and 3.4 for the launcher.
 - B, J and N can be changed under Controls.
-- The gun is made at the gun smith table from 24 iron, 3 gold, a diamond, 8 redstone, 4 copper and 2 green dye. 12 20mm Airburst Grenades take 3 copper, 1 iron, 2 gunpowder and 1 redstone at the ammo workbench.
+- The gun is made at the gun smith table from 24 iron, 3 gold, a diamond, 4 copper and 2 green dye. 12 20mm Airburst Grenades take 3 copper, 1 iron and 2 gunpowder at the ammo workbench.
 
 ### SSIAR
 Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with its own model, animations and sounds.
@@ -157,9 +157,9 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **Bipod:** built in and works like the M150's: lie down, or stand or crouch still behind a block that the legs can stand on. It then is three times as accurate and has about a third of the recoil. It takes no attachment slot, and charged shots work with it.
 - **On a tripod:** it fits the [M500's tripod](#m500-anti-tripod-rifle), with a tenth of the spread and little recoil.
 - It also takes TaCZ's scopes and sights and the M150's 1-48x Thermal Scope.
-- The Pulse Drum is made at the attachment workbench from 8 iron and 16 copper, the Storm Scope from 6 iron, 8 copper, a diamond, 2 glass and an ender pearl, the Quiet Storm from 6 iron, 12 copper, a diamond and a lightning rod.
-- The cells, the stock and the laser are made at the attachment workbench from copper, redstone, iron, diamonds, lightning rods or an ender pearl.
-- The rifle is made at the gun smith table from 12 iron, 14 copper, a diamond, 8 redstone and a lightning rod. 60 Pulse Charges take 3 copper at the ammo workbench.
+- The Pulse Drum is made at the attachment workbench from 8 iron and 16 copper, the Storm Scope from 6 iron, 8 copper, a diamond, 2 glass and a compass, the Quiet Storm from 6 iron, 12 copper, a diamond and a lightning rod.
+- The cells, the stock and the laser are made at the attachment workbench from copper, iron, diamonds, lightning rods or a compass.
+- The rifle is made at the gun smith table from 12 iron, 14 copper, a diamond and a lightning rod. 60 Pulse Charges take 3 copper at the ammo workbench.
 
 ### M202 Quad Rocket Launcher
 - **Firing:** 8 rockets, two behind each other in each of the four tubes. Hold the trigger and all of them are gone in 2 seconds. The fire mode key switches to single shots.
@@ -189,7 +189,7 @@ Stone's Standard Issue Automatic Rifle, an energy rifle of our own design with i
 - **Magazines:** 12 grenades, or 24 with the Grenade Drum, an attachment for the magazine slot. It uses TaCZ's own 40mm grenades. A reload takes 2.8 seconds, 3.6 when empty.
 - **Damage:** each grenade does 10 where it hits and 50 at the center of its explosion, less the farther away something is, up to 6 blocks. All three of a burst count. The explosions do not break blocks, but they hurt you too.
 - It takes TaCZ's scopes and sights.
-- The launcher is made at the gun smith table from 24 iron, 3 gold, a diamond and 6 redstone, the drum at the attachment workbench from 12 iron, 2 gold and 2 redstone.
+- The launcher is made at the gun smith table from 24 iron, 3 gold and a diamond, the drum at the attachment workbench from 12 iron and 2 gold.
 
 **As a mortar:** put the launcher and a Gun Harness together at a crafting table and wear it.
 

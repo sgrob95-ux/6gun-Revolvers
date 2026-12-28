@@ -15,12 +15,6 @@
     },
     {
       "item": {
-        "tag": "forge:dusts/redstone"
-      },
-      "count": 2
-    },
-    {
-      "item": {
         "tag": "forge:gems/lapis"
       },
       "count": 2

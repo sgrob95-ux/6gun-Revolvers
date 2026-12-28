@@ -47,8 +47,8 @@ w(f'{D}/data/attachments/{DRUM}_data.json', {'weight': 4.0, 'ads': {'addend': .0
 
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
-rec(f'gun/{GUN}', [mat('forge:ingots/iron', 24), mat('forge:ingots/gold', 3), mat('forge:gems/diamond', 1), mat('forge:dusts/redstone', 6)], {'type': 'gun', 'id': f'{NS}:{GUN}'})
-rec(f'attachments/{DRUM}', [mat('forge:ingots/iron', 12), mat('forge:ingots/gold', 2), mat('forge:dusts/redstone', 2)], {'type': 'attachment', 'id': f'{NS}:{DRUM}'})
+rec(f'gun/{GUN}', [mat('forge:ingots/iron', 24), mat('forge:ingots/gold', 3), mat('forge:gems/diamond', 1)], {'type': 'gun', 'id': f'{NS}:{GUN}'})
+rec(f'attachments/{DRUM}', [mat('forge:ingots/iron', 12), mat('forge:ingots/gold', 2)], {'type': 'attachment', 'id': f'{NS}:{DRUM}'})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('Burst Grenade Launcher'), f'pack.{NS}.desc': 'A grenade launcher that fires three at a time, and its drum.',
   f'{NS}.gun.{GUN}.name': 'BGL-3 Burst Grenade Launcher', f'{NS}.gun.{GUN}.desc': 'Three 40 mm grenades with every pull of the trigger, twelve in the magazine. On the Gun Harness it is a mortar.',
   f'{NS}.attachment.{DRUM}.name': '§6Grenade Drum (24 rounds)', f'{NS}.attachment.{DRUM}.desc': 'For the BGL-3. Holds twenty-four 40 mm grenades instead of twelve.',

@@ -24,12 +24,6 @@
         "tag": "forge:dyes/green"
       },
       "count": 2
-    },
-    {
-      "item": {
-        "tag": "forge:dusts/redstone"
-      },
-      "count": 4
     }
   ],
   "result": {

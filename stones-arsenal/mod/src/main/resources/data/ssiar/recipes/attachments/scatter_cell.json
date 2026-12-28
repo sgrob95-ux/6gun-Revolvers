@@ -6,12 +6,6 @@
         "tag": "forge:ingots/copper"
       },
       "count": 10
-    },
-    {
-      "item": {
-        "tag": "forge:dusts/redstone"
-      },
-      "count": 4
     }
   ],
   "result": {

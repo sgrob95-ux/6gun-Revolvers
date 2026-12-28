@@ -58,7 +58,7 @@ w(f'{D}/data/attachments/{BLAZE}_data.json', {'weight': .6, 'explosion': {'explo
 
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; item = lambda i, k: {'item': {'item': i}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
-rec('gun/m202', [mat('forge:ingots/iron', 32), mat('forge:ingots/gold', 4), mat('forge:gems/diamond', 2), item('minecraft:obsidian', 1), mat('forge:dusts/redstone', 8)], {'type': 'gun', 'id': f'{NS}:m202'})
+rec('gun/m202', [mat('forge:ingots/iron', 32), mat('forge:ingots/gold', 4), mat('forge:gems/diamond', 2)], {'type': 'gun', 'id': f'{NS}:m202'})
 rec('ammo/66mm_rocket', [mat('forge:ingots/iron', 3), mat('forge:ingots/copper', 6), item('minecraft:tnt', 1)], {'type': 'ammo', 'group': 'explosives', 'id': f'{NS}:66mm_rocket', 'count': 4})
 rec('attachments/'+BLAZE, [item('minecraft:tnt', 4), mat('minecraft:coals', 12)], {'type': 'attachment', 'id': f'{NS}:{BLAZE}'})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('M202 Launcher'), f'pack.{NS}.desc': 'A fully automatic rocket launcher with four tubes, and its rockets.',

@@ -66,8 +66,8 @@ w(f'{A}/display/ammo/{AMMO}_display.json', {'model': f'{NS}:ammo/{AMMO}', 'textu
 w(f'{D}/index/ammo/{AMMO}.json', {'name': f'{NS}.ammo.{AMMO}.name', 'tooltip': f'{NS}.ammo.{AMMO}.desc', 'display': f'{NS}:{AMMO}_display', 'stack_size': 24, 'sort': 1})
 
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}; rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
-rec(f'gun/{RIFLE}', [mat('forge:ingots/iron', 24), mat('forge:ingots/gold', 3), mat('forge:gems/diamond', 1), mat('forge:dusts/redstone', 8), mat('forge:ingots/copper', 4), mat('forge:dyes/green', 2)], {'type': 'gun', 'id': f'{NS}:{RIFLE}'})
-rec(f'ammo/{AMMO}', [mat('forge:ingots/copper', 3), mat('forge:ingots/iron', 1), mat('forge:gunpowder', 2), mat('forge:dusts/redstone', 1)], {'type': 'ammo', 'group': 'tacz:lc_specialized', 'id': f'{NS}:{AMMO}', 'count': 12})
+rec(f'gun/{RIFLE}', [mat('forge:ingots/iron', 24), mat('forge:ingots/gold', 3), mat('forge:gems/diamond', 1), mat('forge:ingots/copper', 4), mat('forge:dyes/green', 2)], {'type': 'gun', 'id': f'{NS}:{RIFLE}'})
+rec(f'ammo/{AMMO}', [mat('forge:ingots/copper', 3), mat('forge:ingots/iron', 1), mat('forge:gunpowder', 2)], {'type': 'ammo', 'group': 'tacz:lc_specialized', 'id': f'{NS}:{AMMO}', 'count': 12})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('XM29 OICW'), f'pack.{NS}.desc': 'A rifle and a 20 mm airburst launcher in one gun, with a computer sight.',
   f'{NS}.gun.{RIFLE}.name': 'XM29 OICW', f'{NS}.gun.{RIFLE}.desc': 'A 5.56 mm rifle below a 20 mm grenade launcher. B: change between them. The sight is built in, N: thermal.',
   f'{NS}.gun.{LAUNCHER}.name': 'XM29 OICW (20 mm)', f'{NS}.gun.{LAUNCHER}.desc': 'The grenade launcher is in use. J: lock the range you aim at, and the grenades burst there in the air. B: back to the rifle.', f'tacz.type.{NS}_launcher.name': 'Rifle',
