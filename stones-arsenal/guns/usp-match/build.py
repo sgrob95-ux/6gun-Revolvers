@@ -19,8 +19,8 @@ K = lambda *v: [{'time': t, 'value': list(x)} for t, x in v]
 w(f'{D}/index/guns/{G}.json', {'name': f'{NS}.gun.{G}.name', 'display': f'{NS}:{G}_display', 'data': f'{NS}:{G}_data', 'tooltip': f'{NS}.gun.{G}.desc', 'type': 'pistol', 'sort': 18})
 # the compensator is part of the gun, so its effect is in these numbers: about half the climb of TaCZ's other 9 mm pistols. No muzzle attachments
 w(f'{D}/data/guns/{G}_data.json', {'ammo': 'tacz:9mm', 'ammo_amount': 18, 'extended_mag_ammo_amount': [22, 26, 30], 'bolt': 'closed_bolt', 'allow_ammo_unload': True, 'rpm': 450, 'fire_mode': ['semi'], 'crawl_recoil_multiplier': .75,
-  'bullet': {'life': .8, 'bullet_amount': 1, 'damage': 8, 'tracer_count_interval': 0, 'speed': 200, 'gravity': .15, 'knockback': 0, 'friction': .02, 'ignite': False, 'pierce': 1,
-     'extra_damage': {'armor_ignore': .25, 'head_shot_multiplier': 1.6, 'damage_adjust': [{'distance': 25, 'damage': 8}, {'distance': 55, 'damage': 6.5}, {'distance': 'infinite', 'damage': 5}]}},
+  'bullet': {'life': .8, 'bullet_amount': 1, 'damage': 30, 'tracer_count_interval': 0, 'speed': 200, 'gravity': .15, 'knockback': 0, 'friction': .02, 'ignite': False, 'pierce': 1,
+     'extra_damage': {'armor_ignore': .25, 'head_shot_multiplier': 1.6, 'damage_adjust': [{'distance': 25, 'damage': 30}, {'distance': 55, 'damage': 24}, {'distance': 'infinite', 'damage': 19}]}},
   'reload': {'type': 'magazine', 'feed': {'empty': 1.45, 'tactical': 1.2}, 'cooldown': {'empty': 1.95, 'tactical': 1.65}},
   'draw_time': .4, 'put_away_time': .34, 'aim_time': .18, 'sprint_time': .08, 'weight': 1.4, 'movement_speed': {'base': 0.0, 'aim': 0, 'reload': .1},
   'recoil': {'pitch': K((0,(.42,.46)),(.08,(.42,.46)),(.22,(-.05,0)),(.35,(0,0))), 'yaw': K((0,(-.18,.18)),(.18,(0,0)))},

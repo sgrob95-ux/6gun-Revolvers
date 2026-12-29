@@ -1,11 +1,11 @@
 {
-  "version": "1.34.0",
+  "version": "1.35.0",
   "name": "pack.burstgl.name",
   "desc": "pack.burstgl.desc",
   "license": "All rights reserved",
   "authors": [
     "stone"
   ],
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "logo": "burstgl:textures/pack.png"
 }

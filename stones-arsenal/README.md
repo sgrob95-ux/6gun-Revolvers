@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.34.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.35.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -21,7 +21,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | --- | --- | --- |
 | Colt Peacemaker (.45 Colt) | yes | AUTO fans the hammer |
 | Taurus Raging Bull (.44 Magnum) | yes | the pair can fire both at once on BURST |
-| USP Match (9 mm) | no | semi-automatic, 18 rounds; the compensator is part of the barrel and halves the kick |
+| USP Match (9 mm) | no | semi-automatic, 18 rounds; 30 damage, 48 to the head; the compensator is part of the barrel and halves the kick |
 | Winchester Model 1887 (12 gauge) | yes | cocks and reloads with a spin |
 | Mossberg 590 (12 gauge) | no | every shell is live or a blank, and a blank only clicks |
 | SIG M250 Enhanced LMG (6.8x51mm) | yes | bipod on blocks or while crawling, overheats, pushes you back |
@@ -40,7 +40,7 @@ Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Tripl
 
 ### USP Match
 - **Compensator:** the block in front of the slide is built in and always there, so there is no muzzle slot. Flash and smoke leave through its ports, and the pistol kicks up about half as much as TaCZ's M9A4.
-- **Shooting:** semi-automatic, up to 450 rounds a minute, 8 damage up to 25 blocks and less beyond, 1.6 times as much to the head.
+- **Shooting:** semi-automatic, up to 450 rounds a minute, 30 damage up to 25 blocks, 24 up to 55 and 19 beyond, 1.6 times as much to the head.
 - **Magazines:** 18 rounds of TaCZ's own 9mm, or 22, 26 and 30 with TaCZ's extended magazines for light weapons. The slide stays open after the last round. A reload takes 1.75 seconds, 2.05 when empty.
 - It takes TaCZ's pistol sights.
 - Made at the gun smith table from 7 iron and 1 gold.
