@@ -57,6 +57,7 @@ def common(m, idle, iron):
     m.bone('view'); m.bone('iron_view', 'view', iron); m.bone('idle_view', 'view', idle); m.bone('refit_view', 'view', (22, 11.4, -5), (0, 89.9, 0)); m.bone('camera', None, idle)
 
 def mag600():
+    global count; count = 0                          # every build comes out the same, so that the pair fits the texture of the single gun
     m = Model('mag600', dict(MATS), 512); m.bone('root', None, (0, 7.6, 2.6)); m.bone('gun', 'root', (0, 7.75, .8)); m.bone('frame', 'gun', (0, 0, 0)); m.bone('barrel', 'gun', (0, B, -4)); m.bone('grip', 'gun', (0, 8, 2.8))
     b = 'barrel'; Z = -3.7                                                         # Z: front of the frame
     m.cyl(b, 0, B, .92, MUZ, Z+.1, 'paint', 8, turn=22.5); m.cyl(b, 0, B, .74, MUZ-.12, MUZ+.05, 'dim', 8, turn=22.5); m.cyl(b, 0, B, CH, MUZ-.14, MUZ, 'hole', 8, turn=22.5)

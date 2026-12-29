@@ -37,6 +37,7 @@ w(f'{A}/display/guns/mag600_display.json', {'ads_preset': 'tacz:renew', 'model':
 
 # ---- akimbo: one item, two guns, ten rounds
 G2 = 'mag600_akimbo'; geo2 = f'{A}/geo_models/gun/{G2}_geo.json'; os.makedirs('out', exist_ok=True); akimbo.model().save(geo2, 'out/_twin.png')
+assert Image.open('out/_twin.png').tobytes() == Image.open(tex).tobytes(), 'the pair does not fit the texture of the single gun'
 akimbo.dump(akimbo.finish(akimbo.animations(), geo2, tex), f'{A}/animations/{G2}.animation.json'); os.makedirs(f'{A}/player_animator', exist_ok=True); akimbo.player_pose(f'{A}/player_animator/akimbo.player_animation.json')
 one = side.rotate(-24, expand=True, resample=Image.BICUBIC); pair = Image.new('RGBA', (one.width+one.width//5, one.height+one.height//3)); pair.alpha_composite(one, (one.width//5, 0)); pair.alpha_composite(one, (0, one.height//3))
 crop(pair, (64, 64)).save(f'{A}/textures/gun/slot/{G2}.png'); al = crop(pair, (180, 60)); hud = Image.new('RGBA', al.size, (255, 255, 255, 0)); hud.putalpha(al.getchannel('A')); hud.save(f'{A}/textures/gun/hud/{G2}.png')
