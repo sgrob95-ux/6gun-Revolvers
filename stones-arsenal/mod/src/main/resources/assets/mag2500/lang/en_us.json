@@ -3,5 +3,7 @@
   "pack.mag2500.desc": "A five-shot revolver for a round two and a half inches wide.",
   "mag2500.gun.mag2500.name": "2.500 Magnum Revolver",
   "mag2500.gun.mag2500.desc": "Five rounds, two and a half inches wide each. Hold on with both hands, it still throws you back.",
+  "mag2500.gun.mag2500_akimbo.name": "Akimbo 2.500 Magnum Revolvers",
+  "mag2500.gun.mag2500_akimbo.desc": "One in each hand. Switch to BURST to fire both at once, and mind what is behind you.",
   "mag2500.ammo.2500mag.name": "§62.500 Magnum"
 }

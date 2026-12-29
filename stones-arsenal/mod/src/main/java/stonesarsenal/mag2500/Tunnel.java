@@ -3,7 +3,6 @@ package stonesarsenal.mag2500;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.util.block.BlockRayTrace;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -16,13 +15,11 @@ import net.minecraftforge.event.level.BlockEvent;
 
 /** A 2.500 Magnum round breaks the blocks in its way and flies on. Only a player's round: the boss must not shoot houses to pieces. */
 public final class Tunnel {
-    private static final ResourceLocation GUN = new ResourceLocation("mag2500", "mag2500");
-
     private Tunnel() {
     }
 
     public static boolean digs(EntityKineticBullet bullet) {
-        return !bullet.level().isClientSide && GUN.equals(bullet.getGunId()) && bullet.getOwner() instanceof ServerPlayer;
+        return !bullet.level().isClientSide && bullet.getGunId().getNamespace().equals("mag2500") && bullet.getOwner() instanceof ServerPlayer;
     }
 
     /** Clears what the round would hit in this tick, before it looks for hits, so that it also finds mobs behind the wall. Returns how many blocks it can still break. */

@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.39.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.40.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -22,7 +22,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | Colt Peacemaker (.45 Colt) | yes | AUTO fans the hammer |
 | Taurus Raging Bull (.44 Magnum) | yes | the pair can fire both at once on BURST |
 | .600 Magnum Revolver | no | five rounds; 85 damage, 170 to the head; dark red with a long barrel and a black grip with a light blue strap and gold spots |
-| 2.500 Magnum Revolver (2.5 inch) | no | five rounds; 600 damage, 1200 to the head; throws you back with every shot |
+| 2.500 Magnum Revolver (2.5 inch) | yes | five rounds; 600 damage, 1200 to the head; throws you back with every shot; the pair can fire both at once on BURST |
 | USP Match (9 mm) | no | semi-automatic, 18 rounds; 30 damage, 48 to the head; the compensator is part of the barrel and halves the kick |
 | Winchester Model 1887 (12 gauge) | yes | cocks and reloads with a spin |
 | Mossberg 590 (12 gauge) | no | every shell is live or a blank, and a blank only clicks |
@@ -58,6 +58,7 @@ A revolver for a made-up round two and a half inches wide, half the caliber of t
 - **Kick:** the gun flies up and every shot pushes you back, less while you sneak and not at all while you crawl. From the hip it misses a lot, so aim.
 - **Shooting:** single shots, up to 70 a minute.
 - **Reload:** the cylinder swings out, the five cases are thrown out and a loader puts five new rounds in at once. 4.2 seconds.
+- **Akimbo pair:** one in each hand, ten rounds. SEMI fires them in turn, up to 130 shots a minute, and BURST fires both at once. Every round does the same as from the single gun, but the pair is less accurate, slows you down more and takes 4.9 seconds to reload. Made from two of the revolvers and a leather.
 - It takes no attachments.
 - Made at the gun smith table from 18 iron, 3 gold, 2 diamonds and a log. Five 2.500 Magnum rounds take 8 copper, 2 iron and 3 gunpowder at the ammo workbench.
 
