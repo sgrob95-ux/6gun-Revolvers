@@ -3,5 +3,7 @@
   "pack.mag600.desc": "A five-shot hunting revolver for the .600 Magnum.",
   "mag600.gun.mag600.name": ".600 Magnum Revolver",
   "mag600.gun.mag600.desc": "Five rounds that stop almost anything. Your wrist will remember each of them.",
+  "mag600.gun.mag600_akimbo.name": "Akimbo .600 Magnums",
+  "mag600.gun.mag600_akimbo.desc": "One in each hand. Switch to BURST to fire both at once.",
   "mag600.ammo.600mag.name": "§6.600 Magnum"
 }

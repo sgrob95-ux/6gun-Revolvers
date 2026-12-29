@@ -1,6 +1,6 @@
 """Writes every resource of the .600 Magnum revolver and its round into the Forge project."""
-import os, sys; sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import arsenal
-import guns, anims
+import json, os, sys; sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import arsenal
+import guns, anims, akimbo
 from geo import *
 from view import Scene
 from PIL import Image
@@ -35,6 +35,20 @@ w(f'{A}/display/guns/mag600_display.json', {'ads_preset': 'tacz:renew', 'model':
     'sounds': {'draw': v('draw'), 'put_away': v('put_away'), 'shoot': v('shoot'), 'shoot_3p': v('shoot_3p')},
     'offhand_show': {**back, 'pos': [5, 14, -1]}, 'hotbar_show': {'0': back}, 'controllable': {'semi': {'low_frequency': 1, 'high_frequency': 1, 'time': 220}}})
 
+# ---- akimbo: one item, two guns, ten rounds
+G2 = 'mag600_akimbo'; geo2 = f'{A}/geo_models/gun/{G2}_geo.json'; os.makedirs('out', exist_ok=True); akimbo.model().save(geo2, 'out/_twin.png')
+akimbo.dump(akimbo.finish(akimbo.animations(), geo2, tex), f'{A}/animations/{G2}.animation.json'); os.makedirs(f'{A}/player_animator', exist_ok=True); akimbo.player_pose(f'{A}/player_animator/akimbo.player_animation.json')
+one = side.rotate(-24, expand=True, resample=Image.BICUBIC); pair = Image.new('RGBA', (one.width+one.width//5, one.height+one.height//3)); pair.alpha_composite(one, (one.width//5, 0)); pair.alpha_composite(one, (0, one.height//3))
+crop(pair, (64, 64)).save(f'{A}/textures/gun/slot/{G2}.png'); al = crop(pair, (180, 60)); hud = Image.new('RGBA', al.size, (255, 255, 255, 0)); hud.putalpha(al.getchannel('A')); hud.save(f'{A}/textures/gun/hud/{G2}.png')
+data = json.load(open(f'{D}/data/guns/mag600_data.json')); data.update(ammo_amount=2*guns.SHOTS, extended_mag_ammo_amount=[2*guns.SHOTS]*3, rpm=150, fire_mode=['semi', 'burst'], burst_data={'continuous_shoot': False, 'count': 2, 'bpm': 900, 'min_interval': .8}, weight=5.5,
+    movement_speed={'base': -.04, 'aim': -.26, 'reload': -.08}, inaccuracy={'stand': 5.2, 'move': 7.4, 'sneak': 3.8, 'lie': 2.8, 'aim': 1.7}, reload={'type': 'magazine', 'feed': {'empty': 2.7, 'tactical': 2.7}, 'cooldown': {'empty': 3.55, 'tactical': 3.55}},
+    recoil={a: [{'time': p['time'], 'value': [round(x*.8, 3) for x in p['value']]} for p in v] for a, v in data['recoil'].items()})      # ten in a row must stay controllable
+w(f'{D}/data/guns/{G2}_data.json', data)
+w(f'{D}/index/guns/{G2}.json', {'name': f'{NS}.gun.{G2}.name', 'display': f'{NS}:{G2}_display', 'data': f'{NS}:{G2}_data', 'tooltip': f'{NS}.gun.{G2}.desc', 'type': 'pistol', 'sort': 12})
+disp = json.load(open(f'{A}/display/guns/mag600_display.json')); back2 = {'pos': [1.2, 14, 3.8], 'rotate': [-90, -35, 90], 'scale': [.45]*3}
+disp.update(model=f'{NS}:gun/{G2}_geo', hud=f'{NS}:gun/hud/{G2}', slot=f'{NS}:gun/slot/{G2}', animation=f'{NS}:{G2}', state_machine=f'{NS}:{G2}_state_machine', player_animator_3rd=f'{NS}:akimbo.player_animation', show_crosshair=True, iron_zoom=1.2, offhand_show=back2, hotbar_show={'0': back2})
+disp['controllable']['burst'] = {'low_frequency': 1, 'high_frequency': 1, 'time': 300}; w(f'{A}/display/guns/{G2}_display.json', disp)
+
 # ---- its round
 m = Model('ammo_600mag', dict(guns.MATS), 128); m.bone('root'); m.bone('round', 'root'); L = guns.Z1-guns.Z0-.5; guns.cartridge(m, 'round', 0, 0, L/2, 'bullet')
 m.bone('positioning'); m.bone('ground', 'positioning', (0, -.7, 0)); m.bone('fixed', 'positioning', (0, 0, 0), (0, 90, 0)); m.bone('thirdperson_hand', 'positioning', (0, 0, 0))
@@ -48,9 +62,10 @@ w(f'{D}/index/ammo/600mag.json', {'name': f'{NS}.ammo.600mag.name', 'display': f
 mat = lambda tag, k: {'item': {'tag': tag}, 'count': k}
 rec = lambda path, mats, res: w(f'{D}/recipes/{path}.json', {'type': 'tacz:gun_smith_table_crafting', 'materials': mats, 'result': res})
 rec('gun/mag600', [mat('forge:ingots/iron', 14), mat('forge:ingots/gold', 3), mat('forge:gems/diamond', 1), mat('forge:dyes/red', 1)], {'type': 'gun', 'id': f'{NS}:mag600'})
+rec('gun/mag600_akimbo', [{'item': {'type': 'forge:partial_nbt', 'item': 'tacz:modern_kinetic_gun', 'nbt': {'GunId': f'{NS}:mag600'}}, 'count': 2}, mat('forge:leather', 1)], {'type': 'gun', 'id': f'{NS}:mag600_akimbo'})
 rec('ammo/600mag', [mat('forge:ingots/copper', 6), mat('forge:ingots/iron', 1), mat('forge:gunpowder', 1)], {'type': 'ammo', 'group': 'tacz:lc_specialized', 'id': f'{NS}:600mag', 'count': 20})
 w(f'{A}/lang/en_us.json', {f'pack.{NS}.name': arsenal.title('.600 Magnum'), f'pack.{NS}.desc': 'A five-shot hunting revolver for the .600 Magnum.',
-  f'{NS}.gun.mag600.name': '.600 Magnum Revolver', f'{NS}.gun.mag600.desc': 'Five rounds that stop almost anything. Your wrist will remember each of them.', f'{NS}.ammo.600mag.name': '§6.600 Magnum'})
+  f'{NS}.gun.mag600.name': '.600 Magnum Revolver', f'{NS}.gun.mag600.desc': 'Five rounds that stop almost anything. Your wrist will remember each of them.', f'{NS}.gun.mag600_akimbo.name': 'Akimbo .600 Magnums', f'{NS}.gun.mag600_akimbo.desc': 'One in each hand. Switch to BURST to fire both at once.', f'{NS}.ammo.600mag.name': '§6.600 Magnum'})
 arsenal.pack_info(NS)
 P = Image.new('RGBA', (128, 128), (44, 34, 28, 255)); c = crop(side, (122, 66)); P.paste(c, (3, 10), c); im = Image.open(f'{A}/textures/ammo/slot/600mag.png').resize((44, 44), Image.LANCZOS); P.paste(im, (42, 78), im); P.save(f'{A}/textures/pack.png')
 print('files', sum(len(f) for p in (A, D) for _, _, f in os.walk(p)))
