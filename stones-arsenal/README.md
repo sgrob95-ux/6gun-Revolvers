@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.37.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.38.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -53,6 +53,7 @@ A big hunting revolver in the style of the Raging Bull .500 from Daffa's Arsenal
 A revolver for a made-up round two and a half inches wide, half the caliber of the M500.
 
 - **Damage:** 600 up to 48 blocks, 450 up to 80 and 300 beyond, twice as much to the head. It ignores armor and goes through up to 8 targets in a row.
+- **Blocks:** every round breaks up to 10 blocks in a line and flies on, so it also hits what stands behind a wall. The blocks drop as items, except in creative mode. Bedrock stops it. The Quartermaster's rounds don't break blocks. You can change the number in the [settings](#settings).
 - **Kick:** the gun flies up and every shot pushes you back, less while you sneak and not at all while you crawl. From the hip it misses a lot, so aim.
 - **Shooting:** single shots, up to 70 a minute.
 - **Reload:** the cylinder swings out, the five cases are thrown out and a loader puts five new rounds in at once. 4.2 seconds.
@@ -263,6 +264,7 @@ TaCZ's attachment workbench can also be made with a normal torch in place of the
 | --- | --- | --- |
 | `stonesarsenal-common.toml` | `blankChance` | chance that a Mossberg 590 shell is a blank, 0 to 1. On a server, the server's setting counts |
 | `stonesarsenal-common.toml` | `shieldLoss` | part of the M500's damage that a tripod's shield takes away as it bursts. 0.5 = two shots per tripod, 0 = one shot. On a server, the server's setting counts |
+| `stonesarsenal-common.toml` | `blocksPerRound` | how many blocks in a line a round of the 2.500 Magnum breaks, 0 to 100. 0 = none. On a server, the server's setting counts |
 | `stonesarsenal-common.toml` | `bossDamage` | damage the Quartermaster does, 1 = normal, 2 = twice as much, 0 = none. On a server, the server's setting counts |
 | `stonesarsenal-common.toml` | `bossToughness` | how much the Quartermaster can take, 1 = normal, 2 = twice as much. On a server, the server's setting counts |
 | `stonesarsenal-common.toml` | `whiteCrater` | whether the SSIAR's white charge digs its crater, true or false. On a server, the server's setting counts |

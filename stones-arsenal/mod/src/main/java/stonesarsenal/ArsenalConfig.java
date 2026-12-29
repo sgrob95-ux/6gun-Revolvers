@@ -18,6 +18,10 @@ public final class ArsenalConfig {
                     "0.5 = the first round bursts the shield and does half damage, the second one kills. 0 = one round does both. On a server, the server's value counts.")
             .defineInRange("shieldLoss", 0.5, 0.0, 1.0);
 
+    public static final ForgeConfigSpec.IntValue TUNNEL = COMMON.pop().push("mag2500")
+            .comment("How many blocks in a line one round of the 2.500 Magnum breaks. 0 = none. On a server, the server's value counts.")
+            .defineInRange("blocksPerRound", 10, 0, 100);
+
     public static final ForgeConfigSpec.DoubleValue BOSS_DAMAGE = COMMON.pop().push("quartermaster")
             .comment("How hard the boss hits. 1 = normal, 0.5 = half as hard. On a server, the server's value counts.")
             .defineInRange("bossDamage", 1.0, 0.0, 10.0);
