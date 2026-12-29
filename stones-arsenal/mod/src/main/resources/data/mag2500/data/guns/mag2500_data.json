@@ -1,0 +1,159 @@
+{
+  "ammo": "mag2500:2500mag",
+  "ammo_amount": 5,
+  "extended_mag_ammo_amount": [
+    5,
+    5,
+    5
+  ],
+  "bolt": "open_bolt",
+  "rpm": 70,
+  "fire_mode": [
+    "semi"
+  ],
+  "bullet": {
+    "life": 1.5,
+    "bullet_amount": 1,
+    "damage": 600,
+    "tracer_count_interval": 0,
+    "speed": 260,
+    "gravity": 0.15,
+    "knockback": 2.0,
+    "friction": 0.02,
+    "ignite": false,
+    "pierce": 8,
+    "extra_damage": {
+      "armor_ignore": 1.0,
+      "head_shot_multiplier": 2.0,
+      "damage_adjust": [
+        {
+          "distance": 48,
+          "damage": 600
+        },
+        {
+          "distance": 80,
+          "damage": 450
+        },
+        {
+          "distance": "infinite",
+          "damage": 300
+        }
+      ]
+    }
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 2.75,
+      "tactical": 2.75
+    },
+    "cooldown": {
+      "empty": 4.2,
+      "tactical": 4.2
+    }
+  },
+  "recoil_push": {
+    "ground_strength": 0.4,
+    "air_strength": 0.6,
+    "sneak_strength": 0.22,
+    "crawl_strength": 0.0
+  },
+  "draw_time": 0.7,
+  "put_away_time": 0.55,
+  "aim_time": 0.3,
+  "sprint_time": 0.2,
+  "weight": 9,
+  "movement_speed": {
+    "base": -0.05,
+    "aim": -0.32,
+    "reload": -0.1
+  },
+  "can_slide": false,
+  "allow_ammo_unload": true,
+  "force_aim_exit_on_reload": true,
+  "crawl_recoil_multiplier": 0.7,
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0,
+        "value": [
+          11,
+          12
+        ]
+      },
+      {
+        "time": 0.08,
+        "value": [
+          11,
+          12
+        ]
+      },
+      {
+        "time": 0.2,
+        "value": [
+          10,
+          11
+        ]
+      },
+      {
+        "time": 0.45,
+        "value": [
+          3,
+          3.6
+        ]
+      },
+      {
+        "time": 0.65,
+        "value": [
+          -0.5,
+          -0.5
+        ]
+      },
+      {
+        "time": 0.85,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -3.2,
+          1.4
+        ]
+      },
+      {
+        "time": 0.1,
+        "value": [
+          -2.8,
+          1.4
+        ]
+      },
+      {
+        "time": 0.3,
+        "value": [
+          -1,
+          0.5
+        ]
+      },
+      {
+        "time": 0.6,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 4.5,
+    "move": 6.5,
+    "sneak": 3.2,
+    "lie": 2.4,
+    "aim": 0.15
+  },
+  "allow_attachment_types": []
+}

@@ -1,0 +1,44 @@
+{
+  "model": "mag2500:ammo/2500mag",
+  "texture": "mag2500:ammo/uv/2500mag",
+  "slot": "mag2500:ammo/slot/2500mag",
+  "tracer_color": "#ffa24a",
+  "hit_block_particle_count": 24,
+  "hit_surface_particles": [
+    {
+      "name": "minecraft:cloud",
+      "count": 16,
+      "count_range": [
+        12,
+        20
+      ],
+      "life_time": 18,
+      "color": "#8A8175",
+      "scale": 2.0,
+      "surface_offset": 0.1,
+      "random_offset": 0.15,
+      "normal_speed": 0.3,
+      "random_speed": 0.08,
+      "spread_angle": 32
+    }
+  ],
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "fixed": [
+        1.6,
+        1.6,
+        1.6
+      ]
+    }
+  }
+}

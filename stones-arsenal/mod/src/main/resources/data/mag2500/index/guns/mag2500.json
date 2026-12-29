@@ -1,0 +1,8 @@
+{
+  "name": "mag2500.gun.mag2500.name",
+  "display": "mag2500:mag2500_display",
+  "data": "mag2500:mag2500_data",
+  "tooltip": "mag2500.gun.mag2500.desc",
+  "type": "pistol",
+  "sort": 19
+}

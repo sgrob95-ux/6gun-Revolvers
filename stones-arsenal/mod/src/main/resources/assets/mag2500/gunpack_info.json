@@ -1,0 +1,11 @@
+{
+  "version": "1.36.0",
+  "name": "pack.mag2500.name",
+  "desc": "pack.mag2500.desc",
+  "license": "All rights reserved",
+  "authors": [
+    "stone"
+  ],
+  "date": "2026-12-29",
+  "logo": "mag2500:textures/pack.png"
+}

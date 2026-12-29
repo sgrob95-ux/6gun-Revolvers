@@ -6,7 +6,7 @@ One mod with every gun in it, for Timeless and Classics Zero 1.2 on Minecraft 1.
 1. Remove the separate versions if you have them:
    - from the `tacz` folder: `sixgun-revolvers-….zip`, `winchester-1887-….zip` and `mossberg-590-1.0.0.zip`
    - from the `mods` folder: `sig-m250-….jar` and `mossberg-590-….jar`
-2. Put `stones-arsenal-1.35.0.jar` in the `mods` folder, next to TaCZ, and restart.
+2. Put `stones-arsenal-1.36.0.jar` in the `mods` folder, next to TaCZ, and restart.
 
 To update from an older version, delete the old `stones-arsenal-….jar` first, so that only one is left in `mods`.
 
@@ -21,6 +21,7 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | --- | --- | --- |
 | Colt Peacemaker (.45 Colt) | yes | AUTO fans the hammer |
 | Taurus Raging Bull (.44 Magnum) | yes | the pair can fire both at once on BURST |
+| 2.500 Magnum Revolver (2.5 inch) | no | five rounds; 600 damage, 1200 to the head; throws you back with every shot |
 | USP Match (9 mm) | no | semi-automatic, 18 rounds; 30 damage, 48 to the head; the compensator is part of the barrel and halves the kick |
 | Winchester Model 1887 (12 gauge) | yes | cocks and reloads with a spin |
 | Mossberg 590 (12 gauge) | no | every shell is live or a blank, and a blank only clicks |
@@ -37,6 +38,16 @@ In creative mode, the tab "Stone's Arsenal" has all of it: the guns, their attac
 | BGL-3 Burst Grenade Launcher (40 mm) | no | bursts of 3, 12 rounds or 24 with the drum; also works as a mortar on the Gun Harness; does not break blocks |
 
 Attachments for the M250: 5000-Round Twin Drums, 9999-Round Ammo Crate and Triple Barrel. The M250 also takes every other attachment.
+
+### 2.500 Magnum Revolver
+A revolver for a made-up round two and a half inches wide, half the caliber of the M500.
+
+- **Damage:** 600 up to 48 blocks, 450 up to 80 and 300 beyond, twice as much to the head. It ignores armor and goes through up to 8 targets in a row.
+- **Kick:** the gun flies up and every shot pushes you back, less while you sneak and not at all while you crawl. From the hip it misses a lot, so aim.
+- **Shooting:** single shots, up to 70 a minute.
+- **Reload:** the cylinder swings out, the five cases are thrown out and a loader puts five new rounds in at once. 4.2 seconds.
+- It takes no attachments.
+- Made at the gun smith table from 18 iron, 3 gold, 2 diamonds and a log. Five 2.500 Magnum rounds take 8 copper, 2 iron and 3 gunpowder at the ammo workbench.
 
 ### USP Match
 - **Compensator:** the block in front of the slide is built in and always there, so there is no muzzle slot. Flash and smoke leave through its ports, and the pistol kicks up about half as much as TaCZ's M9A4.
