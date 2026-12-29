@@ -66,8 +66,8 @@ def trigger_guard(m, bone, y1, y0, z0, z1, w, mat):
     m.box(bone, (-w/2+.002, y0+.13, z0), (w/2-.002, y0+.13+t, z0+.56), mat, rot=(-42,0,0), pivot=(0, y0+.2, z0+.2)); m.box(bone, (-w/2+.002, y0+.15, z1-.58), (w/2-.002, y0+.15+t, z1+.02), mat, rot=(42,0,0), pivot=(0, y0+.22, z1-.22))
 
 def common(m, idle, iron):
-    m.bone('lefthand', 'root', (-6, 19, 0)); m.bone('lefthand_pos', 'lefthand', (0, 8, 0)); m.bone('righthand', 'root', (6, 19, 0)); m.bone('righthand_pos', 'righthand', (0, 8, 0)); m.bone('constraint', 'root', (0, 7.4, 3))
-    m.bone('positioning'); m.bone('fixed', 'positioning', (.7, 10.6, -5.5), (0, 90, 0)); m.bone('ground', 'positioning', (0, 3.2, -3)); m.bone('thirdperson_hand', 'positioning', (0, 7.4, 2.9))
+    m.bone('lefthand', 'root', (-6, 19, 0)); m.bone('lefthand_pos', 'lefthand', (0, 8, 0)); m.bone('righthand', 'root', (6, 19, 0)); m.bone('righthand_pos', 'righthand', (0, 8, 0)); m.bone('constraint', 'root', (0, 6.4, 3.8))
+    m.bone('positioning'); m.bone('fixed', 'positioning', (.7, 10.6, -5.5), (0, 90, 0)); m.bone('ground', 'positioning', (0, 3.2, -3)); m.bone('thirdperson_hand', 'positioning', (0, 6.2, 3.9))
     m.bone('view'); m.bone('iron_view', 'view', iron); m.bone('idle_view', 'view', idle); m.bone('refit_view', 'view', (22, 11.4, -5), (0, 89.9, 0)); m.bone('camera', None, idle)
 
 def mag2500():
@@ -99,7 +99,7 @@ def mag2500():
     for x, y, z in ((.96, 8.7, 1.95), (.8, 8.0, -3.6), (.73, 8.5, 3.05), (.99, 9.2, -4.05), (.96, 12.9, 2.05)): m.box(f, (-x-.03, y-.13, z-.13), (x+.03, y+.13, z+.13), 'gold')
     m.box(f, (-.5, B+1.84, 1.1), (.5, B+2.1, 2.5), 'black'); m.box(f, (-.56, B+2.05, 2.0), (-.15, SIGHT, 2.45), 'black'); m.box(f, (.15, B+2.05, 2.0), (.56, SIGHT, 2.45), 'black'); m.box(f, (-.5, B+2.05, 2.02), (.5, SIGHT-.42, 2.42), 'black')
     for s in (-1, 1): m.box(f, (s*.27, SIGHT-.3, 2.44), (s*.42, SIGHT-.14, 2.47), 'gold')
-    trigger_guard(m, f, 7.75, 6.3, -1.0, 2.0, .56, 'blue')
+    trigger_guard(m, f, 7.75, 5.4, -1.7, 2.3, .7, 'blue')
     m.bone('latch', 'gun', (1.0, 11.2, 2.0)); m.box('latch', (.9, 10.9, 1.95), (1.2, 11.7, 2.55), 'steel2'); m.box('latch', (1.15, 11.0, 2.2), (1.28, 11.6, 2.52), 'black')
     # the cylinder swings out on its crane, which turns low on the left
     m.bone('crane', 'gun', CRANE); m.box('crane', (.1, 8.32, -4.4), (1.1, 9.2, -3.52), 'steel2'); m.box('crane', (-.4, 8.9, -4.38), (.6, 10.9, -3.54), 'steel2'); m.cyl('crane', 0, C, .42, -4.36, -3.0, 'steel2', 12)
@@ -110,14 +110,14 @@ def mag2500():
     L = Z1+.12
     m.bone('loader', 'cylinder', (0, C, L)); m.cyl('loader', 0, C, 2.2, L, L+.55, 'black', 20); m.cyl('loader', 0, C, 2.22, L+.18, L+.34, 'gold', 20); m.cyl('loader', 0, C, .62, L+.5, L+1.5, 'black', 12); m.cyl('loader', 0, C, .8, L+1.0, L+1.4, 'red', 12)
     for i in range(SHOTS): x, y = around(i); n = f'fresh{i+1}'; m.bone(n, 'loader', (x, y, Z1)); cartridge(m, n, x, y, Z1+.06, n+'_head')
-    m.bone('trigger', 'gun', (0, 7.9, .85)); m.box('trigger', (-.17, 7.1, .65), (.17, 7.95, 1.0), 'gold', rot=(12,0,0), pivot=(0,7.9,.85)); m.box('trigger', (-.17, 6.6, .72), (.17, 7.2, .94), 'gold', rot=(-14,0,0), pivot=(0,7.15,.8))
+    m.bone('trigger', 'gun', (0, 7.9, .85)); m.box('trigger', (-.22, 6.8, .55), (.22, 7.95, 1.05), 'gold', rot=(12,0,0), pivot=(0,7.9,.85)); m.box('trigger', (-.22, 5.95, .64), (.22, 6.95, .96), 'gold', rot=(-14,0,0), pivot=(0,6.9,.8))
     h = 'hammer'; m.bone(h, 'gun', (0, 10.9, 3.0)); m.box(h, (-.24, 10.8, 2.7), (.24, 13.1, 3.5), 'steel2'); m.box(h, (-.24, 12.6, 2.6), (.24, 13.7, 3.6), 'steel2'); m.box(h, (-.1, B-.1, 2.4), (.1, B+.1, 2.8), 'steel')
     m.box(h, (-.34, 13.35, 3.4), (.34, 13.7, 4.5), 'steel2', rot=(-22,0,0), pivot=(0,13.5,3.5))
     for i in range(4): m.box(h, (-.31, 13.69, 3.66+i*.2), (.31, 13.74, 3.75+i*.2), 'dark', rot=(-22,0,0), pivot=(0,13.5,3.5))
-    # walnut grip with a rubber back
-    P = smooth([(9.2,2.8,1.45),(8.2,2.88,1.45),(7.3,3.08,1.55),(6.4,3.38,1.68),(5.5,3.74,1.76),(4.5,4.15,1.95)], 8)
-    swept(m, 'grip', P, 1.0, 'wood', 1.0); swept(m, 'grip', P, 1.3, 'wood', .68, dz=.02, cap=-.02); swept(m, 'grip', P[1:], .62, 'rubber', .34, dz=.68)
-    for y, z in ((6.95, 2.3), (6.1, 2.6), (5.25, 2.96)): m.box('grip', (-.44, y-.24, z-.18), (.44, y+.2, z+.4), 'wood', rot=(25,0,0), pivot=(0,y,z))
-    m.box('grip', (-.58, 4.1, 3.2), (.58, 4.36, 5.25), 'gold', rot=(23,0,0), pivot=(0,4.3,4.2))
-    for s in (-1, 1): m.box('grip', (s*.62, 7.25, 3.0), (s*.675, 7.7, 3.45), 'gold')
+    # walnut grip with a rubber back, as oversized as the rest of the gun
+    P = smooth([(10.2,2.9,1.9),(9.0,3.1,2.1),(7.6,3.45,2.3),(6.0,4.0,2.45),(4.3,4.7,2.55),(2.4,5.5,2.95)], 10)
+    swept(m, 'grip', P, 1.55, 'wood', 1.0); swept(m, 'grip', P, 1.98, 'wood', .7, dz=.02, cap=-.02); swept(m, 'grip', P[1:], .9, 'rubber', .34, dz=.98)
+    for y, z in ((6.9, 2.65), (5.7, 3.03), (4.5, 3.5), (3.3, 4.0)): m.box('grip', (-.66, y-.36, z-.25), (.66, y+.3, z+.6), 'wood', rot=(24,0,0), pivot=(0,y,z))
+    m.box('grip', (-1.02, 1.95, 3.95), (1.02, 2.4, 7.25), 'gold', rot=(23,0,0), pivot=(0,2.2,5.55))
+    for s in (-1, 1): m.box('grip', (s*.95, 7.0, 3.25), (s*1.03, 7.7, 3.95), 'gold')
     m.bone('muzzle_flash', 'gun', (0, B, MUZ-.2)); common(m, (5.2, 16.3, 16.2), (0, SIGHT+.02, 19.5)); return m

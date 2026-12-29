@@ -24,7 +24,7 @@ def world_dir(w, root): return F * (R(*root).T @ (np.array(w, float) * F))      
 SND = lambda d: {f'{t:.4f}': {'effect': 'tacz:taurus500/taurus500_' + s} for t, s in sorted(d.items())}
 CON = {'rotation': [.12, .1, .12], 'position': [.12, .12, .12]}
 CONK = {'rotation': {'0.0': [.5, .3, .3], '0.5': [.12, .1, .12]}, 'position': {'0.0': [.3, .3, .3], '0.5': [.12, .12, .12]}}
-RH = hand('r', (-.55, 6.3, 2.8), (-.12, -.32, 1)); LH = hand('l', (1.6, 5.0, 2.6), (.62, -.5, 1)); AWAY = hand('l', (7, -4, 9), (.6, -.7, 1))
+RH = hand('r', (-.75, 6.4, 3.5), (-.12, -.32, 1)); LH = hand('l', (1.9, 5.2, 3.3), (.62, -.5, 1)); AWAY = hand('l', (7, -4, 9), (.6, -.7, 1))
 FRESH = [f'fresh{i+1}' for i in range(SHOTS)]; CASES = [f'case{i+1}' for i in range(SHOTS)]
 swung = lambda w: tuple(F * (R(0, 0, 84).T @ (np.array(w, float) * F)))          # direction in the gun -> space of the swung-out cylinder
 

@@ -13,7 +13,7 @@ def crop(im, size, pad=1):
 # ---- the revolver
 geo, tex = f'{A}/geo_models/gun/mag2500_geo.json', f'{A}/textures/gun/uv/mag2500.png'
 guns.mag2500().save(geo, tex); anims.dump(f'{A}/animations/mag2500.animation.json')
-side = Scene(geo, tex).render([], eye=((0, 9.5, -7), (0, 90, 0)), size=(1300, 700), hands=False, only=lambda n: not n.startswith(('fresh', 'loader')), bg=(0, 0, 0), ortho=45); side = side.crop(side.getbbox())
+side = Scene(geo, tex).render([], eye=((0, 8, -6), (0, 90, 0)), size=(1300, 800), hands=False, only=lambda n: not n.startswith(('fresh', 'loader')), bg=(0, 0, 0), ortho=45); side = side.crop(side.getbbox())
 crop(side.rotate(-30, expand=True, resample=Image.BICUBIC), (64, 64)).save(f'{A}/textures/gun/slot/mag2500.png'); al = crop(side, (180, 60)); hud = Image.new('RGBA', al.size, (255, 255, 255, 0)); hud.putalpha(al.getchannel('A')); hud.save(f'{A}/textures/gun/hud/mag2500.png')
 
 T = lambda *v: [{'time': t, 'value': list(x)} for t, x in v]
