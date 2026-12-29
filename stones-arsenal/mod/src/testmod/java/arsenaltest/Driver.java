@@ -78,7 +78,7 @@ public class Driver {
             case "mode" -> srv.submit(() -> IGun.getIGunOrNull(sp().getMainHandItem()).setFireMode(sp().getMainHandItem(), FireMode.valueOf(a[1]))).join();
             case "leave" -> { mc.submit(() -> { mc.level.disconnect(); mc.clearLevel(); mc.setScreen(new TitleScreen()); }).join(); while (mc.getSingleplayerServer() != null) Thread.sleep(100); }
             case "inv" -> srv.submit(() -> { for (int i = 0; i < 36; i++) { ItemStack g = sp().getInventory().getItem(i); if (!g.isEmpty()) log("inv " + i + " " + g.getCount() + " " + g.getHoverName().getString() + " " + g.getTag()); } }).join();
-            case "all" -> srv.submit(() -> { for (String ns : new String[]{"sixgun", "mag2500", "win1887", "mossberg590", "uspmatch", "m250", "m150", "m202", "swarm32", "burstgl", "m500", "modularrifle", "ssiar", "xm29", "mg3"}) {
+            case "all" -> srv.submit(() -> { for (String ns : new String[]{"sixgun", "mag600", "mag2500", "win1887", "mossberg590", "uspmatch", "m250", "m150", "m202", "swarm32", "burstgl", "m500", "modularrifle", "ssiar", "xm29", "mg3"}) {
                     for (var e : TimelessAPI.getAllCommonGunIndex()) if (e.getKey().getNamespace().equals(ns)) log("gun " + e.getKey() + " display=" + TimelessAPI.getClientGunIndex(e.getKey()).isPresent());
                     for (var e : TimelessAPI.getAllCommonAmmoIndex()) if (e.getKey().getNamespace().equals(ns)) log("ammo " + e.getKey() + " display=" + TimelessAPI.getClientAmmoIndex(e.getKey()).isPresent());
                     for (var e : TimelessAPI.getAllCommonAttachmentIndex()) if (e.getKey().getNamespace().equals(ns)) log("attachment " + e.getKey() + " display=" + TimelessAPI.getClientAttachmentIndex(e.getKey()).isPresent());

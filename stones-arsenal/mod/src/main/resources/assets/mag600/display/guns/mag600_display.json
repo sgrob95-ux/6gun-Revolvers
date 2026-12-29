@@ -1,0 +1,105 @@
+{
+  "ads_preset": "tacz:renew",
+  "model": "mag600:gun/mag600_geo",
+  "texture": "mag600:gun/uv/mag600",
+  "hud": "mag600:gun/hud/mag600",
+  "slot": "mag600:gun/slot/mag600",
+  "animation": "mag600:mag600",
+  "use_default_animation": "pistol",
+  "state_machine": "tacz:default_state_machine",
+  "player_animator_3rd": "tacz:pistol_default.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "iron_zoom": 1.4,
+  "model_fov": 60,
+  "zoom_model_fov": 45,
+  "muzzle_flash": {
+    "type": "renew",
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 2.3,
+    "smoke_scale": 2.2,
+    "initial_speed_scale": 2.6,
+    "smoke_particle_count": 36,
+    "smoke_directions": [
+      {
+        "plane_angle": 0,
+        "out_angle": 0
+      },
+      {
+        "plane_angle": 0,
+        "out_angle": -20
+      },
+      {
+        "plane_angle": 180,
+        "out_angle": -20
+      }
+    ],
+    "smoke_spread_angle": 40
+  },
+  "sounds": {
+    "draw": "tacz:taurus500/taurus500_draw",
+    "put_away": "tacz:taurus500/taurus500_put_away",
+    "shoot": "tacz:taurus500/taurus500_shoot",
+    "shoot_3p": "tacz:taurus500/taurus500_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      5,
+      14,
+      -1
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.45,
+      0.45,
+      0.45
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -6,
+        14,
+        -1
+      ],
+      "rotate": [
+        -90,
+        -35,
+        90
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  },
+  "controllable": {
+    "semi": {
+      "low_frequency": 1,
+      "high_frequency": 1,
+      "time": 220
+    }
+  }
+}

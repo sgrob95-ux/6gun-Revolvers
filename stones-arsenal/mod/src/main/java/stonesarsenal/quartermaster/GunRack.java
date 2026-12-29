@@ -48,6 +48,7 @@ final class GunRack {
             gun("sixgun:peacemaker_akimbo", FireMode.AUTO, 3, 20, 24, 24, 0, 0.3F, 3),
             gun("sixgun:raging_bull_akimbo", FireMode.SEMI, 4, 24, 36, 26, 0, 0.26F, 2),
             gun("sixgun:raging_bull", FireMode.SEMI, 5, 28, 30, 16, 0, 0.3F, 1.4),
+            gun("mag600:mag600", FireMode.SEMI, 6, 32, 34, 22, 0, 0.11F, 1.3),
             gun("mag2500:mag2500", FireMode.SEMI, 6, 34, 36, 34, 0, 0.02F, 1.3),
             gun("uspmatch:usp_match", FireMode.SEMI, 6, 30, 36, 14, 0, 0.133F, 1.6),
             gun("m250:m250_akimbo", FireMode.AUTO, 8, 34, 50, 40, 10, 0.24F, 3.2),

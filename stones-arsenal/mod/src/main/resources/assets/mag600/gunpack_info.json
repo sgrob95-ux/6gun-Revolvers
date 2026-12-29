@@ -1,0 +1,11 @@
+{
+  "version": "1.37.0",
+  "name": "pack.mag600.name",
+  "desc": "pack.mag600.desc",
+  "license": "All rights reserved",
+  "authors": [
+    "stone"
+  ],
+  "date": "2026-12-29",
+  "logo": "mag600:textures/pack.png"
+}

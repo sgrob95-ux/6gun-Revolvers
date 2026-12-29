@@ -1,0 +1,8 @@
+{
+  "name": "mag600.gun.mag600.name",
+  "display": "mag600:mag600_display",
+  "data": "mag600:mag600_data",
+  "tooltip": "mag600.gun.mag600.desc",
+  "type": "pistol",
+  "sort": 13
+}
