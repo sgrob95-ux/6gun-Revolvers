@@ -7,7 +7,7 @@
     5
   ],
   "bolt": "open_bolt",
-  "rpm": 110,
+  "rpm": 75,
   "fire_mode": [
     "semi"
   ],
@@ -44,15 +44,15 @@
   "reload": {
     "type": "magazine",
     "feed": {
-      "empty": 2.15,
-      "tactical": 2.15
+      "empty": 2.3,
+      "tactical": 2.55
     },
     "cooldown": {
-      "empty": 3.25,
-      "tactical": 3.25
+      "empty": 3.45,
+      "tactical": 3.7
     }
   },
-  "draw_time": 0.55,
+  "draw_time": 0.7,
   "put_away_time": 0.48,
   "aim_time": 0.22,
   "sprint_time": 0.15,

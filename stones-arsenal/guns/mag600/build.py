@@ -19,18 +19,18 @@ crop(side.rotate(-30, expand=True, resample=Image.BICUBIC), (64, 64)).save(f'{A}
 T = lambda *v: [{'time': t, 'value': list(x)} for t, x in v]
 # between the .44 Raging Bull (27) and the 2.500 Magnum (600)
 w(f'{D}/data/guns/mag600_data.json', {
-    'ammo': f'{NS}:600mag', 'ammo_amount': guns.SHOTS, 'extended_mag_ammo_amount': [guns.SHOTS]*3, 'bolt': 'open_bolt', 'rpm': 110, 'fire_mode': ['semi'],
+    'ammo': f'{NS}:600mag', 'ammo_amount': guns.SHOTS, 'extended_mag_ammo_amount': [guns.SHOTS]*3, 'bolt': 'open_bolt', 'rpm': 75, 'fire_mode': ['semi'],
     'bullet': {'life': 1.2, 'bullet_amount': 1, 'damage': 85, 'tracer_count_interval': 0, 'speed': 240, 'gravity': .15, 'knockback': .9, 'friction': .02, 'ignite': False, 'pierce': 4,
         'extra_damage': {'armor_ignore': .7, 'head_shot_multiplier': 2.0, 'damage_adjust': [{'distance': 40, 'damage': 85}, {'distance': 70, 'damage': 65}, {'distance': 'infinite', 'damage': 45}]}},
-    'reload': {'type': 'magazine', 'feed': {'empty': 2.15, 'tactical': 2.15}, 'cooldown': {'empty': 3.25, 'tactical': 3.25}},
-    'draw_time': .55, 'put_away_time': .48, 'aim_time': .22, 'sprint_time': .15, 'weight': 3, 'movement_speed': {'base': 0.0, 'aim': -.22, 'reload': -.05}, 'can_slide': False, 'allow_ammo_unload': True, 'force_aim_exit_on_reload': True, 'crawl_recoil_multiplier': .7,
+    'reload': {'type': 'magazine', 'feed': {'empty': 2.3, 'tactical': 2.55}, 'cooldown': {'empty': 3.45, 'tactical': 3.7}},
+    'draw_time': .7, 'put_away_time': .48, 'aim_time': .22, 'sprint_time': .15, 'weight': 3, 'movement_speed': {'base': 0.0, 'aim': -.22, 'reload': -.05}, 'can_slide': False, 'allow_ammo_unload': True, 'force_aim_exit_on_reload': True, 'crawl_recoil_multiplier': .7,
     'recoil': {'pitch': T((0, (6.2, 6.8)), (.08, (6.3, 6.9)), (.18, (5.6, 6.1)), (.38, (.8, 1.1)), (.55, (-.3, -.3)), (.75, (0, 0))), 'yaw': T((0, (-2, .8)), (.08, (-1.9, .8)), (.25, (-.8, .4)), (.5, (0, 0)))},
     'inaccuracy': {'stand': 3.8, 'move': 5.8, 'sneak': 2.6, 'lie': 1.8, 'aim': .1},
     'allow_attachment_types': []})
 w(f'{D}/index/guns/mag600.json', {'name': f'{NS}.gun.mag600.name', 'display': f'{NS}:mag600_display', 'data': f'{NS}:mag600_data', 'tooltip': f'{NS}.gun.mag600.desc', 'type': 'pistol', 'sort': 13})
 back = {'pos': [-6, 14, -1], 'rotate': [-90, -35, 90], 'scale': [.45]*3}; v = lambda n: 'tacz:taurus500/taurus500_'+n
 w(f'{A}/display/guns/mag600_display.json', {'ads_preset': 'tacz:renew', 'model': f'{NS}:gun/mag600_geo', 'texture': f'{NS}:gun/uv/mag600', 'hud': f'{NS}:gun/hud/mag600', 'slot': f'{NS}:gun/slot/mag600', 'animation': f'{NS}:mag600', 'use_default_animation': 'pistol',
-    'state_machine': 'tacz:default_state_machine', 'player_animator_3rd': 'tacz:pistol_default.player_animation', 'transform': {'scale': {'thirdperson': [.6]*3, 'ground': [.6]*3, 'fixed': [1.0]*3}}, 'iron_zoom': 1.4, 'model_fov': 60, 'zoom_model_fov': 45,
+    'state_machine': f'{NS}:mag600_state_machine', 'player_animator_3rd': 'tacz:pistol_default.player_animation', 'transform': {'scale': {'thirdperson': [.6]*3, 'ground': [.6]*3, 'fixed': [1.0]*3}}, 'iron_zoom': 1.4, 'model_fov': 60, 'zoom_model_fov': 45,
     'muzzle_flash': {'type': 'renew', 'texture': 'tacz:flash/common_muzzle_flash', 'scale': 2.3, 'smoke_scale': 2.2, 'initial_speed_scale': 2.6, 'smoke_particle_count': 36, 'smoke_directions': [{'plane_angle': 0, 'out_angle': 0}, {'plane_angle': 0, 'out_angle': -20}, {'plane_angle': 180, 'out_angle': -20}], 'smoke_spread_angle': 40},
     'sounds': {'draw': v('draw'), 'put_away': v('put_away'), 'shoot': v('shoot'), 'shoot_3p': v('shoot_3p')},
     'offhand_show': {**back, 'pos': [5, 14, -1]}, 'hotbar_show': {'0': back}, 'controllable': {'semi': {'low_frequency': 1, 'high_frequency': 1, 'time': 220}}})

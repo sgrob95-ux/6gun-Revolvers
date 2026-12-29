@@ -6,7 +6,7 @@
   "slot": "mag600:gun/slot/mag600",
   "animation": "mag600:mag600",
   "use_default_animation": "pistol",
-  "state_machine": "tacz:default_state_machine",
+  "state_machine": "mag600:mag600_state_machine",
   "player_animator_3rd": "tacz:pistol_default.player_animation",
   "transform": {
     "scale": {
